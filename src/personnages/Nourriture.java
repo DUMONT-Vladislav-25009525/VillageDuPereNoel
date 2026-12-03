@@ -1,3 +1,5 @@
+package personnages;
+
 public enum Nourriture {
     BISCUITS("Biscuits", 25 ),
     CHOCOLATCHAUD("Chocolat chaud", 15),
@@ -25,7 +27,7 @@ public enum Nourriture {
 
     @Override
     public String toString() {
-        return "Nourriture{" +
+        return "personnages.Nourriture{" +
                 "nom='" + nom + '\'' +
                 ", valeurNutritive=" + valeurNutritive +
                 '}';
