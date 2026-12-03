@@ -1,4 +1,4 @@
-package Personnages;
+package personnages;
 
 public class FeeDeNoel extends Humanoide{
     public FeeDeNoel(String nom, Sexe sexe, int age, int indicateurFaim, int indicateurFatigue, int indicateurMagie) {
