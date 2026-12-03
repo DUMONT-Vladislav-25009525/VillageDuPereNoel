@@ -1,3 +1,5 @@
+package Personnages;
+
 public abstract class Personnage {
     private String nom;
     private Sexe sexe;
@@ -63,13 +65,11 @@ public abstract class Personnage {
         this.indicateurMagie = indicateurMagie;
     }
 
-    public String emmetreSon(){
-        return null;
-    };
-    public void seDeplacer(){};
-    public void seRestaurer(){};
-    public void seReposer(){};
-    public void seMettreEnActivite(){};
+    public abstract String emettreSon();
+    public void seDeplacer(){}
+    public void seRestaurer(){}
+    public void seReposer(){}
+    public void seMettreEnActivite(){}
     public void augmenterMagie(int i){
         indicateurMagie += i;
     }
@@ -79,7 +79,7 @@ public abstract class Personnage {
 
     @Override
     public String toString() {
-        return "Personnage{" +
+        return "Personnages.Personnage{" +
                 "nom='" + nom + '\'' +
                 ", sexe=" + sexe +
                 ", age=" + age +
