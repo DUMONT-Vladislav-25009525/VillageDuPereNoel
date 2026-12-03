@@ -7,6 +7,6 @@ public class ElfePostier extends Humanoide{
 
     @Override
     public String emettreSon(){
-        return "Drelin-drelin, voilà du courrier !";
+        return "Je suis le postier. Mon courrier est précieux";
     }
 }
