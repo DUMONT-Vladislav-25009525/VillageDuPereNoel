@@ -2,11 +2,11 @@ package personnages;
 
 public enum Nourriture {
     BISCUITS("Biscuits", 25 ),
-    CHOCOLATCHAUD("Chocolat chaud", 15),
+    CHOCOLAT_CHAUD("Chocolat chaud", 15),
     GUIMAUVES("Guimauves", 10),
-    GRUAUDAVOINE("Gruau d'avoine", 50),
+    GRUAU_D_AVOINE("Gruau d'avoine", 50),
     BONBONS("Bonbons", 20),
-    SUCREDORGE("Sucre d'orge", 35);
+    SUCRE_D_ORGE("Sucre d'orge", 35);
 
 
     private final String nom;
