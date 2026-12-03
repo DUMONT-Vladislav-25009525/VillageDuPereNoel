@@ -1,0 +1,91 @@
+public abstract class Personnage {
+    private String nom;
+    private Sexe sexe;
+    private int age;
+    private int indicateurFaim;
+    private int indicateurFatigue;
+    private int indicateurMagie;
+
+    public Personnage(String nom, Sexe sexe, int age, int indicateurFaim, int indicateurFatigue, int indicateurMagie) {
+        this.nom = nom;
+        this.sexe = sexe;
+        this.age = age;
+        this.indicateurFaim = indicateurFaim;
+        this.indicateurFatigue = indicateurFatigue;
+        this.indicateurMagie = indicateurMagie;
+    }
+
+    public String getNom() {
+        return nom;
+    }
+
+    public void setNom(String nom) {
+        this.nom = nom;
+    }
+
+    public Sexe getSexe() {
+        return sexe;
+    }
+
+    public void setSexe(Sexe sexe) {
+        this.sexe = sexe;
+    }
+
+    public int getAge() {
+        return age;
+    }
+
+    public void setAge(int age) {
+        this.age = age;
+    }
+
+    public int getIndicateurFaim() {
+        return indicateurFaim;
+    }
+
+    public void setIndicateurFaim(int indicateurFaim) {
+        this.indicateurFaim = indicateurFaim;
+    }
+
+    public int getIndicateurFatigue() {
+        return indicateurFatigue;
+    }
+
+    public void setIndicateurFatigue(int indicateurFatigue) {
+        this.indicateurFatigue = indicateurFatigue;
+    }
+
+    public int getIndicateurMagie() {
+        return indicateurMagie;
+    }
+
+    public void setIndicateurMagie(int indicateurMagie) {
+        this.indicateurMagie = indicateurMagie;
+    }
+
+    public String emmetreSon(){
+        return null;
+    };
+    public void seDeplacer(){};
+    public void seRestaurer(){};
+    public void seReposer(){};
+    public void seMettreEnActivite(){};
+    public void augmenterMagie(int i){
+        indicateurMagie += i;
+    }
+    public void baisserMagie(int i){
+        indicateurMagie -= i;
+    }
+
+    @Override
+    public String toString() {
+        return "Personnage{" +
+                "nom='" + nom + '\'' +
+                ", sexe=" + sexe +
+                ", age=" + age +
+                ", indicateurFaim=" + indicateurFaim +
+                ", indicateurFatigue=" + indicateurFatigue +
+                ", indicateurMagie=" + indicateurMagie +
+                '}';
+    }
+}
