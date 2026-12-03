@@ -67,7 +67,9 @@ public abstract class Personnage {
 
     public abstract String emettreSon();
     public void seDeplacer(){}
-    public void seRestaurer(){}
+    public void seRestaurer(Nourriture nourriture){
+        indicateurFaim += nourriture.getValeurNutritive();
+    }
     public void seReposer(){}
     public void seMettreEnActivite(){}
     public void augmenterMagie(int i){
