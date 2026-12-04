@@ -84,6 +84,10 @@ public class MenuPereNoel {
                             ? personnage.getNom() + " a été transféré vers " + destination.getNom() + "."
                             : "Transfert impossible vers " + destination.getNom() + ".");
                     actionsRestantes--;
+
+                    if (origine == destination) {
+                        actionsRestantes++;
+                    }
                     break;
                 }
                 case 4:
@@ -109,7 +113,11 @@ public class MenuPereNoel {
         }
         System.out.print("Numéro du bâtiment (0 pour annuler) : ");
         int index = lireEntier();
-        if (index <= 0 || index > batiments.size()) {
+        if (index == 0) {
+            return null;
+        }
+        if (index < 0 || index > batiments.size()) {
+            System.out.println("Choix invalide.");
             return null;
         }
         return batiments.get(index - 1);
@@ -128,7 +136,11 @@ public class MenuPereNoel {
         }
         System.out.print("Numéro du personnage (0 pour annuler) : ");
         int index = lireEntier();
-        if (index <= 0 || index > personnages.size()) {
+        if (index == 0) {
+            return null;
+        }
+        if (index < 0 || index > personnages.size()) {
+            System.out.println("Choix invalide.");
             return null;
         }
         return personnages.get(index - 1);

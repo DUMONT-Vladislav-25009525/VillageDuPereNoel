@@ -18,7 +18,7 @@
         <mxCell id="village-methods" value="+ Village(nom, superficieMax, capaciteMax, seuilV, seuilD)&#xa;+ ajouterBatiment(b : BatimentSimulable) : boolean&#xa;+ getBatiments() : List&lt;BatimentSimulable&gt;&#xa;+ getPereNoel() : PereNoel&#xa;+ getNombrePersonnages() : int&#xa;+ afficherNombrePersonnages() : void&#xa;+ afficherPersonnagesDeTousLesBatiments() : void&#xa;+ calculerMagieTotale() : int&#xa;+ executerEvenementsAleatoires() : void&#xa;+ estVictoire() : boolean&#xa;+ estDefaite() : boolean&#xa;+ lancerSimulation(menu : MenuPereNoel) : void" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" vertex="1" parent="village">
           <mxGeometry y="166" width="330" height="164" as="geometry" />
         </mxCell>
-
+origin
         <!-- Classe PereNoel (Singleton) -->
         <mxCell id="perenoel" value="&lt;&lt;Singleton&gt;&gt;&#xa;PereNoel" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=42;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
           <mxGeometry x="480" y="60" width="310" height="180" as="geometry" />

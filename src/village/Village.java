@@ -189,8 +189,8 @@ public class Village {
             List<Personnage> occupants = new ArrayList<>(batiment.getPersonnages());
             for (Personnage p : occupants) {
                 if (random.nextDouble() < 0.35) {
-                    p.setIndicateurFaim(Math.max(0, p.getIndicateurFaim() - 5));
-                    p.setIndicateurFatigue(Math.max(0, p.getIndicateurFatigue() - 5));
+                    p.setIndicateurFaim(Math.max(0, p.getIndicateurFaim() + 5));
+                    p.setIndicateurFatigue(Math.max(0, p.getIndicateurFatigue() + 5));
                 }
                 if (random.nextDouble() < 0.25) {
                     System.out.println("[Son] " + p.getNom() + " : " + p.emettreSon());

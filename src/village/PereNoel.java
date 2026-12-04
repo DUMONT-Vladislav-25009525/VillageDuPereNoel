@@ -7,15 +7,12 @@ import personnages.Personnage;
  * Conformément au cahier des charges, il ne possède aucune caractéristique métier.
  */
 public final class PereNoel {
-    private static PereNoel instance;
+    private static final PereNoel instance = new PereNoel();
 
     private PereNoel() {
     }
 
     public static PereNoel getInstance() {
-        if (instance == null) {
-            instance = new PereNoel();
-        }
         return instance;
     }
 
