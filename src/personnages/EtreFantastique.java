@@ -1,5 +1,5 @@
 package personnages;
 
 public interface EtreFantastique {
-    default void etreFantastique(){};
+    void agirEnEtreFantastique();
 }

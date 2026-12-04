@@ -7,14 +7,16 @@ public abstract class Personnage {
     private int indicateurFaim;
     private int indicateurFatigue;
     private int indicateurMagie;
+    private boolean enRepos;
 
-    public Personnage(String nom, Sexe sexe, int age, int indicateurFaim, int indicateurFatigue, int indicateurMagie) {
+    public Personnage(String nom, Sexe sexe, int age, int indicateurFaim, int indicateurFatigue, int indicateurMagie, boolean enRepos) {
         this.nom = nom;
         this.sexe = sexe;
         this.age = age;
         this.indicateurFaim = indicateurFaim;
         this.indicateurFatigue = indicateurFatigue;
         this.indicateurMagie = indicateurMagie;
+
     }
 
     public String getNom() {
@@ -68,7 +70,12 @@ public abstract class Personnage {
     public abstract String emettreSon();
     public void seDeplacer(){}
     public void seRestaurer(Nourriture nourriture){
-        indicateurFaim += nourriture.getValeurNutritive();
+        if (nourriture == null) throw new NullPointerException("Nourriture ne peut pas être nul");
+        if (enRepos) {
+            System.out.println("Ne peut pas manger en se reposant");
+            return;
+        }
+        indicateurFaim = Math.max(0, indicateurFaim - nourriture.getValeurNutritive());
     }
     public void seReposer(){}
     public void seMettreEnActivite(){}
