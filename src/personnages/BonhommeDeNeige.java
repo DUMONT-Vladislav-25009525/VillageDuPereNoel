@@ -1,8 +1,8 @@
 package personnages;
 
 public class BonhommeDeNeige extends Creature implements EtreFantastique{
-    public BonhommeDeNeige(String nom, Sexe sexe, int age, int indicateurFaim, int indicateurFatigue, int indicateurMagie) {
-        super(nom, sexe, age, indicateurFaim, indicateurFatigue, indicateurMagie);
+    public BonhommeDeNeige(String nom, Sexe sexe, int age, int indicateurFaim, int indicateurFatigue, int indicateurMagie, boolean enRepos) {
+        super(nom, sexe, age, indicateurFaim, indicateurFatigue, indicateurMagie, enRepos);
     }
 
     @Override
