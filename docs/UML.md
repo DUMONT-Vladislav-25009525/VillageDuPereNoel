@@ -1,93 +1,12 @@
-# Diagrammes UML — Package `personnages`
+# Diagrammes UML — Village du Père Noël
 
-Ce document présente l'architecture UML actuelle implémentée sur `main` ainsi que la proposition d'évolution pour couvrir l'ensemble du cahier des charges du **Village du Père Noël**.
-
----
-
-## 1. UML actuel (état de `main`)
-
-Correspond aux classes présentes dans `src/personnages/` et `src/Main.java`.
-
-```mermaid
-classDiagram
-    class Main {
-        +main(String[] args)$ void
-    }
-
-    class Sexe {
-        <<enumeration>>
-        HOMME
-        FEMME
-        AUTRE
-    }
-
-    class Personnage {
-        <<abstract>>
-        -String nom
-        -Sexe sexe
-        -int age
-        -int indicateurFaim
-        -int indicateurFatigue
-        -int indicateurMagie
-        +Personnage(String nom, Sexe sexe, int age, int indicateurFaim, int indicateurFatigue, int indicateurMagie)
-        +getNom() String
-        +setNom(String nom) void
-        +getSexe() Sexe
-        +setSexe(Sexe sexe) void
-        +getAge() int
-        +setAge(int age) void
-        +getIndicateurFaim() int
-        +setIndicateurFaim(int indicateurFaim) void
-        +getIndicateurFatigue() int
-        +setIndicateurFatigue(int indicateurFatigue) void
-        +getIndicateurMagie() int
-        +setIndicateurMagie(int indicateurMagie) void
-        +emettreSon()* String
-        +seDeplacer() void
-        +seRestaurer() void
-        +seReposer() void
-        +seMettreEnActivite() void
-        +augmenterMagie(int i) void
-        +baisserMagie(int i) void
-        +toString() String
-    }
-
-    class Humanoide {
-        <<abstract>>
-        +Humanoide(String nom, Sexe sexe, int age, int indicateurFaim, int indicateurFatigue, int indicateurMagie)
-    }
-
-    class Lutin {
-        +Lutin(String nom, Sexe sexe, int age, int indicateurFaim, int indicateurFatigue, int indicateurMagie)
-        +emettreSon() String
-    }
-
-    class ElfePostier {
-        +ElfePostier(String nom, Sexe sexe, int age, int indicateurFaim, int indicateurFatigue, int indicateurMagie)
-        +emettreSon() String
-    }
-
-    class FeeDeNoel {
-        +FeeDeNoel(String nom, Sexe sexe, int age, int indicateurFaim, int indicateurFatigue, int indicateurMagie)
-        +emettreSon() String
-    }
-
-    class EnfantVisiteur {
-        +EnfantVisiteur(String nom, Sexe sexe, int age, int indicateurFaim, int indicateurFatigue, int indicateurMagie)
-        +emettreSon() String
-    }
-
-    Personnage --> Sexe
-    Personnage <|-- Humanoide
-    Humanoide <|-- Lutin
-    Humanoide <|-- ElfePostier
-    Humanoide <|-- FeeDeNoel
-    Humanoide <|-- EnfantVisiteur
-```
+Ce document regroupe les diagrammes UML à jour du projet :
+- Package `personnages` (état actuel sur `main` + PR #9)
+- Package `village` (`PereNoel`, `Village`, `MenuPereNoel`, `BatimentSimulable`, `Main`) — également éditable dans [uml-village.drawio](uml-village.drawio).
 
 ---
 
-## 2. UML cible proposé (évolutions)
+## 1. UML du package `personnages` (état actuel)
 
 ```mermaid
 classDiagram
@@ -100,13 +19,15 @@ classDiagram
 
     class Nourriture {
         <<enumeration>>
-        BISCUIT
+        BISCUITS
         CHOCOLAT_CHAUD
-        GUIMAUVE
-        GRUAU_AVOINE
-        SUCRE_ORGE
-        BONBON
-        -int valeurNutritive
+        GUIMAUVES
+        GRUAU_D_AVOINE
+        BONBONS
+        SUCRE_D_ORGE
+        -final String nom
+        -final int valeurNutritive
+        +getNom() String
         +getValeurNutritive() int
     }
 
@@ -122,27 +43,25 @@ classDiagram
 
     class EtreFantastique {
         <<interface>>
-        +agirEnEtreFantastique() void
+        +etreFantastique() void
     }
 
     class Personnage {
         <<abstract>>
-        -final String nom
-        -final Sexe sexe
+        -String nom
+        -Sexe sexe
         -int age
         -int indicateurFaim
         -int indicateurFatigue
         -int indicateurMagie
-        -boolean enRepos
         +emettreSon()* String
         +seDeplacer() void
-        +seRestaurer(Nourriture n) void
+        +seRestaurer(Nourriture nourriture) void
         +seReposer() void
         +seMettreEnActivite() void
-        +estEnRepos() boolean
-        +augmenterMagie(int delta) void
-        +baisserMagie(int delta) void
-        +getMagieEffective() int
+        +augmenterMagie(int i) void
+        +baisserMagie(int i) void
+        +toString() String
     }
 
     class Humanoide {
@@ -151,55 +70,31 @@ classDiagram
 
     class Creature {
         <<abstract>>
-        +devorer(Humanoide h) void
     }
 
     class Lutin {
-        -boolean farceur
         +emettreSon() String
-        +travailler() void
-        +seDivertir() void
-        +agirEnEtreFantastique() void
-        +faireFarce() String
     }
-
     class ElfePostier {
         +emettreSon() String
-        +travailler() void
     }
-
     class FeeDeNoel {
         +emettreSon() String
-        +travailler() void
-        +agirEnEtreFantastique() void
     }
-
     class EnfantVisiteur {
         +emettreSon() String
-        +seDivertir() void
-        +getMagieEffective() int
     }
-
     class Renne {
         +emettreSon() String
     }
-
     class Lycanthrope {
         +emettreSon() String
-        +agirEnEtreFantastique() void
     }
-
     class BonhommeDeNeige {
-        -int tempsEnInterieur
-        -boolean vivant
         +emettreSon() String
-        +agirEnEtreFantastique() void
-        +estVivant() boolean
     }
-
     class EspritDuNord {
         +emettreSon() String
-        +agirEnEtreFantastique() void
     }
 
     Personnage --> Sexe
@@ -231,9 +126,81 @@ classDiagram
     EtreFantastique <|.. EspritDuNord
 ```
 
-### Changements proposés
-- **Interfaces de rôles** (`Travailleur`, `Divertissable`, `EtreFantastique`) pour permettre aux bâtiments de filtrer les accès et déclencher les bonnes activités.
-- **Branche `Creature`** (`Renne`, `Lycanthrope`, `BonhommeDeNeige`, `EspritDuNord`) et gestion des rencontres funèbres.
-- **Enum `Nourriture`** avec valeur nutritive, passé en paramètre de `seRestaurer(Nourriture)` (interdit si `estEnRepos()`).
-- **Spécificités métier** : `EnfantVisiteur` (magie ×2 via `getMagieEffective()`), `Lutin` (mode `farceur` temporaire), `BonhommeDeNeige` (fonte en intérieur).
-- **Encapsulation** : passer `nom` et `sexe` en `final`, ajouter des validations sur les indicateurs et utiliser `getClass().getSimpleName()` dans `Personnage.toString()`.
+---
+
+## 2. UML du package `village`
+
+```mermaid
+classDiagram
+    class Main {
+        +main(String[] args)$ void
+    }
+
+    class BatimentSimulable {
+        <<interface>>
+        +getNom() String
+        +getSuperficie() double
+        +getCapaciteAccueil() int
+        +getPersonnages() List~Personnage~
+        +afficherCaracteristiques() String
+        +accueillir(Personnage p) boolean
+        +retirer(Personnage p) boolean
+        +entretenir() boolean
+        +degraderProprete() void
+        +estReserve() boolean
+        +reapprovisionner(Nourriture n, int quantite) void
+    }
+
+    class PereNoel {
+        <<Singleton>>
+        -PereNoel instance$
+        -PereNoel()
+        +getInstance()$ PereNoel
+        +examinerBatiment(BatimentSimulable b) String
+        +demanderEntretien(BatimentSimulable b) boolean
+        +transfererPersonnage(Personnage p, BatimentSimulable origine, BatimentSimulable destination) boolean
+    }
+
+    class MenuPereNoel {
+        -final Scanner scanner
+        -final int actionsMaxParTour
+        +MenuPereNoel(Scanner scanner, int actionsMaxParTour)
+        +jouerTour(Village village) void
+        -choisirBatiment(Village village) BatimentSimulable
+        -choisirPersonnage(BatimentSimulable batiment) Personnage
+    }
+
+    class Village {
+        -final String nom
+        -final PereNoel pereNoel
+        -final double superficieMaximale
+        -final int capaciteAccueilMaximale
+        -final List~BatimentSimulable~ batiments
+        -final int seuilVictoire
+        -final int seuilDefaite
+        -final Random random
+        +Village(String nom, double superficieMaximale, int capaciteAccueilMaximale, int seuilVictoire, int seuilDefaite)
+        +ajouterBatiment(BatimentSimulable b) boolean
+        +getBatiments() List~BatimentSimulable~
+        +getPereNoel() PereNoel
+        +getNombrePersonnages() int
+        +afficherNombrePersonnages() void
+        +afficherPersonnagesDeTousLesBatiments() void
+        +calculerMagieTotale() int
+        +executerEvenementsAleatoires() void
+        +estVictoire() boolean
+        +estDefaite() boolean
+        +estPartieTerminee() boolean
+        +lancerSimulation(MenuPereNoel menu) void
+    }
+
+    Main ..> Village : crée et lance
+    Main ..> MenuPereNoel : crée
+    Village --> "1" PereNoel : dirigé par
+    Village o-- "*" BatimentSimulable : contient
+    Village ..> MenuPereNoel : délègue tour joueur
+    PereNoel ..> BatimentSimulable : examine / entretient / transfère
+    BatimentSimulable o-- "*" Personnage : accueille
+```
+
+> **Note d'intégration avec Ikram (`batiments`)** : dès que la classe `batiments.Batiment` sera mergée, il suffira qu'elle implémente `village.BatimentSimulable` (ou de remplacer l'interface par `Batiment`) sans casser `Village` ni `PereNoel`.
