@@ -9,4 +9,19 @@ public class Lutin extends Humanoide implements Divertissable, Travailleur, Etre
     public String emettreSon(){
         return "J'adore travailler pour le Pere Noël !";
     }
+
+    @Override
+    public void seDivertir() {
+
+    }
+
+    @Override
+    public void agirEnEtreFantastique() {
+
+    }
+
+    @Override
+    public void travailler() {
+
+    }
 }

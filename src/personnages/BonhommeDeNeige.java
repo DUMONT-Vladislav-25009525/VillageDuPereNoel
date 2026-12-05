@@ -7,4 +7,9 @@ public class BonhommeDeNeige extends Creature implements EtreFantastique{
 
     @Override
     public String emettreSon(){return "Est-ce qu'il fait vraiment froid?";}
+
+    @Override
+    public void agirEnEtreFantastique() {
+
+    }
 }
