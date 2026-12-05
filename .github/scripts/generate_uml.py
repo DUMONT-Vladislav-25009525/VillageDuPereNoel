@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Génère automatiquement un diagramme UML Mermaid à partir des sources Java dans src/."""
+"""Génère automatiquement l'UML actuel depuis src/ et les évolutions possibles selon l'énoncé."""
 
 from __future__ import annotations
 
@@ -42,6 +42,79 @@ METHOD_RE = re.compile(
     r"([A-Za-z_]\w*)\s*\(([^)]*)\)\s*(?:\{|;|throws\b)"
 )
 
+# Éléments attendus d'après le cahier des charges (TD4-2 : Village du Père Noël)
+SPEC_PACKAGES: dict[str, list[tuple[str, str, list[str], list[str]]]] = {
+    "personnages": [
+        ("Travailleur", "<<interface>>", [], ["+travailler() void"]),
+        ("Divertissable", "<<interface>>", [], ["+seDivertir() void"]),
+        ("EtreFantastique", "<<interface>>", [], ["+agirEnEtreFantastique() void"]),
+        ("Sexe", "<<enumeration>>", ["HOMME", "FEMME", "AUTRE"], []),
+        ("Nourriture", "<<enumeration>>", ["BISCUITS", "CHOCOLAT_CHAUD", "GUIMAUVES", "GRUAU_D_AVOINE", "BONBONS", "SUCRE_D_ORGE"], ["+getValeurNutritive() int"]),
+        ("Personnage", "<<abstract>>", ["-final String nom", "-final Sexe sexe", "-boolean enRepos"], ["+estEnRepos() boolean", "+getMagieEffective() int"]),
+        ("Humanoide", "<<abstract>>", [], []),
+        ("Creature", "<<abstract>>", [], ["+devorer(Humanoide h) void"]),
+        ("Lutin", "", ["-boolean farceur"], ["+travailler() void", "+seDivertir() void", "+agirEnEtreFantastique() void", "+faireFarce() String"]),
+        ("ElfePostier", "", [], ["+travailler() void"]),
+        ("FeeDeNoel", "", [], ["+travailler() void", "+agirEnEtreFantastique() void"]),
+        ("EnfantVisiteur", "", [], ["+seDivertir() void", "+getMagieEffective() int"]),
+        ("Renne", "", [], []),
+        ("Lycanthrope", "", [], ["+agirEnEtreFantastique() void"]),
+        ("BonhommeDeNeige", "", ["-int tempsEnInterieur", "-boolean vivant"], ["+agirEnEtreFantastique() void", "+estVivant() boolean"]),
+        ("EspritDuNord", "", [], ["+agirEnEtreFantastique() void"]),
+    ],
+    "batiments": [
+        ("DegreProprete", "<<enumeration>>", ["MAUVAIS", "CORRECT", "BON"], []),
+        ("Batiment", "<<abstract>>", ["-double superficie", "-int capaciteAccueil", "-DegreProprete proprete", "-List~Personnage~ occupants"], ["+accueillir(Personnage p) boolean", "+retirer(Personnage p) boolean", "+entretenir() boolean", "+executerActivites() void"]),
+        ("MaisonDuPereNoel", "<<Singleton>>", [], []),
+        ("TourDeLHorloge", "<<Singleton / Observer>>", ["-int magieTotale"], ["+donnerHeure() String"]),
+        ("ChaletDortoir", "", ["-Sexe sexeAccepte"], []),
+        ("Enclos", "", ["-boolean ouvert"], []),
+        ("Confiserie", "", [], []),
+        ("AtelierFabrication", "", [], []),
+        ("BureauDePoste", "", [], []),
+        ("EcoleDeMagie", "", [], []),
+        ("BoutiqueDeJouets", "", [], []),
+        ("AireDeJeux", "", [], []),
+        ("Reserve", "", ["-Map~Nourriture, Integer~ stock"], ["+reapprovisionner(Nourriture n, int q) void"]),
+    ],
+    "village": [
+        ("PereNoel", "<<Singleton>>", ["-PereNoel instance$"], ["+getInstance()$ PereNoel", "+examinerBatiment(Batiment b) String", "+demanderEntretien(Batiment b) boolean", "+transfererPersonnage(Personnage p, Batiment o, Batiment d) boolean"]),
+        ("Village", "", ["-PereNoel pereNoel", "-double superficieMaximale", "-int capaciteAccueilMaximale", "-List~Batiment~ batiments"], ["+ajouterBatiment(Batiment b) boolean", "+calculerMagieTotale() int", "+lancerSimulation(MenuPereNoel m) void"]),
+        ("MenuPereNoel", "", ["-Scanner scanner", "-int actionsMaxParTour"], ["+jouerTour(Village v) void"]),
+    ],
+}
+
+SPEC_RELATIONS: list[tuple[str, str, str]] = [
+    ("Travailleur", "<|..", "Lutin"),
+    ("Travailleur", "<|..", "ElfePostier"),
+    ("Travailleur", "<|..", "FeeDeNoel"),
+    ("Divertissable", "<|..", "Lutin"),
+    ("Divertissable", "<|..", "EnfantVisiteur"),
+    ("EtreFantastique", "<|..", "Lutin"),
+    ("EtreFantastique", "<|..", "FeeDeNoel"),
+    ("EtreFantastique", "<|..", "Lycanthrope"),
+    ("EtreFantastique", "<|..", "BonhommeDeNeige"),
+    ("EtreFantastique", "<|..", "EspritDuNord"),
+    ("Batiment", "<|--", "MaisonDuPereNoel"),
+    ("Batiment", "<|--", "TourDeLHorloge"),
+    ("Batiment", "<|--", "ChaletDortoir"),
+    ("Batiment", "<|--", "Enclos"),
+    ("Batiment", "<|--", "Confiserie"),
+    ("Batiment", "<|--", "AtelierFabrication"),
+    ("Batiment", "<|--", "BureauDePoste"),
+    ("Batiment", "<|--", "EcoleDeMagie"),
+    ("Batiment", "<|--", "BoutiqueDeJouets"),
+    ("Batiment", "<|--", "AireDeJeux"),
+    ("Batiment", "<|--", "Reserve"),
+    ("Batiment", "-->", "DegreProprete"),
+    ("Batiment", "o--", "Personnage"),
+    ("Village", "-->", "PereNoel"),
+    ("Village", "o--", "Batiment"),
+    ("Village", "..>", "MenuPereNoel"),
+    ("PereNoel", "..>", "Batiment"),
+    ("PereNoel", "..>", "Personnage"),
+]
+
 
 @dataclasses.dataclass
 class JavaType:
@@ -52,8 +125,8 @@ class JavaType:
     extends: list[str]
     implements: list[str]
     enum_values: list[str]
-    fields: list[tuple[str, str, str, bool]]  # (vis, type, name, is_static)
-    methods: list[tuple[str, str, str, str, bool, bool]]  # (vis, ret, name, params, is_static, is_abstract)
+    fields: list[tuple[str, str, str, bool]]
+    methods: list[tuple[str, str, str, str, bool, bool]]
 
 
 def strip_comments(source: str) -> str:
@@ -101,7 +174,6 @@ def parse_class_body(body: str, type_name: str, kind: str) -> tuple[list[str], l
     if kind == "enum":
         for stmt in list(top_lines):
             if "(" in stmt and not re.match(r"^(public|private|protected)\b", stmt):
-                # Enum constants with constructor args before ';'
                 for item in stmt.split(";")[0].split(","):
                     const_name = item.strip().split("(")[0].strip()
                     if const_name and re.match(r"^[A-Z0-9_]+$", const_name):
@@ -180,7 +252,7 @@ def parse_java_file(path: pathlib.Path) -> JavaType | None:
     )
 
 
-def render_mermaid(types: list[JavaType]) -> str:
+def render_current_mermaid(types: list[JavaType]) -> str:
     known_names = {t.name for t in types}
     lines: list[str] = ["```mermaid", "classDiagram"]
 
@@ -231,6 +303,79 @@ def render_mermaid(types: list[JavaType]) -> str:
     return "\n".join(lines)
 
 
+def render_evolution_section(types: list[JavaType]) -> str:
+    present = {t.name for t in types}
+    progress_lines: list[str] = []
+    missing_entries: list[tuple[str, str, list[str], list[str]]] = []
+
+    for pkg, specs in SPEC_PACKAGES.items():
+        done_count = sum(1 for name, *_ in specs if name in present)
+        total_count = len(specs)
+        missing_names = [name for name, *_ in specs if name not in present]
+        if missing_names:
+            progress_lines.append(
+                f"- **{pkg}** ({done_count}/{total_count}) — reste à implémenter : "
+                + ", ".join(f"`{n}`" for n in missing_names)
+            )
+            for entry in specs:
+                if entry[0] not in present:
+                    missing_entries.append(entry)
+        else:
+            progress_lines.append(f"- **{pkg}** ({done_count}/{total_count}) — complet")
+
+    if not missing_entries:
+        return (
+            "## Évolutions possibles selon le cahier des charges\n\n"
+            + "\n".join(progress_lines)
+            + "\n\nTous les types principaux du cahier des charges sont implémentés sur `main` !\n"
+        )
+
+    missing_names_set = {e[0] for e in missing_entries}
+    diagram_names = missing_names_set | {"Personnage", "Humanoide", "Creature", "Lutin", "ElfePostier", "FeeDeNoel", "EnfantVisiteur", "Lycanthrope", "BonhommeDeNeige", "EspritDuNord"}
+    diagram_names &= (present | missing_names_set)
+
+    mermaid_lines = ["```mermaid", "classDiagram"]
+    for name, stereotype, attrs, methods in missing_entries:
+        mermaid_lines.append(f"    class {name} {{")
+        if stereotype:
+            mermaid_lines.append(f"        {stereotype}")
+        for a in attrs:
+            mermaid_lines.append(f"        {a}")
+        for m in methods:
+            mermaid_lines.append(f"        {m}")
+        mermaid_lines.append("    }")
+
+    # Ajouter uniquement les classes existantes utiles pour raccorder les flèches
+    referenced_existing: set[str] = set()
+    active_relations: list[str] = []
+    for src, arrow, dst in SPEC_RELATIONS:
+        if (src in missing_names_set or dst in missing_names_set) and src in diagram_names and dst in diagram_names:
+            active_relations.append(f"    {src} {arrow} {dst}")
+            if src not in missing_names_set:
+                referenced_existing.add(src)
+            if dst not in missing_names_set:
+                referenced_existing.add(dst)
+
+    for existing_name in sorted(referenced_existing):
+        mermaid_lines.append(f"    class {existing_name} {{")
+        mermaid_lines.append("        <<existant sur main>>")
+        mermaid_lines.append("    }")
+
+    if active_relations:
+        mermaid_lines.append("")
+        mermaid_lines.extend(active_relations)
+
+    mermaid_lines.append("```")
+
+    return (
+        "## Évolutions possibles selon le cahier des charges\n\n"
+        + "\n".join(progress_lines)
+        + "\n\n### Diagramme des prochains ajouts recommandés\n\n"
+        + "\n".join(mermaid_lines)
+        + "\n"
+    )
+
+
 def main() -> int:
     java_files = sorted(SRC_DIR.rglob("*.java"))
     types: list[JavaType] = []
@@ -253,11 +398,12 @@ def main() -> int:
     doc = (
         "# UML généré automatiquement (`main`)\n\n"
         "> Ce fichier est mis à jour automatiquement par GitHub Actions à chaque merge sur `main`.\n\n"
-        "## Vue d'ensemble par package\n"
+        "## Vue d'ensemble par package (actuel)\n"
         + "\n".join(summary_lines)
-        + "\n\n## Diagramme de classes\n\n"
-        + render_mermaid(types)
-        + "\n"
+        + "\n\n## Diagramme de classes actuel\n\n"
+        + render_current_mermaid(types)
+        + "\n\n"
+        + render_evolution_section(types)
     )
 
     OUT_FILE.parent.mkdir(parents=True, exist_ok=True)
