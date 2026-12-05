@@ -4,7 +4,7 @@
 
 ## Vue d'ensemble par package (actuel)
 - **(default)** : `Main` (class)
-- **personnages** : `BonhommeDeNeige` (class), `Creature` (class), `ElfePostier` (class), `EnfantVisiteur` (class), `EspritDuNord` (class), `FeeDeNoel` (class), `Humanoide` (class), `Lutin` (class), `Lycanthrope` (class), `Nourriture` (enum), `Personnage` (class), `Renne` (class), `Sexe` (enum)
+- **personnages** : `BonhommeDeNeige` (class), `Creature` (class), `Divertissable` (interface), `ElfePostier` (class), `EnfantVisiteur` (class), `EspritDuNord` (class), `EtreFantastique` (interface), `FeeDeNoel` (class), `Humanoide` (class), `Lutin` (class), `Lycanthrope` (class), `Nourriture` (enum), `Personnage` (class), `Renne` (class), `Sexe` (enum), `Travailleur` (interface)
 
 ## Diagramme de classes actuel
 
@@ -14,49 +14,67 @@ classDiagram
         +main(String[] args)$ void
     }
     class BonhommeDeNeige {
-        +BonhommeDeNeige(String nom, Sexe sexe, int age, int indicateurFaim, int indicateurFatigue, int indicateurMagie)
+        +BonhommeDeNeige(String nom, Sexe sexe, int age, int indicateurFaim, int indicateurFatigue, int indicateurMagie, boolean enRepos)
         +emettreSon() String
+        +agirEnEtreFantastique() void
     }
     class Creature {
         <<abstract>>
-        +Creature(String nom, Sexe sexe, int age, int indicateurFaim, int indicateurFatigue, int indicateurMagie)
+        +Creature(String nom, Sexe sexe, int age, int indicateurFaim, int indicateurFatigue, int indicateurMagie, boolean enRepos)
+    }
+    class Divertissable {
+        <<interface>>
+        +seDivertir()* void
     }
     class ElfePostier {
-        +ElfePostier(String nom, Sexe sexe, int age, int indicateurFaim, int indicateurFatigue, int indicateurMagie)
+        +ElfePostier(String nom, Sexe sexe, int age, int indicateurFaim, int indicateurFatigue, int indicateurMagie, boolean enRepos)
         +emettreSon() String
+        +travailler() void
     }
     class EnfantVisiteur {
-        +EnfantVisiteur(String nom, Sexe sexe, int age, int indicateurFaim, int indicateurFatigue, int indicateurMagie)
+        +EnfantVisiteur(String nom, Sexe sexe, int age, int indicateurFaim, int indicateurFatigue, int indicateurMagie, boolean enRepos)
         +emettreSon() String
+        +seDivertir() void
     }
     class EspritDuNord {
-        +EspritDuNord(String nom, Sexe sexe, int age, int indicateurFaim, int indicateurFatigue, int indicateurMagie)
+        +EspritDuNord(String nom, Sexe sexe, int age, int indicateurFaim, int indicateurFatigue, int indicateurMagie, boolean enRepos)
         +emettreSon() String
+        +agirEnEtreFantastique() void
+    }
+    class EtreFantastique {
+        <<interface>>
+        +agirEnEtreFantastique()* void
     }
     class FeeDeNoel {
-        +FeeDeNoel(String nom, Sexe sexe, int age, int indicateurFaim, int indicateurFatigue, int indicateurMagie)
+        +FeeDeNoel(String nom, Sexe sexe, int age, int indicateurFaim, int indicateurFatigue, int indicateurMagie, boolean enRepos)
         +emettreSon() String
+        +agirEnEtreFantastique() void
+        +travailler() void
     }
     class Humanoide {
         <<abstract>>
-        +Humanoide(String nom, Sexe sexe, int age, int indicateurFaim, int indicateurFatigue, int indicateurMagie)
+        +Humanoide(String nom, Sexe sexe, int age, int indicateurFaim, int indicateurFatigue, int indicateurMagie, boolean enRepos)
     }
     class Lutin {
-        +Lutin(String nom, Sexe sexe, int age, int indicateurFaim, int indicateurFatigue, int indicateurMagie)
+        +Lutin(String nom, Sexe sexe, int age, int indicateurFaim, int indicateurFatigue, int indicateurMagie, boolean enRepos)
         +emettreSon() String
+        +seDivertir() void
+        +agirEnEtreFantastique() void
+        +travailler() void
     }
     class Lycanthrope {
-        +Lycanthrope(String nom, Sexe sexe, int age, int indicateurFaim, int indicateurFatigue, int indicateurMagie)
+        +Lycanthrope(String nom, Sexe sexe, int age, int indicateurFaim, int indicateurFatigue, int indicateurMagie, boolean enRepos)
         +emettreSon() String
+        +agirEnEtreFantastique() void
     }
     class Nourriture {
         <<enumeration>>
         BISCUITS
-        CHOCOLATCHAUD
+        CHOCOLAT_CHAUD
         GUIMAUVES
-        GRUAUDAVOINE
+        GRUAU_D_AVOINE
         BONBONS
-        SUCREDORGE
+        SUCRE_D_ORGE
         -String nom
         -int valeurNutritive
         ~Nourriture(String nom, int valeurNutritive)
@@ -72,7 +90,8 @@ classDiagram
         -int indicateurFaim
         -int indicateurFatigue
         -int indicateurMagie
-        +Personnage(String nom, Sexe sexe, int age, int indicateurFaim, int indicateurFatigue, int indicateurMagie)
+        -boolean enRepos
+        +Personnage(String nom, Sexe sexe, int age, int indicateurFaim, int indicateurFatigue, int indicateurMagie, boolean enRepos)
         +getNom() String
         +setNom(String nom) void
         +getSexe() Sexe
@@ -85,9 +104,11 @@ classDiagram
         +setIndicateurFatigue(int indicateurFatigue) void
         +getIndicateurMagie() int
         +setIndicateurMagie(int indicateurMagie) void
+        +isEnRepos() boolean
+        +setEnRepos(boolean enRepos) void
         +emettreSon()* String
         +seDeplacer() void
-        +seRestaurer() void
+        +seRestaurer(Nourriture nourriture) void
         +seReposer() void
         +seMettreEnActivite() void
         +augmenterMagie(int i) void
@@ -95,17 +116,28 @@ classDiagram
         +toString() String
     }
     class Renne {
-        +Renne(String nom, Sexe sexe, int age, int indicateurFaim, int indicateurFatigue, int indicateurMagie)
+        +Renne(String nom, Sexe sexe, int age, int indicateurFaim, int indicateurFatigue, int indicateurMagie, boolean enRepos)
         +emettreSon() String
     }
     class Sexe {
         <<enumeration>>
+    }
+    class Travailleur {
+        <<interface>>
+        +travailler()* void
     }
 
     Creature <|-- BonhommeDeNeige
     Creature <|-- EspritDuNord
     Creature <|-- Lycanthrope
     Creature <|-- Renne
+    Divertissable <|.. EnfantVisiteur
+    Divertissable <|.. Lutin
+    EtreFantastique <|.. BonhommeDeNeige
+    EtreFantastique <|.. EspritDuNord
+    EtreFantastique <|.. FeeDeNoel
+    EtreFantastique <|.. Lutin
+    EtreFantastique <|.. Lycanthrope
     Humanoide <|-- ElfePostier
     Humanoide <|-- EnfantVisiteur
     Humanoide <|-- FeeDeNoel
@@ -113,11 +145,14 @@ classDiagram
     Personnage --> Sexe
     Personnage <|-- Creature
     Personnage <|-- Humanoide
+    Travailleur <|.. ElfePostier
+    Travailleur <|.. FeeDeNoel
+    Travailleur <|.. Lutin
 ```
 
 ## Évolutions possibles selon le cahier des charges
 
-- **personnages** (13/16) — reste à implémenter : `Travailleur`, `Divertissable`, `EtreFantastique`
+- **personnages** (16/16) — complet
 - **batiments** (0/13) — reste à implémenter : `DegreProprete`, `Batiment`, `MaisonDuPereNoel`, `TourDeLHorloge`, `ChaletDortoir`, `Enclos`, `Confiserie`, `AtelierFabrication`, `BureauDePoste`, `EcoleDeMagie`, `BoutiqueDeJouets`, `AireDeJeux`, `Reserve`
 - **village** (0/3) — reste à implémenter : `PereNoel`, `Village`, `MenuPereNoel`
 
@@ -125,18 +160,6 @@ classDiagram
 
 ```mermaid
 classDiagram
-    class Travailleur {
-        <<interface>>
-        +travailler() void
-    }
-    class Divertissable {
-        <<interface>>
-        +seDivertir() void
-    }
-    class EtreFantastique {
-        <<interface>>
-        +agirEnEtreFantastique() void
-    }
     class DegreProprete {
         <<enumeration>>
         MAUVAIS
@@ -206,41 +229,10 @@ classDiagram
         -int actionsMaxParTour
         +jouerTour(Village v) void
     }
-    class BonhommeDeNeige {
-        <<existant sur main>>
-    }
-    class ElfePostier {
-        <<existant sur main>>
-    }
-    class EnfantVisiteur {
-        <<existant sur main>>
-    }
-    class EspritDuNord {
-        <<existant sur main>>
-    }
-    class FeeDeNoel {
-        <<existant sur main>>
-    }
-    class Lutin {
-        <<existant sur main>>
-    }
-    class Lycanthrope {
-        <<existant sur main>>
-    }
     class Personnage {
         <<existant sur main>>
     }
 
-    Travailleur <|.. Lutin
-    Travailleur <|.. ElfePostier
-    Travailleur <|.. FeeDeNoel
-    Divertissable <|.. Lutin
-    Divertissable <|.. EnfantVisiteur
-    EtreFantastique <|.. Lutin
-    EtreFantastique <|.. FeeDeNoel
-    EtreFantastique <|.. Lycanthrope
-    EtreFantastique <|.. BonhommeDeNeige
-    EtreFantastique <|.. EspritDuNord
     Batiment <|-- MaisonDuPereNoel
     Batiment <|-- TourDeLHorloge
     Batiment <|-- ChaletDortoir
