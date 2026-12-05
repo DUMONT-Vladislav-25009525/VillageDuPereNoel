@@ -16,7 +16,7 @@ public abstract class Personnage {
         this.indicateurFaim = indicateurFaim;
         this.indicateurFatigue = indicateurFatigue;
         this.indicateurMagie = indicateurMagie;
-
+        this.enRepos = enRepos;
     }
 
     public String getNom() {
@@ -67,18 +67,28 @@ public abstract class Personnage {
         this.indicateurMagie = indicateurMagie;
     }
 
+    public boolean isEnRepos() {
+        return enRepos;
+    }
+
+    public void setEnRepos(boolean enRepos) {
+        this.enRepos = enRepos;
+    }
+
     public abstract String emettreSon();
     public void seDeplacer(){}
     public void seRestaurer(Nourriture nourriture){
-        if (nourriture == null) throw new NullPointerException("Nourriture ne peut pas être nul");
+        if (nourriture == null) throw new IllegalArgumentException("Nourriture ne peut pas être nul");
         if (enRepos) {
             System.out.println("Ne peut pas manger en se reposant");
             return;
         }
         indicateurFaim = Math.max(0, indicateurFaim - nourriture.getValeurNutritive());
     }
-    public void seReposer(){}
-    public void seMettreEnActivite(){}
+    public void seReposer(){
+        setEnRepos(true);
+    }
+    public void seMettreEnActivite(){setEnRepos(false);}
     public void augmenterMagie(int i){
         indicateurMagie += i;
     }

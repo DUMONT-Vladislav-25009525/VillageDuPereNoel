@@ -10,4 +10,8 @@ public class Lycanthrope extends Creature implements EtreFantastique{
         return "Je fais le loup très méchant.";
     }
 
+    @Override
+    public void agirEnEtreFantastique() {
+
+    }
 }

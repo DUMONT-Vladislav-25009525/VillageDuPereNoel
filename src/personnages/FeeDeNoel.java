@@ -9,4 +9,14 @@ public class FeeDeNoel extends Humanoide implements Travailleur, EtreFantastique
     public String emettreSon(){
         return "Noël c'est vraiment magique !";
     }
+
+    @Override
+    public void agirEnEtreFantastique() {
+
+    }
+
+    @Override
+    public void travailler() {
+
+    }
 }

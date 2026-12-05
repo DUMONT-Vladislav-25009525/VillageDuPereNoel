@@ -9,4 +9,9 @@ public class EnfantVisiteur extends Humanoide implements Divertissable{
     public String emettreSon(){
         return "J'adore Noël et les cadeaux !";
     }
+
+    @Override
+    public void seDivertir() {
+
+    }
 }
