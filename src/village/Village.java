@@ -11,11 +11,8 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 
-/**
- * Représente le Village du Père Noël et gère la boucle temporelle de simulation.
- */
 public class Village {
-    private static final int PENALITE_RENCONTRE_FUNEBRE = 25;
+    private static final int TOURS_MAX_PAR_DEFAUT = 30;
 
     private final String nom;
     private final PereNoel pereNoel;
@@ -24,34 +21,22 @@ public class Village {
     private final List<BatimentSimulable> batiments;
     private final int seuilVictoire;
     private final int seuilDefaite;
+    private final int toursMax;
     private final Random random;
 
-    public Village(
-            String nom,
-            double superficieMaximale,
-            int capaciteAccueilMaximale,
-            int seuilVictoire,
-            int seuilDefaite
-    ) {
-        this(nom, superficieMaximale, capaciteAccueilMaximale, seuilVictoire, seuilDefaite, new Random());
+    public Village(String nom, double superficieMaximale, int capaciteAccueilMaximale, int seuilVictoire, int seuilDefaite) {
+        this(nom, superficieMaximale, capaciteAccueilMaximale, seuilVictoire, seuilDefaite, TOURS_MAX_PAR_DEFAUT);
     }
 
-    public Village(
-            String nom,
-            double superficieMaximale,
-            int capaciteAccueilMaximale,
-            int seuilVictoire,
-            int seuilDefaite,
-            Random random
-    ) {
+    public Village(String nom, double superficieMaximale, int capaciteAccueilMaximale, int seuilVictoire, int seuilDefaite, int toursMax) {
         if (nom == null || nom.isBlank()) {
-            throw new IllegalArgumentException("Le nom du village ne peut pas être vide.");
+            throw new IllegalArgumentException("Nom du village vide");
         }
-        if (superficieMaximale <= 0 || capaciteAccueilMaximale <= 0) {
-            throw new IllegalArgumentException("La superficie et la capacité maximales doivent être positives.");
+        if (superficieMaximale <= 0 || capaciteAccueilMaximale <= 0 || toursMax <= 0) {
+            throw new IllegalArgumentException("Valeurs maximales invalides");
         }
         if (seuilDefaite >= seuilVictoire) {
-            throw new IllegalArgumentException("Le seuil de défaite doit être strictement inférieur au seuil de victoire.");
+            throw new IllegalArgumentException("Le seuil de défaite doit être inférieur au seuil de victoire");
         }
         this.nom = nom;
         this.pereNoel = PereNoel.getInstance();
@@ -60,7 +45,8 @@ public class Village {
         this.batiments = new ArrayList<>();
         this.seuilVictoire = seuilVictoire;
         this.seuilDefaite = seuilDefaite;
-        this.random = (random != null) ? random : new Random();
+        this.toursMax = toursMax;
+        this.random = new Random();
     }
 
     public String getNom() {
@@ -87,23 +73,28 @@ public class Village {
         return seuilDefaite;
     }
 
+    public int getToursMax() {
+        return toursMax;
+    }
+
     public List<BatimentSimulable> getBatiments() {
         return Collections.unmodifiableList(batiments);
     }
 
-    /**
-     * Ajoute un bâtiment si la superficie totale et la capacité totale du village le permettent.
-     */
     public boolean ajouterBatiment(BatimentSimulable batiment) {
         if (batiment == null || batiments.contains(batiment)) {
             return false;
         }
-        double superficieUtilisee = batiments.stream().mapToDouble(BatimentSimulable::getSuperficie).sum();
-        int capaciteUtilisee = batiments.stream().mapToInt(BatimentSimulable::getCapaciteAccueil).sum();
-        if (superficieUtilisee + batiment.getSuperficie() > superficieMaximale) {
+        double superficieActuelle = 0;
+        int capaciteActuelle = 0;
+        for (BatimentSimulable b : batiments) {
+            superficieActuelle += b.getSuperficie();
+            capaciteActuelle += b.getCapaciteAccueil();
+        }
+        if (superficieActuelle + batiment.getSuperficie() > superficieMaximale) {
             return false;
         }
-        if (capaciteUtilisee + batiment.getCapaciteAccueil() > capaciteAccueilMaximale) {
+        if (capaciteActuelle + batiment.getCapaciteAccueil() > capaciteAccueilMaximale) {
             return false;
         }
         return batiments.add(batiment);
@@ -111,44 +102,45 @@ public class Village {
 
     public int getNombrePersonnages() {
         int total = 0;
-        for (BatimentSimulable batiment : batiments) {
-            total += batiment.getPersonnages().size();
+        for (BatimentSimulable b : batiments) {
+            total += b.getPersonnages().size();
         }
         return total;
     }
 
     public void afficherNombrePersonnages() {
-        System.out.println("Nombre de personnages présents dans " + nom + " : " + getNombrePersonnages());
+        System.out.println("Personnages dans " + nom + " : " + getNombrePersonnages());
     }
 
     public void afficherPersonnagesDeTousLesBatiments() {
-        System.out.println("=== Personnages du village " + nom + " ===");
+        System.out.println("=== Bâtiments de " + nom + " ===");
         if (batiments.isEmpty()) {
-            System.out.println("(Aucun bâtiment dans le village)");
+            System.out.println("(aucun bâtiment)");
             return;
         }
-        for (BatimentSimulable batiment : batiments) {
-            System.out.println("- " + batiment.getNom() + " :");
-            List<Personnage> occupants = batiment.getPersonnages();
-            if (occupants.isEmpty()) {
+        for (BatimentSimulable b : batiments) {
+            System.out.println("- " + b.getNom() + " :");
+            if (b.getPersonnages().isEmpty()) {
                 System.out.println("  (vide)");
             } else {
-                for (Personnage p : occupants) {
+                for (Personnage p : b.getPersonnages()) {
                     System.out.println("  * " + p);
                 }
             }
         }
     }
 
-    /**
-     * Calcule la magie totale du village (la magie des enfants visiteurs compte double).
-     */
     public int calculerMagieTotale() {
         int total = 0;
-        for (BatimentSimulable batiment : batiments) {
-            for (Personnage p : batiment.getPersonnages()) {
+        for (BatimentSimulable b : batiments) {
+            for (Personnage p : b.getPersonnages()) {
                 int magie = p.getIndicateurMagie();
-                total += (p instanceof EnfantVisiteur) ? magie * 2 : magie;
+                // La magie des enfants visiteurs compte double
+                if (p instanceof EnfantVisiteur) {
+                    total += magie * 2;
+                } else {
+                    total += magie;
+                }
             }
         }
         return total;
@@ -166,52 +158,52 @@ public class Village {
         return estVictoire() || estDefaite();
     }
 
-    /**
-     * Exécute les événements aléatoires d'un intervalle de temps :
-     * faim/fatigue des personnages, dégradation de propreté, réapprovisionnement des réserves,
-     * émissions de sons et rencontres funèbres éventuelles.
-     */
     public void executerEvenementsAleatoires() {
         Nourriture[] nourritures = Nourriture.values();
 
-        for (BatimentSimulable batiment : batiments) {
+        for (BatimentSimulable b : batiments) {
+            b.tourDeSimulation();
+
             if (random.nextDouble() < 0.30) {
-                batiment.degraderProprete();
+                b.degraderProprete();
             }
 
-            if (batiment.estReserve() && nourritures.length > 0 && random.nextDouble() < 0.50) {
-                Nourriture nourriture = nourritures[random.nextInt(nourritures.length)];
-                int quantite = 1 + random.nextInt(5);
-                batiment.reapprovisionner(nourriture, quantite);
-                System.out.println("[Réserve] +" + quantite + " " + nourriture.getNom() + " dans " + batiment.getNom());
+            if (b.estReserve() && random.nextDouble() < 0.50) {
+                Nourriture n = nourritures[random.nextInt(nourritures.length)];
+                int qte = 1 + random.nextInt(5);
+                b.reapprovisionner(n, qte);
+                System.out.println("[Réserve] +" + qte + " " + n.getNom() + " dans " + b.getNom());
             }
 
-            List<Personnage> occupants = new ArrayList<>(batiment.getPersonnages());
-            for (Personnage p : occupants) {
+            for (Personnage p : new ArrayList<>(b.getPersonnages())) {
                 if (random.nextDouble() < 0.35) {
-                    p.setIndicateurFaim(Math.max(0, p.getIndicateurFaim() + 5));
-                    p.setIndicateurFatigue(Math.max(0, p.getIndicateurFatigue() + 5));
+                    p.setIndicateurFaim(p.getIndicateurFaim() + 5);
+                    p.setIndicateurFatigue(p.getIndicateurFatigue() + 5);
+                }
+                // Si le personnage a trop faim ou est épuisé, sa magie baisse un peu
+                if (p.getIndicateurFaim() >= 80 || p.getIndicateurFatigue() >= 80) {
+                    p.baisserMagie(2);
                 }
                 if (random.nextDouble() < 0.25) {
                     System.out.println("[Son] " + p.getNom() + " : " + p.emettreSon());
                 }
             }
 
-            declencherRencontreFunebreSiPossible(batiment);
+            rencontreFunebre(b);
         }
     }
 
-    private void declencherRencontreFunebreSiPossible(BatimentSimulable batiment) {
+    private void rencontreFunebre(BatimentSimulable b) {
         if (random.nextDouble() >= 0.15) {
             return;
         }
         List<Creature> creatures = new ArrayList<>();
         List<Humanoide> humanoides = new ArrayList<>();
-        for (Personnage p : batiment.getPersonnages()) {
-            if (p instanceof Creature c) {
-                creatures.add(c);
-            } else if (p instanceof Humanoide h) {
-                humanoides.add(h);
+        for (Personnage p : b.getPersonnages()) {
+            if (p instanceof Creature) {
+                creatures.add((Creature) p);
+            } else if (p instanceof Humanoide) {
+                humanoides.add((Humanoide) p);
             }
         }
         if (creatures.isEmpty() || humanoides.isEmpty()) {
@@ -220,29 +212,26 @@ public class Village {
 
         Creature predateur = creatures.get(random.nextInt(creatures.size()));
         Humanoide victime = humanoides.get(random.nextInt(humanoides.size()));
-        if (batiment.retirer(victime)) {
-            System.out.println("[Rencontre funèbre] " + predateur.getNom()
-                    + " a dévoré " + victime.getNom() + " dans " + batiment.getNom() + " !");
+        if (b.retirer(victime)) {
+            System.out.println("[Rencontre funèbre] " + predateur.getNom() + " a dévoré " + victime.getNom() + " dans " + b.getNom() + " !");
             for (Humanoide temoin : humanoides) {
                 if (temoin != victime) {
-                    temoin.baisserMagie(PENALITE_RENCONTRE_FUNEBRE);
+                    temoin.baisserMagie(25);
                 }
             }
         }
     }
 
-    /**
-     * Boucle principale de la simulation du village.
-     */
     public void lancerSimulation(MenuPereNoel menu) {
         if (menu == null) {
-            throw new IllegalArgumentException("Le menu ne peut pas être null.");
+            throw new IllegalArgumentException("Menu null");
         }
         System.out.println("=== Bienvenue dans le " + nom + " ===");
         int tour = 1;
 
-        while (!estPartieTerminee()) {
-            System.out.println("\n--- Tour " + tour + " ---");
+        // Condition d'arrêt de sécurité (toursMax) pour éviter une boucle infinie si la magie stagne
+        while (!estPartieTerminee() && tour <= toursMax) {
+            System.out.println("\n=== Tour " + tour + "/" + toursMax + " ===");
             executerEvenementsAleatoires();
 
             if (estPartieTerminee()) {
@@ -254,11 +243,11 @@ public class Village {
         }
 
         if (estVictoire()) {
-            System.out.println("\nVICTOIRE ! Magie totale = " + calculerMagieTotale()
-                    + " (>= " + seuilVictoire + "). La tournée du Père Noël est lancée !");
+            System.out.println("\nVICTOIRE ! Magie totale : " + calculerMagieTotale() + " -> La tournée du Père Noël est lancée !");
+        } else if (estDefaite()) {
+            System.out.println("\nDÉFAITE... Magie totale : " + calculerMagieTotale() + " -> La magie de Noël s'est éteinte.");
         } else {
-            System.out.println("\nDÉFAITE... Magie totale = " + calculerMagieTotale()
-                    + " (<= " + seuilDefaite + "). La magie de Noël s'est éteinte.");
+            System.out.println("\nTEMPS ÉCOULÉ... La nuit de Noël est arrivée avec " + calculerMagieTotale() + " de magie (objectif : " + seuilVictoire + ").");
         }
     }
 }
