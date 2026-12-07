@@ -9,7 +9,6 @@ public class Main {
 
         if (village.getBatiments().isEmpty()) {
             System.out.println("Le " + village.getNom() + " est prêt !");
-            System.out.println("Il manque encore les bâtiments (PR d'Ikram) pour lancer une partie complète.");
             return;
         }
 

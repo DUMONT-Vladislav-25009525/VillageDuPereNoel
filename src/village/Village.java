@@ -1,9 +1,9 @@
 package village;
 
+import Batiments.Batiment;
 import personnages.Creature;
 import personnages.EnfantVisiteur;
 import personnages.Humanoide;
-import personnages.Nourriture;
 import personnages.Personnage;
 
 import java.util.ArrayList;
@@ -18,7 +18,7 @@ public class Village {
     private final PereNoel pereNoel;
     private final double superficieMaximale;
     private final int capaciteAccueilMaximale;
-    private final List<BatimentSimulable> batiments;
+    private final List<Batiment> batiments;
     private final int seuilVictoire;
     private final int seuilDefaite;
     private final int toursMax;
@@ -77,17 +77,17 @@ public class Village {
         return toursMax;
     }
 
-    public List<BatimentSimulable> getBatiments() {
+    public List<Batiment> getBatiments() {
         return Collections.unmodifiableList(batiments);
     }
 
-    public boolean ajouterBatiment(BatimentSimulable batiment) {
+    public boolean ajouterBatiment(Batiment batiment) {
         if (batiment == null || batiments.contains(batiment)) {
             return false;
         }
         double superficieActuelle = 0;
         int capaciteActuelle = 0;
-        for (BatimentSimulable b : batiments) {
+        for (Batiment b : batiments) {
             superficieActuelle += b.getSuperficie();
             capaciteActuelle += b.getCapaciteAccueil();
         }
@@ -102,7 +102,7 @@ public class Village {
 
     public int getNombrePersonnages() {
         int total = 0;
-        for (BatimentSimulable b : batiments) {
+        for (Batiment b : batiments) {
             total += b.getPersonnages().size();
         }
         return total;
@@ -118,8 +118,8 @@ public class Village {
             System.out.println("(aucun bâtiment)");
             return;
         }
-        for (BatimentSimulable b : batiments) {
-            System.out.println("- " + b.getNom() + " :");
+        for (Batiment b : batiments) {
+            System.out.println("- " + b.getClass().getSimpleName() + " :");
             if (b.getPersonnages().isEmpty()) {
                 System.out.println("  (vide)");
             } else {
@@ -132,7 +132,7 @@ public class Village {
 
     public int calculerMagieTotale() {
         int total = 0;
-        for (BatimentSimulable b : batiments) {
+        for (Batiment b : batiments) {
             for (Personnage p : b.getPersonnages()) {
                 int magie = p.getIndicateurMagie();
                 // La magie des enfants visiteurs compte double
@@ -159,20 +159,11 @@ public class Village {
     }
 
     public void executerEvenementsAleatoires() {
-        Nourriture[] nourritures = Nourriture.values();
-
-        for (BatimentSimulable b : batiments) {
+        for (Batiment b : batiments) {
             b.tourDeSimulation();
 
             if (random.nextDouble() < 0.30) {
-                b.degraderProprete();
-            }
-
-            if (b.estReserve() && random.nextDouble() < 0.50) {
-                Nourriture n = nourritures[random.nextInt(nourritures.length)];
-                int qte = 1 + random.nextInt(5);
-                b.reapprovisionner(n, qte);
-                System.out.println("[Réserve] +" + qte + " " + n.getNom() + " dans " + b.getNom());
+                b.salir();
             }
 
             for (Personnage p : new ArrayList<>(b.getPersonnages())) {
@@ -193,7 +184,7 @@ public class Village {
         }
     }
 
-    private void rencontreFunebre(BatimentSimulable b) {
+    private void rencontreFunebre(Batiment b) {
         if (random.nextDouble() >= 0.15) {
             return;
         }
@@ -212,8 +203,8 @@ public class Village {
 
         Creature predateur = creatures.get(random.nextInt(creatures.size()));
         Humanoide victime = humanoides.get(random.nextInt(humanoides.size()));
-        if (b.retirer(victime)) {
-            System.out.println("[Rencontre funèbre] " + predateur.getNom() + " a dévoré " + victime.getNom() + " dans " + b.getNom() + " !");
+        if (b.quitter(victime)) {
+            System.out.println("[Rencontre funèbre] " + predateur.getNom() + " a dévoré " + victime.getNom() + " dans " + b.getClass().getSimpleName() + " !");
             for (Humanoide temoin : humanoides) {
                 if (temoin != victime) {
                     temoin.baisserMagie(25);
