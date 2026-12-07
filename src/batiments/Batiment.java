@@ -1,4 +1,5 @@
 package batiments;
+import personnages.EnfantVisiteur;
 import personnages.Personnage;
 import village.BatimentSimulable;
 
@@ -47,6 +48,9 @@ public abstract class Batiment implements BatimentSimulable {
 	}
 	
 	private void executerActivites(Personnage p) {
+		if (p instanceof EnfantVisiteur && !activites.contains(Activite.SE_DIVERTIR)) {
+			Activite.SE_DIVERTIR.executer(p);
+		}
 		for (Activite a : activites) {
 			a.executer(p);
 		}
@@ -75,7 +79,7 @@ public abstract class Batiment implements BatimentSimulable {
 	}
     
     public void tourDeSimulation() {
-		for (Personnage p : personnages) {
+		for (Personnage p : new ArrayList<>(personnages)) {
 			executerActivites(p);
 		}
 	}
