@@ -12,6 +12,9 @@ public class EnfantVisiteur extends Humanoide implements Divertissable{
 
     @Override
     public void seDivertir() {
-
+        if (isEnRepos()) throw new IllegalStateException("Est actuellement dans un sommeil profond...");
+        augmenterMagie(40);
+        augmenterFaim(20);
+        augmenterFatigue(4);
     }
 }
