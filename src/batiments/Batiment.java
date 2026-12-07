@@ -1,13 +1,13 @@
 package batiments;
 import personnages.EnfantVisiteur;
+import personnages.Nourriture;
 import personnages.Personnage;
-import village.BatimentSimulable;
 
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-public abstract class Batiment implements BatimentSimulable {
+public abstract class Batiment {
 	
 	private final double superficie;
 	private final int capaciteAccueil;
@@ -88,14 +88,20 @@ public abstract class Batiment implements BatimentSimulable {
     	return personnages.remove(p);
     }
 
-    @Override
     public boolean retirer(Personnage p) {
     	return quitter(p);
     }
 
-    @Override
     public void degraderProprete() {
     	salir();
+    }
+
+    public boolean estReserve() {
+        return false;
+    }
+
+    public boolean reapprovisionner(Nourriture nourriture, int quantite) {
+        return false;
     }
     
     protected void degradation() {
@@ -142,7 +148,6 @@ public abstract class Batiment implements BatimentSimulable {
     	return capaciteAccueil;
     }
 
-    @Override
     public String getNom() {
     	return getClass().getSimpleName();
     }
@@ -163,7 +168,6 @@ public abstract class Batiment implements BatimentSimulable {
     	ouvert = false;
     }
     
-    @Override
     public String afficherCaracteristiques() {
 		StringBuilder caracteristiques = new StringBuilder()
 				.append(getNom()).append('\n')
