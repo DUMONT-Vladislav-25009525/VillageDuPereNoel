@@ -12,6 +12,9 @@ public class EspritDuNord extends Creature implements EtreFantastique{
 
     @Override
     public void agirEnEtreFantastique() {
-
+        if (isEnRepos()) throw new IllegalStateException("Est actuellement dans un sommeil profond...");
+        augmenterMagie(40);
+        augmenterFaim(15);
+        augmenterFatigue(3);
     }
 }

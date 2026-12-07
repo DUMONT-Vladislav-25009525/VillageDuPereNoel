@@ -1,5 +1,7 @@
 package personnages;
 
+import batiments.Batiment;
+
 public abstract class Personnage {
     private String nom;
     private Sexe sexe;
@@ -76,7 +78,13 @@ public abstract class Personnage {
     }
 
     public abstract String emettreSon();
-    public void seDeplacer(){}
+
+    public void seDeplacer(Batiment batiment){}
+
+    public void augmenterFaim(int i){
+        indicateurFaim = Math.min(indicateurFaim + i, 100);
+    }
+
     public void seRestaurer(Nourriture nourriture){
         if (nourriture == null) throw new IllegalArgumentException("Nourriture ne peut pas être nul");
         if (enRepos) {
@@ -85,26 +93,41 @@ public abstract class Personnage {
         }
         indicateurFaim = Math.max(0, indicateurFaim - nourriture.getValeurNutritive());
     }
+
     public void seReposer(){
         setEnRepos(true);
     }
-    public void seMettreEnActivite(){setEnRepos(false);}
-    public void augmenterMagie(int i){
-        indicateurMagie += i;
+
+    public void seMettreEnActivite(){
+        setEnRepos(false);
     }
+
+    public void augmenterFatigue(int i){
+        indicateurFatigue = Math.min(indicateurFatigue + i, 100);
+    }
+
+    public void baisserFatigue(int i){
+        indicateurFatigue = Math.max(0, indicateurFatigue - i);
+    }
+
+    public void augmenterMagie(int i){
+        indicateurMagie = Math.min(indicateurMagie + i, 100);
+    }
+
     public void baisserMagie(int i){
-        indicateurMagie -= i;
+        indicateurMagie = Math.max(0, indicateurMagie - i);
     }
 
     @Override
     public String toString() {
-        return "Personnages.Personnage{" +
+        return "Personnage{" +
                 "nom='" + nom + '\'' +
                 ", sexe=" + sexe +
                 ", age=" + age +
                 ", indicateurFaim=" + indicateurFaim +
                 ", indicateurFatigue=" + indicateurFatigue +
                 ", indicateurMagie=" + indicateurMagie +
+                ", enRepos=" + enRepos +
                 '}';
     }
 }

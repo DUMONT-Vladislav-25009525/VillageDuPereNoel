@@ -12,6 +12,9 @@ public class ElfePostier extends Humanoide implements Travailleur{
 
     @Override
     public void travailler() {
-
+        if (isEnRepos()) throw new IllegalStateException("Est actuellement dans un sommeil profond...");
+        augmenterMagie(5);
+        augmenterFatigue(15);
+        augmenterFaim(5);
     }
 }

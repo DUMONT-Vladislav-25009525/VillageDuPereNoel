@@ -12,11 +12,17 @@ public class FeeDeNoel extends Humanoide implements Travailleur, EtreFantastique
 
     @Override
     public void agirEnEtreFantastique() {
-
+        if (isEnRepos()) throw new IllegalStateException("Est actuellement dans un sommeil profond...");
+        augmenterMagie(20);
+        augmenterFaim(10);
+        augmenterFatigue(10);
     }
 
     @Override
     public void travailler() {
-
+        if (isEnRepos()) throw new IllegalStateException("Est actuellement dans un sommeil profond...");
+        augmenterMagie(5);
+        augmenterFaim(2);
+        augmenterFatigue(4);
     }
 }
