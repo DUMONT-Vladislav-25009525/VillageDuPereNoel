@@ -12,7 +12,7 @@ public class Lutin extends Humanoide implements Divertissable, Travailleur, Etre
 
     @Override
     public void seDivertir() {
-        if (isEnRepos()) throw new IllegalStateException("Est actuellement dans un sommeil profond...");
+        verifierNonRepos();
         augmenterMagie(5);
         augmenterFaim(15);
         augmenterFatigue(5);
@@ -20,7 +20,7 @@ public class Lutin extends Humanoide implements Divertissable, Travailleur, Etre
 
     @Override
     public void agirEnEtreFantastique() {
-        if (isEnRepos()) throw new IllegalStateException("Est actuellement dans un sommeil profond...");
+        verifierNonRepos();
         augmenterMagie(15);
         augmenterFaim(10);
         augmenterFatigue(10);
@@ -28,7 +28,7 @@ public class Lutin extends Humanoide implements Divertissable, Travailleur, Etre
 
     @Override
     public void travailler() {
-        if (isEnRepos()) throw new IllegalStateException("Est actuellement dans un sommeil profond...");
+        verifierNonRepos();
         augmenterMagie(8);
         augmenterFaim(6);
         augmenterFatigue(16);

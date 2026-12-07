@@ -10,7 +10,7 @@ public class BonhommeDeNeige extends Creature implements EtreFantastique{
 
     @Override
     public void agirEnEtreFantastique() {
-        if (isEnRepos()) throw new IllegalStateException("Est actuellement dans un sommeil profond...");
+        verifierNonRepos();
         augmenterMagie(20);
         augmenterFatigue(1);
         augmenterFaim(1);
