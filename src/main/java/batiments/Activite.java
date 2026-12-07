@@ -34,7 +34,6 @@ public enum Activite {
                 if (p instanceof Travailleur) {
                     p.seMettreEnActivite();
                     ((Travailleur) p).travailler();
-                    p.augmenterMagie(1);
                     System.out.println(p + " travaille");
                 }
                 break;
@@ -43,7 +42,6 @@ public enum Activite {
                 if (p instanceof Divertissable) {
                     p.seMettreEnActivite();
                     ((Divertissable) p).seDivertir();
-                    p.augmenterMagie(1);
                     System.out.println(p + " se divertit");
                 }
                 break;
@@ -52,7 +50,6 @@ public enum Activite {
                 if (p instanceof EtreFantastique) {
                     p.seMettreEnActivite();
                     ((EtreFantastique) p).agirEnEtreFantastique();
-                    p.augmenterMagie(1);
                     System.out.println(p + " adopte un comportement fantastique");
                 }
                 break;
