@@ -9,7 +9,7 @@ public class Enclos extends Batiment{
 	
 	public Enclos() {
 		super(SUPERFICIE, CAPACITE, List.of(Activite.SE_REPOSER),
-				List.of(new RegleEt(new RegleCreature(), new RegleMemeEspece())), false);
+				List.of(new RegleEt(new RegleCreature(), new RegleMemeEspece())));
 	}
 
 	public Enclos(boolean ouvert) {
