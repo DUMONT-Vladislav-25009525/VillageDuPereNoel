@@ -16,17 +16,17 @@ class ActiviteTest {
         lutin.seReposer();
         Activite.TRAVAILLER.executer(lutin);
         assertFalse(lutin.isEnRepos());
-        assertEquals(1, lutin.getIndicateurMagie());
+        assertEquals(8, lutin.getIndicateurMagie());
 
         lutin.seReposer();
         Activite.SE_DIVERTIR.executer(lutin);
         assertFalse(lutin.isEnRepos());
-        assertEquals(2, lutin.getIndicateurMagie());
+        assertEquals(13, lutin.getIndicateurMagie());
 
         lutin.seReposer();
         Activite.COMPORTEMENT_FANTASTIQUE.executer(lutin);
         assertFalse(lutin.isEnRepos());
-        assertEquals(3, lutin.getIndicateurMagie());
+        assertEquals(28, lutin.getIndicateurMagie());
     }
 
     @Test
@@ -36,11 +36,11 @@ class ActiviteTest {
         EnfantVisiteur enfant = new EnfantVisiteur("E", Sexe.AUTRE, 8, 25, 0, 0, false);
 
         assertTrue(confiserie.accueillir(enfant));
-        assertEquals(1, enfant.getIndicateurMagie());
-        assertEquals(0, enfant.getIndicateurFaim());
+        assertEquals(40, enfant.getIndicateurMagie());
+        assertEquals(20, enfant.getIndicateurFaim());
 
         confiserie.tourDeSimulation();
-        assertEquals(2, enfant.getIndicateurMagie());
+        assertEquals(80, enfant.getIndicateurMagie());
     }
 
     @Test
@@ -51,7 +51,7 @@ class ActiviteTest {
 
         assertTrue(chalet.accueillir(enfant));
 
-        assertEquals(1, enfant.getIndicateurMagie());
+        assertEquals(40, enfant.getIndicateurMagie());
         assertTrue(enfant.isEnRepos());
     }
 }
