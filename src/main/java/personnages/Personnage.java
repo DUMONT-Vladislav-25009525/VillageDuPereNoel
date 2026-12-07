@@ -6,6 +6,7 @@ public abstract class Personnage {
     private String nom;
     private Sexe sexe;
     private int age;
+    private static final int MIN_AGE = 0;
     private int indicateurFaim;
     private int indicateurFatigue;
     private int indicateurMagie;
@@ -15,9 +16,9 @@ public abstract class Personnage {
         this.nom = nom;
         this.sexe = sexe;
         this.age = age;
-        this.indicateurFaim = indicateurFaim;
-        this.indicateurFatigue = indicateurFatigue;
-        this.indicateurMagie = indicateurMagie;
+        setIndicateurFaim(indicateurFaim);
+        setIndicateurFatigue(indicateurFatigue);
+        setIndicateurMagie(indicateurMagie);
         this.enRepos = enRepos;
     }
 
@@ -42,7 +43,7 @@ public abstract class Personnage {
     }
 
     public void setAge(int age) {
-        this.age = age;
+        this.age = Math.max(0,age);
     }
 
     public int getIndicateurFaim() {
@@ -50,7 +51,7 @@ public abstract class Personnage {
     }
 
     public void setIndicateurFaim(int indicateurFaim) {
-        this.indicateurFaim = indicateurFaim;
+        this.indicateurFaim = Math.clamp(indicateurFaim, 0, 100);
     }
 
     public int getIndicateurFatigue() {
@@ -58,7 +59,7 @@ public abstract class Personnage {
     }
 
     public void setIndicateurFatigue(int indicateurFatigue) {
-        this.indicateurFatigue = indicateurFatigue;
+        this.indicateurFatigue =  Math.clamp(indicateurFatigue, 0, 100);
     }
 
     public int getIndicateurMagie() {
@@ -66,7 +67,7 @@ public abstract class Personnage {
     }
 
     public void setIndicateurMagie(int indicateurMagie) {
-        this.indicateurMagie = indicateurMagie;
+        this.indicateurMagie =  Math.clamp(indicateurMagie, 0, 100);
     }
 
     public boolean isEnRepos() {
@@ -79,16 +80,20 @@ public abstract class Personnage {
 
     public abstract String emettreSon();
 
-    public void seDeplacer(Batiment batiment){}
+    public void seDeplacer(Batiment batiment){
+        batiment.accueillir(this);
+    }
 
     public void augmenterFaim(int i){
+        if (i < 0) throw new IllegalArgumentException("i doit être > 0");
         indicateurFaim = Math.min(indicateurFaim + i, 100);
     }
 
     public void seRestaurer(Nourriture nourriture){
+        verifierNonRepos();
         if (nourriture == null) throw new IllegalArgumentException("Nourriture ne peut pas être nul");
         if (enRepos) {
-            System.out.println("Ne peut pas manger en se reposant");
+            System.out.println("Ne peut pas manger en se reposant.");
             return;
         }
         indicateurFaim = Math.max(0, indicateurFaim - nourriture.getValeurNutritive());
@@ -96,6 +101,12 @@ public abstract class Personnage {
 
     public void seReposer(){
         setEnRepos(true);
+        baisserFatigue(10);
+        baisserMagie(4);
+    }
+
+    public void verifierNonRepos(){
+        if (isEnRepos()) throw new IllegalStateException("Est actuellement dans un sommeil profond...");
     }
 
     public void seMettreEnActivite(){
@@ -103,24 +114,28 @@ public abstract class Personnage {
     }
 
     public void augmenterFatigue(int i){
+        if (i < 0) throw new IllegalArgumentException("i doit être > 0");
         indicateurFatigue = Math.min(indicateurFatigue + i, 100);
     }
 
     public void baisserFatigue(int i){
+        if (i < 0) throw new IllegalArgumentException("i doit être > 0");
         indicateurFatigue = Math.max(0, indicateurFatigue - i);
     }
 
     public void augmenterMagie(int i){
+        if (i < 0) throw new IllegalArgumentException("i doit être > 0");
         indicateurMagie = Math.min(indicateurMagie + i, 100);
     }
 
     public void baisserMagie(int i){
+        if (i < 0) throw new IllegalArgumentException("i doit être > 0");
         indicateurMagie = Math.max(0, indicateurMagie - i);
     }
 
     @Override
     public String toString() {
-        return "Personnage{" +
+        return getClass().getSimpleName() + "{" +
                 "nom='" + nom + '\'' +
                 ", sexe=" + sexe +
                 ", age=" + age +
