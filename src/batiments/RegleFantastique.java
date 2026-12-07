@@ -1,4 +1,4 @@
-package Batiments;
+package batiments;
 
 import personnages.EtreFantastique;
 import personnages.Personnage;

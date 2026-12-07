@@ -1,10 +1,12 @@
-package Batiments;
+package batiments;
 import personnages.Personnage;
+import village.BatimentSimulable;
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-public abstract class Batiment {
+public abstract class Batiment implements BatimentSimulable {
 	
 	private final double superficie;
 	private final int capaciteAccueil;
@@ -13,7 +15,7 @@ public abstract class Batiment {
 	private final List<RegleAdmission> regles;
 	private final List<Activite> activites;
 	private int visites = 0;
-	private final boolean ouvert;
+	private boolean ouvert;
 
 	protected Batiment(double superficie, int capaciteAccueil, List<Activite> activites, List<RegleAdmission> regles, boolean ouvert) {
 		if (superficie <= 0) {
@@ -51,7 +53,7 @@ public abstract class Batiment {
 	}
 	
     public final boolean accueillir(Personnage p) {
-        if (p == null || personnages.size() >= capaciteAccueil || personnages.contains(p)|| !estAdmis(p)) {
+        if (!ouvert || p == null || personnages.size() >= capaciteAccueil || personnages.contains(p)|| !estAdmis(p)) {
             return false;
         }
         personnages.add(p);
@@ -80,6 +82,16 @@ public abstract class Batiment {
     
     public boolean quitter(Personnage p) {
     	return personnages.remove(p);
+    }
+
+    @Override
+    public boolean retirer(Personnage p) {
+    	return quitter(p);
+    }
+
+    @Override
+    public void degraderProprete() {
+    	salir();
     }
     
     protected void degradation() {
@@ -125,6 +137,11 @@ public abstract class Batiment {
     public int getCapaciteAccueil() {
     	return capaciteAccueil;
     }
+
+    @Override
+    public String getNom() {
+    	return getClass().getSimpleName();
+    }
     
     public Proprete getProprete() {
     	return proprete;
@@ -133,20 +150,35 @@ public abstract class Batiment {
     public boolean estOuvert() {
     	return ouvert;
     }
+
+    public void ouvrir() {
+    	ouvert = true;
+    }
+
+    public void fermer() {
+    	ouvert = false;
+    }
     
-    public void afficher() {
-		System.out.println(getClass().getSimpleName());
-		System.out.println("  Superficie : " + superficie);
-		System.out.println("  Capacité : " + capaciteAccueil);
-		System.out.println("  Propreté : " + proprete);
-		System.out.println("  Ouvert : " + (ouvert ? "oui" : "non"));
-		System.out.println("  Présents : " + personnages.size());
+    @Override
+    public String afficherCaracteristiques() {
+		StringBuilder caracteristiques = new StringBuilder()
+				.append(getNom()).append('\n')
+				.append("  Superficie : ").append(superficie).append('\n')
+				.append("  Capacité : ").append(capaciteAccueil).append('\n')
+				.append("  Propreté : ").append(proprete).append('\n')
+				.append("  Ouvert : ").append(ouvert ? "oui" : "non").append('\n')
+				.append("  Présents : ").append(personnages.size()).append('\n');
 		if (personnages.isEmpty()) {
-			System.out.println("  (aucun personnage)");
+			caracteristiques.append("  (aucun personnage)\n");
 		}
 		for (Personnage p : personnages) {
-			System.out.println(" - " + p);
+			caracteristiques.append(" - ").append(p).append('\n');
 		}
+		return caracteristiques.toString();
+    }
+
+    public void afficher() {
+		System.out.print(afficherCaracteristiques());
 	}
     
 

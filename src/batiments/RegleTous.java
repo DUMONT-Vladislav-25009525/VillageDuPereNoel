@@ -1,4 +1,4 @@
-package Batiments;
+package batiments;
 import personnages.Personnage;
 
 public class RegleTous implements RegleAdmission {

@@ -1,7 +1,8 @@
-package Batiments;
+package batiments;
 
 import personnages.Divertissable;
 import personnages.EtreFantastique;
+import personnages.Nourriture;
 import personnages.Personnage;
 import personnages.Travailleur;
 
@@ -17,27 +18,35 @@ public enum Activite {
 
         switch (this) {
             case SE_REPOSER:
+                p.seReposer();
                 System.out.println(p + " se repose");
                 break;
 
             case SE_RESTAURER:
+                if (p.isEnRepos()) {
+                    p.seMettreEnActivite();
+                }
+                p.seRestaurer(Nourriture.BISCUITS);
                 System.out.println(p + " se restaure");
                 break;
 
             case TRAVAILLER:
                 if (p instanceof Travailleur) {
+                    ((Travailleur) p).travailler();
                     System.out.println(p + " travaille");
                 }
                 break;
 
             case SE_DIVERTIR:
                 if (p instanceof Divertissable) {
+                    ((Divertissable) p).seDivertir();
                     System.out.println(p + " se divertit");
                 }
                 break;
 
             case COMPORTEMENT_FANTASTIQUE:
                 if (p instanceof EtreFantastique) {
+                    ((EtreFantastique) p).agirEnEtreFantastique();
                     System.out.println(p + " adopte un comportement fantastique");
                 }
                 break;

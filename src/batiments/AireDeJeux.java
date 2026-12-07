@@ -1,4 +1,4 @@
-package Batiments;
+package batiments;
 
 import java.util.List;
 
@@ -13,8 +13,7 @@ public class AireDeJeux extends Batiment {
 				List.of(
 					    Activite.SE_DIVERTIR,
 					    Activite.COMPORTEMENT_FANTASTIQUE),
-				List.of(new RegleDivertissant(),
-					    new RegleFantastique()), OUVERT);
+				List.of(new RegleOu(new RegleDivertissant(), new RegleFantastique())), OUVERT);
 	}
 
 	@Override

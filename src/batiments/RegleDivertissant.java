@@ -1,4 +1,4 @@
-package Batiments;
+package batiments;
 
 import personnages.Divertissable;
 import personnages.Personnage;
