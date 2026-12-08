@@ -1,5 +1,7 @@
 package personnages.humanoides;
 
+import batiments.types.Atelier;
+import batiments.types.BureauPoste;
 import personnages.Creature;
 import personnages.Humanoide;
 import personnages.Personnage;
@@ -47,8 +49,9 @@ public class Lutin extends Humanoide implements Divertissable, Travailleur, Etre
 
            for (Personnage p : personnagesAProximite){
                if (p == this) continue;
+               if (p instanceof Creature) p.baisserMagie(farce.getNiveau());
+               if (getLocalisation() instanceof Atelier || getLocalisation() instanceof BureauPoste) continue;
                if (p instanceof Humanoide) p.augmenterMagie(farce.getNiveau());
-               else if (p instanceof Creature) p.baisserMagie(farce.getNiveau());
            }
         }
     }
