@@ -133,6 +133,7 @@ class LutinFarceurTest {
     @Test
     void faireUneFarceEnReposLeveIllegalStateArgumentException(){
         Lutin lutin = new Lutin("Farceur", Sexe.HOMME, 45, 0, 0, 20, false);
+        lutin.devenirFarceur();
         lutin.seReposer();
 
         assertThrows(IllegalStateException.class, () -> lutin.faireUneFarce(Farce.PAPIER_TOILETTE_ROULE));
