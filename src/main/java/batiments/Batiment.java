@@ -68,12 +68,11 @@ public abstract class Batiment {
     }
     
     public boolean transferer(Personnage p, Batiment destination) {
-		if (p == null || destination == this || !personnages.contains(p)) {
+		if (p == null || destination == null || destination == this || !personnages.contains(p)) {
 			return false;
 		}
 		personnages.remove(p);
 		if (destination.accueillir(p)) {
-			p.seDeplacer(destination);
 			return true;
 		}
 		personnages.add(p);
@@ -85,11 +84,14 @@ public abstract class Batiment {
 			executerActivites(p);
 		}
 	}
-    
-    public boolean quitter(Personnage p) {
-		p.setLocalisation(null);
-    	return personnages.remove(p);
-    }
+
+	public boolean quitter(Personnage p) {
+		if (p != null && personnages.remove(p)) {
+			p.setLocalisation(null);
+			return true;
+		}
+		return false;
+	}
 
     public boolean retirer(Personnage p) {
     	return quitter(p);
