@@ -131,6 +131,14 @@ class LutinFarceurTest {
     }
 
     @Test
+    void faireUneFarceEnReposLeveIllegalStateArgumentException(){
+        Lutin lutin = new Lutin("Farceur", Sexe.HOMME, 45, 0, 0, 20, false);
+        lutin.seReposer();
+
+        assertThrows(IllegalStateException.class, () -> lutin.faireUneFarce(Farce.PAPIER_TOILETTE_ROULE));
+    }
+
+    @Test
     void farceExposeLesNiveauxAttendus() {
         assertEquals(8, Farce.LAIT_MAGIQUE.getNiveau());
         assertEquals(10, Farce.SOUPE_AU_BAS.getNiveau());
