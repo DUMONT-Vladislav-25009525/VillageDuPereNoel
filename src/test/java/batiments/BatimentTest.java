@@ -1,9 +1,10 @@
 package batiments;
 
+import batiments.regles.RegleTous;
 import org.junit.jupiter.api.Test;
-import personnages.EnfantVisiteur;
+import personnages.humanoides.EnfantVisiteur;
 import personnages.Personnage;
-import personnages.Renne;
+import personnages.creatures.Renne;
 import personnages.Sexe;
 
 import java.util.List;

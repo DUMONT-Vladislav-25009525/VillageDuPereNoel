@@ -1,5 +1,6 @@
 package batiments;
 
+import batiments.types.Reserve;
 import org.junit.jupiter.api.Test;
 import personnages.Nourriture;
 

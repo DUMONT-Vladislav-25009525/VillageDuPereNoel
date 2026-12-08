@@ -1,6 +1,14 @@
 package personnages;
 
 import org.junit.jupiter.api.Test;
+import personnages.creatures.BonhommeDeNeige;
+import personnages.creatures.EspritDuNord;
+import personnages.creatures.Lycanthrope;
+import personnages.creatures.Renne;
+import personnages.humanoides.ElfePostier;
+import personnages.humanoides.EnfantVisiteur;
+import personnages.humanoides.FeeDeNoel;
+import personnages.humanoides.Lutin;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -8,7 +16,7 @@ class SousClassesPersonnageTest {
 
     @Test
     void lutinEmetSonEtExecuteSesActionsAvecBornageEtVerificationRepos() {
-        Lutin lutin = new Lutin("L", Sexe.HOMME, 50, 0, 0, 0, false, null);
+        Lutin lutin = new Lutin("L", Sexe.HOMME, 50, 0, 0, 0, false);
 
         assertEquals("J'adore travailler pour le Pere Noël !", lutin.emettreSon());
 
@@ -35,7 +43,7 @@ class SousClassesPersonnageTest {
 
     @Test
     void feeDeNoelEmetSonEtExecuteSesActions() {
-        FeeDeNoel fee = new FeeDeNoel("F", Sexe.FEMME, 120, 95, 98, 90, false, null);
+        FeeDeNoel fee = new FeeDeNoel("F", Sexe.FEMME, 120, 95, 98, 90, false);
 
         assertEquals("Noël c'est vraiment magique !", fee.emettreSon());
 
@@ -44,7 +52,7 @@ class SousClassesPersonnageTest {
         assertEquals(100, fee.getIndicateurFaim());
         assertEquals(100, fee.getIndicateurFatigue());
 
-        FeeDeNoel fee2 = new FeeDeNoel("F2", Sexe.FEMME, 120, 0, 0, 0, false, null);
+        FeeDeNoel fee2 = new FeeDeNoel("F2", Sexe.FEMME, 120, 0, 0, 0, false);
         fee2.travailler();
         assertEquals(5, fee2.getIndicateurMagie());
         assertEquals(2, fee2.getIndicateurFaim());
@@ -57,7 +65,7 @@ class SousClassesPersonnageTest {
 
     @Test
     void elfePostierEmetSonEtTravaille() {
-        ElfePostier elfe = new ElfePostier("E", Sexe.AUTRE, 30, 0, 0, 0, false, null);
+        ElfePostier elfe = new ElfePostier("E", Sexe.AUTRE, 30, 0, 0, 0, false);
 
         assertEquals("Je suis le postier. Mon courrier est précieux", elfe.emettreSon());
 
@@ -72,7 +80,7 @@ class SousClassesPersonnageTest {
 
     @Test
     void enfantVisiteurEmetSonEtSeDivertit() {
-        EnfantVisiteur enfant = new EnfantVisiteur("V", Sexe.AUTRE, 8, 0, 0, 0, false, null);
+        EnfantVisiteur enfant = new EnfantVisiteur("V", Sexe.AUTRE, 8, 0, 0, 0, false);
 
         assertEquals("J'adore Noël et les cadeaux !", enfant.emettreSon());
 
@@ -87,7 +95,7 @@ class SousClassesPersonnageTest {
 
     @Test
     void creaturesEmettentLeurSonEtRespectentRepos() {
-        BonhommeDeNeige bonhomme = new BonhommeDeNeige("B", Sexe.AUTRE, 5, 0, 0, 0, false, null);
+        BonhommeDeNeige bonhomme = new BonhommeDeNeige("B", Sexe.AUTRE, 5, 0, 0, 0, false);
         assertEquals("Est-ce qu'il fait vraiment froid?", bonhomme.emettreSon());
         bonhomme.agirEnEtreFantastique();
         assertEquals(20, bonhomme.getIndicateurMagie());
@@ -96,7 +104,7 @@ class SousClassesPersonnageTest {
         bonhomme.seReposer();
         assertThrows(IllegalStateException.class, bonhomme::agirEnEtreFantastique);
 
-        EspritDuNord esprit = new EspritDuNord("S", Sexe.AUTRE, 500, 0, 0, 0, false, null);
+        EspritDuNord esprit = new EspritDuNord("S", Sexe.AUTRE, 500, 0, 0, 0, false);
         assertEquals("C'est le noooooooooooooooord.", esprit.emettreSon());
         esprit.agirEnEtreFantastique();
         assertEquals(40, esprit.getIndicateurMagie());
@@ -105,7 +113,7 @@ class SousClassesPersonnageTest {
         esprit.seReposer();
         assertThrows(IllegalStateException.class, esprit::agirEnEtreFantastique);
 
-        Lycanthrope lycan = new Lycanthrope("Y", Sexe.HOMME, 40, 0, 0, 0, false, null);
+        Lycanthrope lycan = new Lycanthrope("Y", Sexe.HOMME, 40, 0, 0, 0, false);
         assertEquals("Je fais le loup très méchant.", lycan.emettreSon());
         lycan.agirEnEtreFantastique();
         assertEquals(20, lycan.getIndicateurMagie());
@@ -114,7 +122,7 @@ class SousClassesPersonnageTest {
         lycan.seReposer();
         assertThrows(IllegalStateException.class, lycan::agirEnEtreFantastique);
 
-        Renne renne = new Renne("R", Sexe.FEMME, 6, 0, 0, 0, false, null);
+        Renne renne = new Renne("R", Sexe.FEMME, 6, 0, 0, 0, false);
         assertEquals("Je suis un renne, ça pousse fort ici.", renne.emettreSon());
     }
 

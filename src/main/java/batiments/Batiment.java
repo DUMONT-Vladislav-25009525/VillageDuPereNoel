@@ -1,5 +1,6 @@
 package batiments;
-import personnages.EnfantVisiteur;
+import batiments.regles.RegleAdmission;
+import personnages.humanoides.EnfantVisiteur;
 import personnages.Nourriture;
 import personnages.Personnage;
 
