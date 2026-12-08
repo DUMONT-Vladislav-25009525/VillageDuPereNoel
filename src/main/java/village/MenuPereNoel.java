@@ -1,6 +1,6 @@
 package village;
 
-import Batiments.Batiment;
+import batiments.Batiment;
 import personnages.Personnage;
 import java.util.List;
 import java.util.Scanner;

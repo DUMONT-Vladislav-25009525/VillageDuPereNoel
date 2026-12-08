@@ -1,6 +1,6 @@
 package village;
 
-import Batiments.Batiment;
+import batiments.Batiment;
 import personnages.Personnage;
 
 // Singleton : il n'y a qu'un seul Père Noël et il n'a pas de caractéristiques
