@@ -1,8 +1,10 @@
 package batiments;
 
+import batiments.types.Chalet;
+import batiments.types.Confiserie;
 import org.junit.jupiter.api.Test;
-import personnages.EnfantVisiteur;
-import personnages.Lutin;
+import personnages.humanoides.EnfantVisiteur;
+import personnages.humanoides.Lutin;
 import personnages.Sexe;
 
 import static org.junit.jupiter.api.Assertions.*;

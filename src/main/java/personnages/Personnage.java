@@ -12,7 +12,7 @@ public abstract class Personnage {
     private boolean enRepos;
     private Batiment localisation = null; // null = exterieur
 
-    public Personnage(String nom, Sexe sexe, int age, int indicateurFaim, int indicateurFatigue, int indicateurMagie, boolean enRepos, Batiment localisation) {
+    public Personnage(String nom, Sexe sexe, int age, int indicateurFaim, int indicateurFatigue, int indicateurMagie, boolean enRepos) {
         this.nom = nom;
         this.sexe = sexe;
         setAge(age);
@@ -20,7 +20,6 @@ public abstract class Personnage {
         setIndicateurFatigue(indicateurFatigue);
         setIndicateurMagie(indicateurMagie);
         this.enRepos = enRepos;
-        this.localisation = localisation;
     }
 
     public String getNom() {
@@ -89,18 +88,16 @@ public abstract class Personnage {
 
     public abstract String emettreSon();
 
-    public void seDeplacer(Batiment batiment){
-        if (localisation != null){
-            if (localisation.transferer(this, batiment)){
-                this.localisation = batiment;
+    public void seDeplacer(Batiment batiment) {
+        if (localisation != null) {
+            if (batiment == null) {
+                localisation.quitter(this);
+                return;
             }
+            localisation.transferer(this, batiment);
+        } else if (batiment != null) {
+            batiment.accueillir(this);
         }
-        else {
-            if (batiment.accueillir(this)){
-                this.localisation = batiment;
-            }
-        }
-
     }
 
     public void augmenterFaim(int i){

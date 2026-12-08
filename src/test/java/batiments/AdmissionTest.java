@@ -1,7 +1,16 @@
 package batiments;
 
+import batiments.types.*;
 import org.junit.jupiter.api.Test;
 import personnages.*;
+import personnages.creatures.BonhommeDeNeige;
+import personnages.creatures.EspritDuNord;
+import personnages.creatures.Lycanthrope;
+import personnages.creatures.Renne;
+import personnages.humanoides.ElfePostier;
+import personnages.humanoides.EnfantVisiteur;
+import personnages.humanoides.FeeDeNoel;
+import personnages.humanoides.Lutin;
 
 import java.util.List;
 

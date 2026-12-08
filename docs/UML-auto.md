@@ -4,8 +4,13 @@
 
 ## Vue d'ensemble par package (actuel)
 - **(default)** : `Main` (class)
-- **batiments** : `Activite` (enum), `ActiviteTest` (class), `AdmissionTest` (class), `AireDeJeux` (class), `Atelier` (class), `Batiment` (class), `BatimentTest` (class), `Boutique` (class), `BureauPoste` (class), `Chalet` (class), `Confiserie` (class), `EcoleMagie` (class), `Enclos` (class), `MaisonPereNoel` (class), `Proprete` (enum), `RegleAdmission` (interface), `RegleCreature` (class), `RegleDivertissant` (class), `RegleElfePostier` (class), `RegleEt` (class), `RegleFantastique` (class), `RegleHumanoide` (class), `RegleMemeEspece` (class), `RegleMemeSexe` (class), `RegleOu` (class), `RegleTous` (class), `Reserve` (class), `ReserveTest` (class), `TourHorloge` (class)
-- **personnages** : `BonhommeDeNeige` (class), `Creature` (class), `Divertissable` (interface), `ElfePostier` (class), `EnfantVisiteur` (class), `EspritDuNord` (class), `EtreFantastique` (interface), `FeeDeNoel` (class), `Humanoide` (class), `Lutin` (class), `Lycanthrope` (class), `Nourriture` (enum), `Personnage` (class), `Renne` (class), `Sexe` (enum), `Travailleur` (interface)
+- **batiments** : `Activite` (enum), `ActiviteTest` (class), `AdmissionTest` (class), `Batiment` (class), `BatimentTest` (class), `Proprete` (enum), `ReserveTest` (class)
+- **batiments.regles** : `RegleAdmission` (interface), `RegleCreature` (class), `RegleDivertissant` (class), `RegleElfePostier` (class), `RegleEt` (class), `RegleFantastique` (class), `RegleHumanoide` (class), `RegleMemeEspece` (class), `RegleMemeSexe` (class), `RegleOu` (class), `RegleTous` (class)
+- **batiments.types** : `AireDeJeux` (class), `Atelier` (class), `Boutique` (class), `BureauPoste` (class), `Chalet` (class), `Confiserie` (class), `EcoleMagie` (class), `Enclos` (class), `MaisonPereNoel` (class), `Reserve` (class), `TourHorloge` (class)
+- **personnages** : `Creature` (class), `Humanoide` (class), `LutinFarceurTest` (class), `Nourriture` (enum), `Personnage` (class), `PersonnageTest` (class), `Sexe` (enum), `SousClassesPersonnageTest` (class)
+- **personnages.creatures** : `BonhommeDeNeige` (class), `EspritDuNord` (class), `Lycanthrope` (class), `Renne` (class)
+- **personnages.humanoides** : `ElfePostier` (class), `EnfantVisiteur` (class), `Farce` (enum), `FeeDeNoel` (class), `Lutin` (class)
+- **personnages.interfaces** : `Divertissable` (interface), `EtreFantastique` (interface), `Travailleur` (interface)
 
 ## Diagramme de classes actuel
 
@@ -44,18 +49,6 @@ classDiagram
         ~maisonEtTourSontUniquesEtNePeuventAccueillirPersonne() void
         ~reserveNeSeDegradePas() void
         ~reserveNePeutAccueillirAucunPersonnage() void
-    }
-    class AireDeJeux {
-        -double SUPERFICIE$
-        -int CAPACITE$
-        -boolean OUVERT$
-        +AireDeJeux()
-        #degradation() void
-    }
-    class Atelier {
-        -double SUPERFICIE$
-        -int CAPACITE$
-        +Atelier()
     }
     class Batiment {
         <<abstract>>
@@ -103,45 +96,11 @@ classDiagram
         ~transfertRestaurePersonnageSiDestinationRefuse() void
         ~entretienReussitSeulementSiBatimentEstSaleEtVide() void
     }
-    class Boutique {
-        -double SUPERFICIE$
-        -int CAPACITE$
-        +Boutique()
-    }
-    class BureauPoste {
-        -double SUPERFICIE$
-        -int CAPACITE$
-        +BureauPoste()
-    }
-    class Chalet {
-        -double SUPERFICIE$
-        -int CAPACITE$
-        +Chalet()
-    }
-    class Confiserie {
-        -double SUPERFICIE$
-        -int CAPACITE$
-        +Confiserie()
-    }
-    class EcoleMagie {
-        -double SUPERFICIE$
-        -int CAPACITE$
-        +EcoleMagie()
-    }
-    class Enclos {
-        -double SUPERFICIE$
-        -int CAPACITE$
-        +Enclos()
-        +Enclos(boolean ouvert)
-    }
-    class MaisonPereNoel {
-        -double SUPERFICIE$
-        -MaisonPereNoel INSTANCE$
-        -MaisonPereNoel()
-        +getInstance()$ MaisonPereNoel
-    }
     class Proprete {
         <<enumeration>>
+    }
+    class ReserveTest {
+        ~stockEstTypeLimiteEtPeutEtreRetire() void
     }
     class RegleAdmission {
         <<interface>>
@@ -181,6 +140,55 @@ classDiagram
     class RegleTous {
         +autorise(Batiment b, Personnage p) boolean
     }
+    class AireDeJeux {
+        -double SUPERFICIE$
+        -int CAPACITE$
+        -boolean OUVERT$
+        +AireDeJeux()
+        #degradation() void
+    }
+    class Atelier {
+        -double SUPERFICIE$
+        -int CAPACITE$
+        +Atelier()
+    }
+    class Boutique {
+        -double SUPERFICIE$
+        -int CAPACITE$
+        +Boutique()
+    }
+    class BureauPoste {
+        -double SUPERFICIE$
+        -int CAPACITE$
+        +BureauPoste()
+    }
+    class Chalet {
+        -double SUPERFICIE$
+        -int CAPACITE$
+        +Chalet()
+    }
+    class Confiserie {
+        -double SUPERFICIE$
+        -int CAPACITE$
+        +Confiserie()
+    }
+    class EcoleMagie {
+        -double SUPERFICIE$
+        -int CAPACITE$
+        +EcoleMagie()
+    }
+    class Enclos {
+        -double SUPERFICIE$
+        -int CAPACITE$
+        +Enclos()
+        +Enclos(boolean ouvert)
+    }
+    class MaisonPereNoel {
+        -double SUPERFICIE$
+        -MaisonPereNoel INSTANCE$
+        -MaisonPereNoel()
+        +getInstance()$ MaisonPereNoel
+    }
     class Reserve {
         -double SUPERFICIE$
         -int CAPACITE$
@@ -194,9 +202,6 @@ classDiagram
         +retirerNourriture(Nourriture nourriture, int quantite) boolean
         +afficherStock() void
     }
-    class ReserveTest {
-        ~stockEstTypeLimiteEtPeutEtreRetire() void
-    }
     class TourHorloge {
         -TourHorloge INSTANCE$
         -double SUPERFICIE$
@@ -205,59 +210,24 @@ classDiagram
         +afficherMagieTotale(int magieTotale) void
         +donnerHeure() void
     }
-    class BonhommeDeNeige {
-        +BonhommeDeNeige(String nom, Sexe sexe, int age, int indicateurFaim, int indicateurFatigue, int indicateurMagie, boolean enRepos)
-        +emettreSon() String
-        +agirEnEtreFantastique() void
-    }
     class Creature {
         <<abstract>>
         +Creature(String nom, Sexe sexe, int age, int indicateurFaim, int indicateurFatigue, int indicateurMagie, boolean enRepos)
-    }
-    class Divertissable {
-        <<interface>>
-        +seDivertir()* void
-    }
-    class ElfePostier {
-        +ElfePostier(String nom, Sexe sexe, int age, int indicateurFaim, int indicateurFatigue, int indicateurMagie, boolean enRepos)
-        +emettreSon() String
-        +travailler() void
-    }
-    class EnfantVisiteur {
-        +EnfantVisiteur(String nom, Sexe sexe, int age, int indicateurFaim, int indicateurFatigue, int indicateurMagie, boolean enRepos)
-        +emettreSon() String
-        +seDivertir() void
-    }
-    class EspritDuNord {
-        +EspritDuNord(String nom, Sexe sexe, int age, int indicateurFaim, int indicateurFatigue, int indicateurMagie, boolean enRepos)
-        +emettreSon() String
-        +agirEnEtreFantastique() void
-    }
-    class EtreFantastique {
-        <<interface>>
-        +agirEnEtreFantastique()* void
-    }
-    class FeeDeNoel {
-        +FeeDeNoel(String nom, Sexe sexe, int age, int indicateurFaim, int indicateurFatigue, int indicateurMagie, boolean enRepos)
-        +emettreSon() String
-        +agirEnEtreFantastique() void
-        +travailler() void
     }
     class Humanoide {
         <<abstract>>
         +Humanoide(String nom, Sexe sexe, int age, int indicateurFaim, int indicateurFatigue, int indicateurMagie, boolean enRepos)
     }
-    class Lutin {
-        +Lutin(String nom, Sexe sexe, int age, int indicateurFaim, int indicateurFatigue, int indicateurMagie, boolean enRepos)
-        +emettreSon() String
-        +seDivertir() void
-        +agirEnEtreFantastique() void
-        +travailler() void
-    }
-    class Lycanthrope {
-        +Lycanthrope(String nom, Sexe sexe, int age, int indicateurFaim, int indicateurFatigue, int indicateurMagie, boolean enRepos)
-        +emettreSon() String
-        +agirEnEtreFantastique() void
+    class LutinFarceurTest {
+        ~lutinEstNormalParDefautEtChangeEtatEtSonEnDevenantFarceur() void
+        ~faireUneFarceLeveIllegalStateExceptionSiLutinNestPasFarceur() void
+        ~faireUneFarceALExterieurNeModifieAucunPersonnage() void
+        ~faireUneFarceAugmenteMagieDesAutresHumanoidesEtBaisseCelleDesCreaturesDuMemeBatiment() void
+        ~faireUneFarceBorneLaMagieEntreZeroEtCent() void
+        ~faireUneFarceAvecFarceNulleDansUnBatimentLeveIllegalArgumentException() void
+        ~faireUneFarceEnReposLeveIllegalStateException() void
+        ~faireUneFarceEnLieuDeTravailNAugmentePasLaMagieDesHumanoides() void
+        ~farceExposeLesNiveauxAttendus() void
     }
     class Nourriture {
         <<enumeration>>
@@ -283,6 +253,7 @@ classDiagram
         -int indicateurFatigue
         -int indicateurMagie
         -boolean enRepos
+        -Batiment localisation
         +Personnage(String nom, Sexe sexe, int age, int indicateurFaim, int indicateurFatigue, int indicateurMagie, boolean enRepos)
         +getNom() String
         +setNom(String nom) void
@@ -296,23 +267,121 @@ classDiagram
         +setIndicateurFatigue(int indicateurFatigue) void
         +getIndicateurMagie() int
         +setIndicateurMagie(int indicateurMagie) void
+        +getLocalisation() Batiment
+        +setLocalisation(Batiment localisation) void
         +isEnRepos() boolean
         +setEnRepos(boolean enRepos) void
         +emettreSon()* String
-        +seDeplacer() void
+        +seDeplacer(Batiment batiment) void
+        +augmenterFaim(int i) void
         +seRestaurer(Nourriture nourriture) void
         +seReposer() void
+        +verifierNonRepos() void
         +seMettreEnActivite() void
+        +augmenterFatigue(int i) void
+        +baisserFatigue(int i) void
         +augmenterMagie(int i) void
         +baisserMagie(int i) void
         +toString() String
+    }
+    class PersonnageTest {
+        -creerPersonnage(int age, int faim, int fatigue, int magie, boolean enRepos)$ Personnage
+        ~constructeurEtSettersBornentLAgeEtLesIndicateurs() void
+        ~setAgeAccepteZeroEtBorneLesValeursNegativesAZero() void
+        ~indicateursRestentBornesEntreZeroEtCentLorsDesVariations() void
+        ~variationsNegativesLeventIllegalArgumentException() void
+        ~seReposerMetEnReposEtDiminueFatigueEtMagieAvecBornageAZero() void
+        ~verifierNonReposEtSeMettreEnActiviteGerentLEtatDeRepos() void
+        ~seRestaurerDiminueLaFaimEtBorneAZero() void
+        ~seRestaurerLeveDesExceptionsSiEnReposOuNourritureNulle() void
+        ~seDeplacerDepuisExterieurVersBatimentOuvertEtAdmissibleMetAJourLocalisation() void
+        ~seDeplacerDepuisExterieurVersBatimentFermeGardeLocalisationNull() void
+        ~seDeplacerDepuisExterieurVersBatimentRefusantLePersonnageGardeLocalisationNull() void
+        ~seDeplacerEntreDeuxBatimentsOuvertsTransfereLePersonnage() void
+        ~seDeplacerVersBatimentRefusantDepuisUnBatimentConserveAncienneLocalisation() void
+        ~seDeplacerVersNullDepuisUnBatimentFaitQuitterLeBatiment() void
+        ~seDeplacerVersNullDepuisExterieurLaisseLocalisationNull() void
+        ~seDeplacerVersLeMemeBatimentConserveUneUniquePresenceEtNeReexecutePasLesActivites() void
+        ~seDeplacerDepuisUnBatimentVersBatimentInadmissibleConserveAncienneLocalisation() void
+        ~seDeplacerVersBatimentPleinRefuseEntreeEtConserveAncienneLocalisation() void
+        ~toStringContientLesInformationsDuPersonnage() void
+    }
+    class Sexe {
+        <<enumeration>>
+    }
+    class SousClassesPersonnageTest {
+        ~lutinEmetSonEtExecuteSesActionsAvecBornageEtVerificationRepos() void
+        ~feeDeNoelEmetSonEtExecuteSesActions() void
+        ~elfePostierEmetSonEtTravaille() void
+        ~enfantVisiteurEmetSonEtSeDivertit() void
+        ~creaturesEmettentLeurSonEtRespectentRepos() void
+        ~nourritureExposeNomValeurNutritiveEtToString() void
+    }
+    class BonhommeDeNeige {
+        +BonhommeDeNeige(String nom, Sexe sexe, int age, int indicateurFaim, int indicateurFatigue, int indicateurMagie, boolean enRepos)
+        +emettreSon() String
+        +agirEnEtreFantastique() void
+    }
+    class EspritDuNord {
+        +EspritDuNord(String nom, Sexe sexe, int age, int indicateurFaim, int indicateurFatigue, int indicateurMagie, boolean enRepos)
+        +emettreSon() String
+        +agirEnEtreFantastique() void
+    }
+    class Lycanthrope {
+        +Lycanthrope(String nom, Sexe sexe, int age, int indicateurFaim, int indicateurFatigue, int indicateurMagie, boolean enRepos)
+        +emettreSon() String
+        +agirEnEtreFantastique() void
     }
     class Renne {
         +Renne(String nom, Sexe sexe, int age, int indicateurFaim, int indicateurFatigue, int indicateurMagie, boolean enRepos)
         +emettreSon() String
     }
-    class Sexe {
+    class ElfePostier {
+        +ElfePostier(String nom, Sexe sexe, int age, int indicateurFaim, int indicateurFatigue, int indicateurMagie, boolean enRepos)
+        +emettreSon() String
+        +travailler() void
+    }
+    class EnfantVisiteur {
+        +EnfantVisiteur(String nom, Sexe sexe, int age, int indicateurFaim, int indicateurFatigue, int indicateurMagie, boolean enRepos)
+        +emettreSon() String
+        +seDivertir() void
+    }
+    class Farce {
         <<enumeration>>
+        LAIT_MAGIQUE
+        SOUPE_AU_BAS
+        PAPIER_TOILETTE_ROULE
+        YEUX_REMUANTS
+        TYROLIENNE
+        -int niveau
+        ~Farce(int niveau)
+        +getNiveau() int
+    }
+    class FeeDeNoel {
+        +FeeDeNoel(String nom, Sexe sexe, int age, int indicateurFaim, int indicateurFatigue, int indicateurMagie, boolean enRepos)
+        +emettreSon() String
+        +agirEnEtreFantastique() void
+        +travailler() void
+    }
+    class Lutin {
+        -boolean farceur
+        +Lutin(String nom, Sexe sexe, int age, int indicateurFaim, int indicateurFatigue, int indicateurMagie, boolean enRepos)
+        +emettreSon() String
+        +isFarceur() boolean
+        +devenirFarceur() void
+        +redevenirNormal() void
+        +faireUneFarce(Farce farce) void
+        +seDivertir() void
+        +agirEnEtreFantastique() void
+        +travailler() void
+    }
+    class Divertissable {
+        <<interface>>
+        +seDivertir()* void
+    }
+    class EtreFantastique {
+        <<interface>>
+        +agirEnEtreFantastique()* void
     }
     class Travailleur {
         <<interface>>
@@ -349,6 +418,7 @@ classDiagram
     Humanoide <|-- EnfantVisiteur
     Humanoide <|-- FeeDeNoel
     Humanoide <|-- Lutin
+    Personnage --> Batiment
     Personnage --> Sexe
     Personnage <|-- Creature
     Personnage <|-- Humanoide

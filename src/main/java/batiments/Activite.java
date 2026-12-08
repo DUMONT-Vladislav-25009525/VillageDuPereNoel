@@ -1,10 +1,10 @@
 package batiments;
 
-import personnages.Divertissable;
-import personnages.EtreFantastique;
+import personnages.interfaces.Divertissable;
+import personnages.interfaces.EtreFantastique;
 import personnages.Nourriture;
 import personnages.Personnage;
-import personnages.Travailleur;
+import personnages.interfaces.Travailleur;
 
 public enum Activite {
     SE_REPOSER,

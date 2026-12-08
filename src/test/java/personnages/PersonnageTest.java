@@ -1,21 +1,22 @@
 package personnages;
 
-import batiments.Batiment;
-import batiments.BureauPoste;
-import batiments.Confiserie;
+import batiments.types.Boutique;
+import batiments.types.BureauPoste;
+import batiments.types.Confiserie;
 import org.junit.jupiter.api.Test;
+import personnages.humanoides.Lutin;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 class PersonnageTest {
 
-    private static Personnage creerPersonnage(int age, int faim, int fatigue, int magie, boolean enRepos, Batiment localisation) {
-        return new Lutin("LutinTest", Sexe.AUTRE, age, faim, fatigue, magie, enRepos, localisation);
+    private static Personnage creerPersonnage(int age, int faim, int fatigue, int magie, boolean enRepos) {
+        return new Lutin("LutinTest", Sexe.AUTRE, age, faim, fatigue, magie, enRepos);
     }
 
     @Test
     void constructeurEtSettersBornentLAgeEtLesIndicateurs() {
-        Personnage p = creerPersonnage(-5, -10, 150, 42, false, null);
+        Personnage p = creerPersonnage(-5, -10, 150, 42, false);
 
         assertEquals("LutinTest", p.getNom());
         assertEquals(Sexe.AUTRE, p.getSexe());
@@ -43,7 +44,7 @@ class PersonnageTest {
 
     @Test
     void setAgeAccepteZeroEtBorneLesValeursNegativesAZero() {
-        Personnage p = creerPersonnage(10, 0, 0, 0, false, null);
+        Personnage p = creerPersonnage(10, 0, 0, 0, false);
 
         p.setAge(0);
         assertEquals(0, p.getAge());
@@ -57,7 +58,7 @@ class PersonnageTest {
 
     @Test
     void indicateursRestentBornesEntreZeroEtCentLorsDesVariations() {
-        Personnage p = creerPersonnage(10, 90, 5, 95, false, null);
+        Personnage p = creerPersonnage(10, 90, 5, 95, false);
 
         p.augmenterFaim(0);
         assertEquals(90, p.getIndicateurFaim());
@@ -81,7 +82,7 @@ class PersonnageTest {
 
     @Test
     void variationsNegativesLeventIllegalArgumentException() {
-        Personnage p = creerPersonnage(10, 20, 20, 20, false, null);
+        Personnage p = creerPersonnage(10, 20, 20, 20, false);
 
         assertThrows(IllegalArgumentException.class, () -> p.augmenterFaim(-1));
         assertThrows(IllegalArgumentException.class, () -> p.augmenterFatigue(-1));
@@ -92,14 +93,14 @@ class PersonnageTest {
 
     @Test
     void seReposerMetEnReposEtDiminueFatigueEtMagieAvecBornageAZero() {
-        Personnage p = creerPersonnage(10, 10, 25, 12, false, null);
+        Personnage p = creerPersonnage(10, 10, 25, 12, false);
 
         p.seReposer();
         assertTrue(p.isEnRepos());
         assertEquals(15, p.getIndicateurFatigue());
         assertEquals(8, p.getIndicateurMagie());
 
-        Personnage presqueAZero = creerPersonnage(10, 10, 3, 2, false, null);
+        Personnage presqueAZero = creerPersonnage(10, 10, 3, 2, false);
         presqueAZero.seReposer();
         assertTrue(presqueAZero.isEnRepos());
         assertEquals(0, presqueAZero.getIndicateurFatigue());
@@ -108,7 +109,7 @@ class PersonnageTest {
 
     @Test
     void verifierNonReposEtSeMettreEnActiviteGerentLEtatDeRepos() {
-        Personnage p = creerPersonnage(10, 0, 0, 0, false, null);
+        Personnage p = creerPersonnage(10, 0, 0, 0, false);
 
         assertDoesNotThrow(p::verifierNonRepos);
 
@@ -122,7 +123,7 @@ class PersonnageTest {
 
     @Test
     void seRestaurerDiminueLaFaimEtBorneAZero() {
-        Personnage p = creerPersonnage(10, 30, 0, 0, false, null);
+        Personnage p = creerPersonnage(10, 30, 0, 0, false);
 
         p.seRestaurer(Nourriture.GUIMAUVES);
         assertEquals(20, p.getIndicateurFaim());
@@ -133,7 +134,7 @@ class PersonnageTest {
 
     @Test
     void seRestaurerLeveDesExceptionsSiEnReposOuNourritureNulle() {
-        Personnage p = creerPersonnage(10, 30, 0, 0, false, null);
+        Personnage p = creerPersonnage(10, 30, 0, 0, false);
 
         assertThrows(IllegalArgumentException.class, () -> p.seRestaurer(null));
 
@@ -146,7 +147,7 @@ class PersonnageTest {
     void seDeplacerDepuisExterieurVersBatimentOuvertEtAdmissibleMetAJourLocalisation() {
         Confiserie confiserie = new Confiserie();
         confiserie.ouvrir();
-        Personnage p = creerPersonnage(10, 0, 0, 0, false, null);
+        Personnage p = creerPersonnage(10, 0, 0, 0, false);
 
         p.seDeplacer(confiserie);
 
@@ -157,7 +158,7 @@ class PersonnageTest {
     @Test
     void seDeplacerDepuisExterieurVersBatimentFermeGardeLocalisationNull() {
         Confiserie confiserieFermee = new Confiserie();
-        Personnage p = creerPersonnage(10, 0, 0, 0, false, null);
+        Personnage p = creerPersonnage(10, 0, 0, 0, false);
 
         p.seDeplacer(confiserieFermee);
 
@@ -169,7 +170,7 @@ class PersonnageTest {
     void seDeplacerDepuisExterieurVersBatimentRefusantLePersonnageGardeLocalisationNull() {
         BureauPoste bureauPoste = new BureauPoste();
         bureauPoste.ouvrir();
-        Personnage lutin = creerPersonnage(10, 0, 0, 0, false, null);
+        Personnage lutin = creerPersonnage(10, 0, 0, 0, false);
 
         lutin.seDeplacer(bureauPoste);
 
@@ -183,7 +184,7 @@ class PersonnageTest {
         Confiserie destination = new Confiserie();
         origine.ouvrir();
         destination.ouvrir();
-        Personnage p = creerPersonnage(10, 0, 0, 0, false, null);
+        Personnage p = creerPersonnage(10, 0, 0, 0, false);
 
         p.seDeplacer(origine);
         assertSame(origine, p.getLocalisation());
@@ -200,7 +201,7 @@ class PersonnageTest {
         Confiserie origine = new Confiserie();
         Confiserie destinationFermee = new Confiserie();
         origine.ouvrir();
-        Personnage p = creerPersonnage(10, 0, 0, 0, false, null);
+        Personnage p = creerPersonnage(10, 0, 0, 0, false);
 
         p.seDeplacer(origine);
         assertSame(origine, p.getLocalisation());
@@ -213,8 +214,98 @@ class PersonnageTest {
     }
 
     @Test
+    void seDeplacerVersNullDepuisUnBatimentFaitQuitterLeBatiment() {
+        Confiserie confiserie = new Confiserie();
+        confiserie.ouvrir();
+        Personnage p = creerPersonnage(10, 0, 0, 0, false);
+
+        p.seDeplacer(confiserie);
+        assertSame(confiserie, p.getLocalisation());
+        assertTrue(confiserie.getPersonnages().contains(p));
+
+        p.seDeplacer(null);
+
+        assertNull(p.getLocalisation());
+        assertFalse(confiserie.getPersonnages().contains(p));
+        assertEquals(0, confiserie.getNbPersonnages());
+    }
+
+    @Test
+    void seDeplacerVersNullDepuisExterieurLaisseLocalisationNull() {
+        Personnage p = creerPersonnage(10, 0, 0, 0, false);
+
+        assertDoesNotThrow(() -> p.seDeplacer(null));
+        assertNull(p.getLocalisation());
+    }
+
+    @Test
+    void seDeplacerVersLeMemeBatimentConserveUneUniquePresenceEtNeReexecutePasLesActivites() {
+        Boutique boutique = new Boutique();
+        boutique.ouvrir();
+        Personnage p = creerPersonnage(10, 0, 0, 0, false);
+
+        p.seDeplacer(boutique);
+        int faimApresEntree = p.getIndicateurFaim();
+        int fatigueApresEntree = p.getIndicateurFatigue();
+        int magieApresEntree = p.getIndicateurMagie();
+
+        p.seDeplacer(boutique);
+
+        assertSame(boutique, p.getLocalisation());
+        assertEquals(1, boutique.getNbPersonnages());
+        assertEquals(faimApresEntree, p.getIndicateurFaim());
+        assertEquals(fatigueApresEntree, p.getIndicateurFatigue());
+        assertEquals(magieApresEntree, p.getIndicateurMagie());
+    }
+
+    @Test
+    void seDeplacerDepuisUnBatimentVersBatimentInadmissibleConserveAncienneLocalisation() {
+        Confiserie origine = new Confiserie();
+        BureauPoste bureauPoste = new BureauPoste();
+        origine.ouvrir();
+        bureauPoste.ouvrir();
+        Personnage lutin = creerPersonnage(10, 0, 0, 0, false);
+
+        lutin.seDeplacer(origine);
+        assertSame(origine, lutin.getLocalisation());
+
+        lutin.seDeplacer(bureauPoste);
+
+        assertSame(origine, lutin.getLocalisation());
+        assertTrue(origine.getPersonnages().contains(lutin));
+        assertFalse(bureauPoste.getPersonnages().contains(lutin));
+    }
+
+    @Test
+    void seDeplacerVersBatimentPleinRefuseEntreeEtConserveAncienneLocalisation() {
+        Confiserie origine = new Confiserie();
+        Boutique boutiquePleine = new Boutique();
+        origine.ouvrir();
+        boutiquePleine.ouvrir();
+
+        for (int i = 0; i < boutiquePleine.getCapaciteAccueil(); i++) {
+            creerPersonnage(10 + i, 0, 0, 0, false).seDeplacer(boutiquePleine);
+        }
+
+        Personnage depuisExterieur = creerPersonnage(15, 0, 0, 0, false);
+        depuisExterieur.seDeplacer(boutiquePleine);
+        assertNull(depuisExterieur.getLocalisation());
+        assertFalse(boutiquePleine.getPersonnages().contains(depuisExterieur));
+
+        Personnage depuisOrigine = creerPersonnage(20, 0, 0, 0, false);
+        depuisOrigine.seDeplacer(origine);
+        assertSame(origine, depuisOrigine.getLocalisation());
+
+        depuisOrigine.seDeplacer(boutiquePleine);
+
+        assertSame(origine, depuisOrigine.getLocalisation());
+        assertTrue(origine.getPersonnages().contains(depuisOrigine));
+        assertFalse(boutiquePleine.getPersonnages().contains(depuisOrigine));
+    }
+
+    @Test
     void toStringContientLesInformationsDuPersonnage() {
-        Personnage p = creerPersonnage(12, 15, 25, 35, true, null);
+        Personnage p = creerPersonnage(12, 15, 25, 35, true);
 
         String texte = p.toString();
 
