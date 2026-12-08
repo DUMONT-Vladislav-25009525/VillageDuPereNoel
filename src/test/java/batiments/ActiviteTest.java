@@ -13,7 +13,7 @@ class ActiviteTest {
 
     @Test
     void lesActivitesProfessionnellesEtFantastiquesSortentDuReposEtAugmententLaMagie() {
-        Lutin lutin = new Lutin("L", Sexe.AUTRE, 10, 0, 0, 0, false, null);
+        Lutin lutin = new Lutin("L", Sexe.AUTRE, 10, 0, 0, 0, false);
 
         lutin.seReposer();
         Activite.TRAVAILLER.executer(lutin);
@@ -35,7 +35,7 @@ class ActiviteTest {
     void unEnfantSeDivertitDansUneConfiserieEtPendantChaqueTour() {
         Confiserie confiserie = new Confiserie();
         confiserie.ouvrir();
-        EnfantVisiteur enfant = new EnfantVisiteur("E", Sexe.AUTRE, 8, 25, 0, 0, false, null);
+        EnfantVisiteur enfant = new EnfantVisiteur("E", Sexe.AUTRE, 8, 25, 0, 0, false);
 
         assertTrue(confiserie.accueillir(enfant));
         assertEquals(40, enfant.getIndicateurMagie());
@@ -49,7 +49,7 @@ class ActiviteTest {
     void unEnfantSeDivertitPuisSeReposeDansUnChalet() {
         Chalet chalet = new Chalet();
         chalet.ouvrir();
-        EnfantVisiteur enfant = new EnfantVisiteur("E", Sexe.AUTRE, 8, 0, 0, 0, false, null);
+        EnfantVisiteur enfant = new EnfantVisiteur("E", Sexe.AUTRE, 8, 0, 0, 0, false);
 
         assertTrue(chalet.accueillir(enfant));
 
