@@ -1,19 +1,54 @@
 package personnages.humanoides;
 
+import personnages.Creature;
 import personnages.Humanoide;
+import personnages.Personnage;
 import personnages.Sexe;
 import personnages.interfaces.Divertissable;
 import personnages.interfaces.EtreFantastique;
 import personnages.interfaces.Travailleur;
 
+import java.util.List;
+
 public class Lutin extends Humanoide implements Divertissable, Travailleur, EtreFantastique {
+    private boolean farceur;
+
     public Lutin(String nom, Sexe sexe, int age, int indicateurFaim, int indicateurFatigue, int indicateurMagie, boolean enRepos) {
         super(nom, sexe, age, indicateurFaim, indicateurFatigue, indicateurMagie, enRepos);
+        this.farceur = false;
     }
 
     @Override
     public String emettreSon(){
+        if (isFarceur()) return "Niark niark niark, je suis malicieux...";
         return "J'adore travailler pour le Pere Noël !";
+    }
+
+    public boolean isFarceur() {
+        return farceur;
+    }
+
+    public void devenirFarceur() {
+        this.farceur = true;
+    }
+
+    public void redevenirNormal() {
+        this.farceur = false;
+    }
+
+    public void faireUneFarce(Farce farce) {
+        if (!this.farceur) {
+            throw new IllegalStateException("Ce lutin doit d'abord se transformer en lutin farceur !");
+        }
+        if (getLocalisation() != null){
+           List<Personnage> personnagesAProximite = getLocalisation().getPersonnages();
+
+           for (Personnage p : personnagesAProximite){
+               if (p == this) continue;
+               if (p instanceof Humanoide) augmenterMagie(farce.getNiveau());
+               else if (p instanceof Creature) baisserMagie(farce.getNiveau());
+           }
+        }
     }
 
     @Override
