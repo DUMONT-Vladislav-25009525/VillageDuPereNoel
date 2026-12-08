@@ -2,7 +2,7 @@ package village;
 
 import batiments.Batiment;
 import personnages.Creature;
-import personnages.EnfantVisiteur;
+import personnages.humanoides.EnfantVisiteur;
 import personnages.Humanoide;
 import personnages.Personnage;
 

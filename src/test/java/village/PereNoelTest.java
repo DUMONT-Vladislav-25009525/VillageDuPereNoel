@@ -1,11 +1,11 @@
 package village;
 
-import batiments.Atelier;
-import batiments.Boutique;
-import batiments.Enclos;
+import batiments.types.Atelier;
+import batiments.types.Boutique;
+import batiments.types.Enclos;
 import org.junit.jupiter.api.Test;
-import personnages.Lutin;
-import personnages.Renne;
+import personnages.humanoides.Lutin;
+import personnages.creatures.Renne;
 import personnages.Sexe;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -47,7 +47,7 @@ class PereNoelTest {
         atelier.ouvrir();
         boutique.ouvrir();
 
-        Lutin lutin = new Lutin("Alix", Sexe.FEMME, 25, 0, 0, 10, false, null);
+        Lutin lutin = new Lutin("Alix", Sexe.FEMME, 25, 0, 0, 10, false);
         atelier.accueillir(lutin);
 
         // On transfère le lutin de l'atelier vers la boutique
@@ -67,7 +67,7 @@ class PereNoelTest {
         enclos.ouvrir();
         atelier.ouvrir();
 
-        Renne renne = new Renne("Rudolph", Sexe.HOMME, 12, 0, 0, 15, false, null);
+        Renne renne = new Renne("Rudolph", Sexe.HOMME, 12, 0, 0, 15, false);
         enclos.accueillir(renne);
 
         // Même bâtiment -> refusé

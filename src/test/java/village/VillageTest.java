@@ -1,12 +1,12 @@
 package village;
 
-import batiments.Atelier;
-import batiments.Boutique;
-import batiments.Confiserie;
+import batiments.types.Atelier;
+import batiments.types.Boutique;
+import batiments.types.Confiserie;
 import org.junit.jupiter.api.Test;
-import personnages.EnfantVisiteur;
-import personnages.FeeDeNoel;
-import personnages.Lutin;
+import personnages.humanoides.EnfantVisiteur;
+import personnages.humanoides.FeeDeNoel;
+import personnages.humanoides.Lutin;
 import personnages.Sexe;
 
 import java.util.Scanner;
@@ -47,8 +47,8 @@ class VillageTest {
         confiserie.ouvrir();
         village.ajouterBatiment(confiserie);
 
-        EnfantVisiteur enfant = new EnfantVisiteur("Léo", Sexe.HOMME, 8, 0, 0, 12, false, null);
-        FeeDeNoel fee = new FeeDeNoel("Clochette", Sexe.FEMME, 30, 0, 0, 10, false, null);
+        EnfantVisiteur enfant = new EnfantVisiteur("Léo", Sexe.HOMME, 8, 0, 0, 12, false);
+        FeeDeNoel fee = new FeeDeNoel("Clochette", Sexe.FEMME, 30, 0, 0, 10, false);
         confiserie.accueillir(enfant);
         confiserie.accueillir(fee);
 
@@ -65,7 +65,7 @@ class VillageTest {
         atelier.ouvrir();
         village.ajouterBatiment(atelier);
 
-        Lutin lutin = new Lutin("Alix", Sexe.FEMME, 25, 0, 0, 10, false, null);
+        Lutin lutin = new Lutin("Alix", Sexe.FEMME, 25, 0, 0, 10, false);
         atelier.accueillir(lutin);
 
         // Entre 5 et 50 -> partie en cours
@@ -92,7 +92,7 @@ class VillageTest {
         atelier.ouvrir();
         village.ajouterBatiment(atelier);
 
-        Lutin lutin = new Lutin("Alix", Sexe.FEMME, 25, 0, 0, 20, false, null);
+        Lutin lutin = new Lutin("Alix", Sexe.FEMME, 25, 0, 0, 20, false);
         atelier.accueillir(lutin);
 
         MenuPereNoel menu = new MenuPereNoel(new Scanner("0\n"), 2);

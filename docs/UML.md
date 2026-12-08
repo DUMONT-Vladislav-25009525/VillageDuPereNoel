@@ -136,38 +136,39 @@ classDiagram
         +main(String[] args)$ void
     }
 
-    class BatimentSimulable {
-        <<interface>>
-        +getNom() String
+    class Batiment {
+        <<abstract / package batiments>>
         +getSuperficie() double
         +getCapaciteAccueil() int
         +getPersonnages() List~Personnage~
-        +afficherCaracteristiques() String
+        +afficher() void
         +accueillir(Personnage p) boolean
-        +retirer(Personnage p) boolean
+        +quitter(Personnage p) boolean
+        +transferer(Personnage p, Batiment dest) boolean
         +entretenir() boolean
-        +degraderProprete() void
-        +estReserve() boolean
-        +reapprovisionner(Nourriture n, int quantite) void
+        +salir() void
+        +tourDeSimulation() void
     }
 
     class PereNoel {
         <<Singleton>>
-        -PereNoel instance$
+        -final PereNoel instance$
         -PereNoel()
         +getInstance()$ PereNoel
-        +examinerBatiment(BatimentSimulable b) String
-        +demanderEntretien(BatimentSimulable b) boolean
-        +transfererPersonnage(Personnage p, BatimentSimulable origine, BatimentSimulable destination) boolean
+        +examinerBatiment(Batiment b) void
+        +demanderEntretien(Batiment b) boolean
+        +transfererPersonnage(Personnage p, Batiment origine, Batiment destination) boolean
     }
 
     class MenuPereNoel {
         -final Scanner scanner
         -final int actionsMaxParTour
         +MenuPereNoel(Scanner scanner, int actionsMaxParTour)
+        +getActionsMaxParTour() int
         +jouerTour(Village village) void
-        -choisirBatiment(Village village) BatimentSimulable
-        -choisirPersonnage(BatimentSimulable batiment) Personnage
+        -choisirBatiment(Village village, String message) Batiment
+        -choisirPersonnage(Batiment batiment) Personnage
+        -lireEntier() int
     }
 
     class Village {
@@ -175,14 +176,17 @@ classDiagram
         -final PereNoel pereNoel
         -final double superficieMaximale
         -final int capaciteAccueilMaximale
-        -final List~BatimentSimulable~ batiments
+        -final List~Batiment~ batiments
         -final int seuilVictoire
         -final int seuilDefaite
+        -final int toursMax
         -final Random random
         +Village(String nom, double superficieMaximale, int capaciteAccueilMaximale, int seuilVictoire, int seuilDefaite)
-        +ajouterBatiment(BatimentSimulable b) boolean
-        +getBatiments() List~BatimentSimulable~
+        +Village(String nom, double superficieMaximale, int capaciteAccueilMaximale, int seuilVictoire, int seuilDefaite, int toursMax)
+        +ajouterBatiment(Batiment b) boolean
+        +getBatiments() List~Batiment~
         +getPereNoel() PereNoel
+        +getToursMax() int
         +getNombrePersonnages() int
         +afficherNombrePersonnages() void
         +afficherPersonnagesDeTousLesBatiments() void
@@ -192,15 +196,14 @@ classDiagram
         +estDefaite() boolean
         +estPartieTerminee() boolean
         +lancerSimulation(MenuPereNoel menu) void
+        -rencontreFunebre(Batiment b) void
     }
 
     Main ..> Village : crée et lance
     Main ..> MenuPereNoel : crée
     Village --> "1" PereNoel : dirigé par
-    Village o-- "*" BatimentSimulable : contient
+    Village o-- "*" Batiment : contient
     Village ..> MenuPereNoel : délègue tour joueur
-    PereNoel ..> BatimentSimulable : examine / entretient / transfère
-    BatimentSimulable o-- "*" Personnage : accueille
+    PereNoel ..> Batiment : examine / entretient / transfère
+    Batiment o-- "*" Personnage : accueille
 ```
-
-> **Note d'intégration avec Ikram (`batiments`)** : dès que la classe `batiments.Batiment` sera mergée, il suffira qu'elle implémente `village.BatimentSimulable` (ou de remplacer l'interface par `Batiment`) sans casser `Village` ni `PereNoel`.
