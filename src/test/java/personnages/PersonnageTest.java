@@ -1,5 +1,6 @@
 package personnages;
 
+import batiments.types.Boutique;
 import batiments.types.BureauPoste;
 import batiments.types.Confiserie;
 import org.junit.jupiter.api.Test;
@@ -210,6 +211,96 @@ class PersonnageTest {
         assertSame(origine, p.getLocalisation());
         assertTrue(origine.getPersonnages().contains(p));
         assertFalse(destinationFermee.getPersonnages().contains(p));
+    }
+
+    @Test
+    void seDeplacerVersNullDepuisUnBatimentFaitQuitterLeBatiment() {
+        Confiserie confiserie = new Confiserie();
+        confiserie.ouvrir();
+        Personnage p = creerPersonnage(10, 0, 0, 0, false);
+
+        p.seDeplacer(confiserie);
+        assertSame(confiserie, p.getLocalisation());
+        assertTrue(confiserie.getPersonnages().contains(p));
+
+        p.seDeplacer(null);
+
+        assertNull(p.getLocalisation());
+        assertFalse(confiserie.getPersonnages().contains(p));
+        assertEquals(0, confiserie.getNbPersonnages());
+    }
+
+    @Test
+    void seDeplacerVersNullDepuisExterieurLaisseLocalisationNull() {
+        Personnage p = creerPersonnage(10, 0, 0, 0, false);
+
+        assertDoesNotThrow(() -> p.seDeplacer(null));
+        assertNull(p.getLocalisation());
+    }
+
+    @Test
+    void seDeplacerVersLeMemeBatimentConserveUneUniquePresenceEtNeReexecutePasLesActivites() {
+        Boutique boutique = new Boutique();
+        boutique.ouvrir();
+        Personnage p = creerPersonnage(10, 0, 0, 0, false);
+
+        p.seDeplacer(boutique);
+        int faimApresEntree = p.getIndicateurFaim();
+        int fatigueApresEntree = p.getIndicateurFatigue();
+        int magieApresEntree = p.getIndicateurMagie();
+
+        p.seDeplacer(boutique);
+
+        assertSame(boutique, p.getLocalisation());
+        assertEquals(1, boutique.getNbPersonnages());
+        assertEquals(faimApresEntree, p.getIndicateurFaim());
+        assertEquals(fatigueApresEntree, p.getIndicateurFatigue());
+        assertEquals(magieApresEntree, p.getIndicateurMagie());
+    }
+
+    @Test
+    void seDeplacerDepuisUnBatimentVersBatimentInadmissibleConserveAncienneLocalisation() {
+        Confiserie origine = new Confiserie();
+        BureauPoste bureauPoste = new BureauPoste();
+        origine.ouvrir();
+        bureauPoste.ouvrir();
+        Personnage lutin = creerPersonnage(10, 0, 0, 0, false);
+
+        lutin.seDeplacer(origine);
+        assertSame(origine, lutin.getLocalisation());
+
+        lutin.seDeplacer(bureauPoste);
+
+        assertSame(origine, lutin.getLocalisation());
+        assertTrue(origine.getPersonnages().contains(lutin));
+        assertFalse(bureauPoste.getPersonnages().contains(lutin));
+    }
+
+    @Test
+    void seDeplacerVersBatimentPleinRefuseEntreeEtConserveAncienneLocalisation() {
+        Confiserie origine = new Confiserie();
+        Boutique boutiquePleine = new Boutique();
+        origine.ouvrir();
+        boutiquePleine.ouvrir();
+
+        for (int i = 0; i < boutiquePleine.getCapaciteAccueil(); i++) {
+            creerPersonnage(10 + i, 0, 0, 0, false).seDeplacer(boutiquePleine);
+        }
+
+        Personnage depuisExterieur = creerPersonnage(15, 0, 0, 0, false);
+        depuisExterieur.seDeplacer(boutiquePleine);
+        assertNull(depuisExterieur.getLocalisation());
+        assertFalse(boutiquePleine.getPersonnages().contains(depuisExterieur));
+
+        Personnage depuisOrigine = creerPersonnage(20, 0, 0, 0, false);
+        depuisOrigine.seDeplacer(origine);
+        assertSame(origine, depuisOrigine.getLocalisation());
+
+        depuisOrigine.seDeplacer(boutiquePleine);
+
+        assertSame(origine, depuisOrigine.getLocalisation());
+        assertTrue(origine.getPersonnages().contains(depuisOrigine));
+        assertFalse(boutiquePleine.getPersonnages().contains(depuisOrigine));
     }
 
     @Test
