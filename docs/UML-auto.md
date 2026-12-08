@@ -7,9 +7,9 @@
 - **batiments** : `Activite` (enum), `ActiviteTest` (class), `AdmissionTest` (class), `Batiment` (class), `BatimentTest` (class), `Proprete` (enum), `ReserveTest` (class)
 - **batiments.regles** : `RegleAdmission` (interface), `RegleCreature` (class), `RegleDivertissant` (class), `RegleElfePostier` (class), `RegleEt` (class), `RegleFantastique` (class), `RegleHumanoide` (class), `RegleMemeEspece` (class), `RegleMemeSexe` (class), `RegleOu` (class), `RegleTous` (class)
 - **batiments.types** : `AireDeJeux` (class), `Atelier` (class), `Boutique` (class), `BureauPoste` (class), `Chalet` (class), `Confiserie` (class), `EcoleMagie` (class), `Enclos` (class), `MaisonPereNoel` (class), `Reserve` (class), `TourHorloge` (class)
-- **personnages** : `Creature` (class), `Humanoide` (class), `Nourriture` (enum), `Personnage` (class), `PersonnageTest` (class), `Sexe` (enum), `SousClassesPersonnageTest` (class)
+- **personnages** : `Creature` (class), `Humanoide` (class), `LutinFarceurTest` (class), `Nourriture` (enum), `Personnage` (class), `PersonnageTest` (class), `Sexe` (enum), `SousClassesPersonnageTest` (class)
 - **personnages.creatures** : `BonhommeDeNeige` (class), `EspritDuNord` (class), `Lycanthrope` (class), `Renne` (class)
-- **personnages.humanoides** : `ElfePostier` (class), `EnfantVisiteur` (class), `FeeDeNoel` (class), `Lutin` (class)
+- **personnages.humanoides** : `ElfePostier` (class), `EnfantVisiteur` (class), `Farce` (enum), `FeeDeNoel` (class), `Lutin` (class)
 - **personnages.interfaces** : `Divertissable` (interface), `EtreFantastique` (interface), `Travailleur` (interface)
 
 ## Diagramme de classes actuel
@@ -218,6 +218,17 @@ classDiagram
         <<abstract>>
         +Humanoide(String nom, Sexe sexe, int age, int indicateurFaim, int indicateurFatigue, int indicateurMagie, boolean enRepos)
     }
+    class LutinFarceurTest {
+        ~lutinEstNormalParDefautEtChangeEtatEtSonEnDevenantFarceur() void
+        ~faireUneFarceLeveIllegalStateExceptionSiLutinNestPasFarceur() void
+        ~faireUneFarceALExterieurNeModifieAucunPersonnage() void
+        ~faireUneFarceAugmenteMagieDesAutresHumanoidesEtBaisseCelleDesCreaturesDuMemeBatiment() void
+        ~faireUneFarceBorneLaMagieEntreZeroEtCent() void
+        ~faireUneFarceAvecFarceNulleDansUnBatimentLeveIllegalArgumentException() void
+        ~faireUneFarceEnReposLeveIllegalStateException() void
+        ~faireUneFarceEnLieuDeTravailNAugmentePasLaMagieDesHumanoides() void
+        ~farceExposeLesNiveauxAttendus() void
+    }
     class Nourriture {
         <<enumeration>>
         BISCUITS
@@ -288,6 +299,11 @@ classDiagram
         ~seDeplacerDepuisExterieurVersBatimentRefusantLePersonnageGardeLocalisationNull() void
         ~seDeplacerEntreDeuxBatimentsOuvertsTransfereLePersonnage() void
         ~seDeplacerVersBatimentRefusantDepuisUnBatimentConserveAncienneLocalisation() void
+        ~seDeplacerVersNullDepuisUnBatimentFaitQuitterLeBatiment() void
+        ~seDeplacerVersNullDepuisExterieurLaisseLocalisationNull() void
+        ~seDeplacerVersLeMemeBatimentConserveUneUniquePresenceEtNeReexecutePasLesActivites() void
+        ~seDeplacerDepuisUnBatimentVersBatimentInadmissibleConserveAncienneLocalisation() void
+        ~seDeplacerVersBatimentPleinRefuseEntreeEtConserveAncienneLocalisation() void
         ~toStringContientLesInformationsDuPersonnage() void
     }
     class Sexe {
@@ -330,6 +346,17 @@ classDiagram
         +emettreSon() String
         +seDivertir() void
     }
+    class Farce {
+        <<enumeration>>
+        LAIT_MAGIQUE
+        SOUPE_AU_BAS
+        PAPIER_TOILETTE_ROULE
+        YEUX_REMUANTS
+        TYROLIENNE
+        -int niveau
+        ~Farce(int niveau)
+        +getNiveau() int
+    }
     class FeeDeNoel {
         +FeeDeNoel(String nom, Sexe sexe, int age, int indicateurFaim, int indicateurFatigue, int indicateurMagie, boolean enRepos)
         +emettreSon() String
@@ -337,8 +364,13 @@ classDiagram
         +travailler() void
     }
     class Lutin {
+        -boolean farceur
         +Lutin(String nom, Sexe sexe, int age, int indicateurFaim, int indicateurFatigue, int indicateurMagie, boolean enRepos)
         +emettreSon() String
+        +isFarceur() boolean
+        +devenirFarceur() void
+        +redevenirNormal() void
+        +faireUneFarce(Farce farce) void
         +seDivertir() void
         +agirEnEtreFantastique() void
         +travailler() void
