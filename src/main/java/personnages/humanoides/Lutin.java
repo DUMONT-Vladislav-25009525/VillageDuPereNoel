@@ -40,11 +40,12 @@ public class Lutin extends Humanoide implements Divertissable, Travailleur, Etre
         if (!this.farceur) {
             throw new IllegalStateException("Ce lutin doit d'abord se transformer en lutin farceur !");
         }
+        verifierNonRepos();
         if (getLocalisation() != null){
+            if (farce == null) throw new IllegalArgumentException("La farce ne peut pas être nulle");
            List<Personnage> personnagesAProximite = getLocalisation().getPersonnages();
 
            for (Personnage p : personnagesAProximite){
-               if (farce == null) throw new IllegalArgumentException("La farce ne peut pas être nulle");
                if (p == this) continue;
                if (p instanceof Humanoide) p.augmenterMagie(farce.getNiveau());
                else if (p instanceof Creature) p.baisserMagie(farce.getNiveau());
