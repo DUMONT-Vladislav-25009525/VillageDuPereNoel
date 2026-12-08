@@ -6,13 +6,13 @@ public abstract class Personnage {
     private String nom;
     private Sexe sexe;
     private int age;
-    private static final int MIN_AGE = 0;
-    private int indicateurFaim;
-    private int indicateurFatigue;
-    private int indicateurMagie;
+    private int indicateurFaim = 0;
+    private int indicateurFatigue = 0;
+    private int indicateurMagie = 0;
     private boolean enRepos;
+    private Batiment localisation = null; // null = exterieur
 
-    public Personnage(String nom, Sexe sexe, int age, int indicateurFaim, int indicateurFatigue, int indicateurMagie, boolean enRepos) {
+    public Personnage(String nom, Sexe sexe, int age, int indicateurFaim, int indicateurFatigue, int indicateurMagie, boolean enRepos, Batiment localisation) {
         this.nom = nom;
         this.sexe = sexe;
         this.age = age;
@@ -20,6 +20,7 @@ public abstract class Personnage {
         setIndicateurFatigue(indicateurFatigue);
         setIndicateurMagie(indicateurMagie);
         this.enRepos = enRepos;
+        this.localisation = localisation;
     }
 
     public String getNom() {
@@ -70,6 +71,14 @@ public abstract class Personnage {
         this.indicateurMagie =  Math.clamp(indicateurMagie, 0, 100);
     }
 
+    public Batiment getLocalisation() {
+        return localisation;
+    }
+
+    public void setLocalisation(Batiment localisation) {
+        this.localisation = localisation;
+    }
+
     public boolean isEnRepos() {
         return enRepos;
     }
@@ -81,7 +90,12 @@ public abstract class Personnage {
     public abstract String emettreSon();
 
     public void seDeplacer(Batiment batiment){
-        batiment.accueillir(this);
+        if (localisation != null){
+            localisation.transferer(this, batiment);
+        }
+        else {
+            batiment.accueillir(this);
+        }
     }
 
     public void augmenterFaim(int i){
@@ -92,10 +106,6 @@ public abstract class Personnage {
     public void seRestaurer(Nourriture nourriture){
         verifierNonRepos();
         if (nourriture == null) throw new IllegalArgumentException("Nourriture ne peut pas être nul");
-        if (enRepos) {
-            System.out.println("Ne peut pas manger en se reposant.");
-            return;
-        }
         indicateurFaim = Math.max(0, indicateurFaim - nourriture.getValeurNutritive());
     }
 

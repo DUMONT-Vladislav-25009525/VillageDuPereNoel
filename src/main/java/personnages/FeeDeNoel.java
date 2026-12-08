@@ -1,8 +1,10 @@
 package personnages;
 
+import batiments.Batiment;
+
 public class FeeDeNoel extends Humanoide implements Travailleur, EtreFantastique{
-    public FeeDeNoel(String nom, Sexe sexe, int age, int indicateurFaim, int indicateurFatigue, int indicateurMagie, boolean enRepos) {
-        super(nom, sexe, age, indicateurFaim, indicateurFatigue, indicateurMagie, enRepos);
+    public FeeDeNoel(String nom, Sexe sexe, int age, int indicateurFaim, int indicateurFatigue, int indicateurMagie, boolean enRepos, Batiment localisation) {
+        super(nom, sexe, age, indicateurFaim, indicateurFatigue, indicateurMagie, enRepos, localisation);
     }
 
     @Override

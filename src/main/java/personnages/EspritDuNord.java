@@ -1,8 +1,10 @@
 package personnages;
 
+import batiments.Batiment;
+
 public class EspritDuNord extends Creature implements EtreFantastique{
-    public EspritDuNord(String nom, Sexe sexe, int age, int indicateurFaim, int indicateurFatigue, int indicateurMagie, boolean enRepos) {
-        super(nom, sexe, age, indicateurFaim, indicateurFatigue, indicateurMagie, enRepos);
+    public EspritDuNord(String nom, Sexe sexe, int age, int indicateurFaim, int indicateurFatigue, int indicateurMagie, boolean enRepos, Batiment localisation) {
+        super(nom, sexe, age, indicateurFaim, indicateurFatigue, indicateurMagie, enRepos, localisation);
     }
 
     @Override
