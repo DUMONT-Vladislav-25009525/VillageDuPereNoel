@@ -92,6 +92,7 @@ public abstract class Personnage {
         if (localisation != null){
             if (batiment == null){
                 localisation.quitter(this);
+                return;
             }
             if (localisation.transferer(this, batiment)){
                 this.localisation = batiment;
