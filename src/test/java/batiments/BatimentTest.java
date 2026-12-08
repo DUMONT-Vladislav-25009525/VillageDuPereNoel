@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class BatimentTest {
 
     private static Personnage personnage(String nom) {
-        return new EnfantVisiteur(nom, Sexe.AUTRE, 10, 0, 0, 0, false);
+        return new EnfantVisiteur(nom, Sexe.AUTRE, 10, 0, 0, 0, false, null);
     }
 
     private static final class TestBatiment extends Batiment {
@@ -55,7 +55,7 @@ class BatimentTest {
         TestBatiment batiment = new TestBatiment();
         batiment.ouvrir();
         batiment.salir();
-        Personnage personnage = new Renne("A", Sexe.FEMME, 8, 2, 3, 4, false);
+        Personnage personnage = new Renne("A", Sexe.FEMME, 8, 2, 3, 4, false, null);
         assertTrue(batiment.accueillir(personnage));
 
         String affichage = batiment.afficherCaracteristiques();

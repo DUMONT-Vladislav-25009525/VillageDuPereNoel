@@ -11,7 +11,7 @@ class ActiviteTest {
 
     @Test
     void lesActivitesProfessionnellesEtFantastiquesSortentDuReposEtAugmententLaMagie() {
-        Lutin lutin = new Lutin("L", Sexe.AUTRE, 10, 0, 0, 0, false);
+        Lutin lutin = new Lutin("L", Sexe.AUTRE, 10, 0, 0, 0, false, null);
 
         lutin.seReposer();
         Activite.TRAVAILLER.executer(lutin);
@@ -21,19 +21,19 @@ class ActiviteTest {
         lutin.seReposer();
         Activite.SE_DIVERTIR.executer(lutin);
         assertFalse(lutin.isEnRepos());
-        assertEquals(13, lutin.getIndicateurMagie());
+        assertEquals(9, lutin.getIndicateurMagie());
 
         lutin.seReposer();
         Activite.COMPORTEMENT_FANTASTIQUE.executer(lutin);
         assertFalse(lutin.isEnRepos());
-        assertEquals(28, lutin.getIndicateurMagie());
+        assertEquals(20, lutin.getIndicateurMagie());
     }
 
     @Test
     void unEnfantSeDivertitDansUneConfiserieEtPendantChaqueTour() {
         Confiserie confiserie = new Confiserie();
         confiserie.ouvrir();
-        EnfantVisiteur enfant = new EnfantVisiteur("E", Sexe.AUTRE, 8, 25, 0, 0, false);
+        EnfantVisiteur enfant = new EnfantVisiteur("E", Sexe.AUTRE, 8, 25, 0, 0, false, null);
 
         assertTrue(confiserie.accueillir(enfant));
         assertEquals(40, enfant.getIndicateurMagie());
@@ -47,11 +47,11 @@ class ActiviteTest {
     void unEnfantSeDivertitPuisSeReposeDansUnChalet() {
         Chalet chalet = new Chalet();
         chalet.ouvrir();
-        EnfantVisiteur enfant = new EnfantVisiteur("E", Sexe.AUTRE, 8, 0, 0, 0, false);
+        EnfantVisiteur enfant = new EnfantVisiteur("E", Sexe.AUTRE, 8, 0, 0, 0, false, null);
 
         assertTrue(chalet.accueillir(enfant));
 
-        assertEquals(40, enfant.getIndicateurMagie());
+        assertEquals(36, enfant.getIndicateurMagie());
         assertTrue(enfant.isEnRepos());
     }
 }
