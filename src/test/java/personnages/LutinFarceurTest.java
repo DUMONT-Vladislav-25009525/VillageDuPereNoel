@@ -1,6 +1,6 @@
 package personnages;
 
-import batiments.types.BureauPoste;
+import batiments.types.Atelier;
 import batiments.types.Confiserie;
 import org.junit.jupiter.api.Test;
 import personnages.creatures.Lycanthrope;
@@ -141,18 +141,20 @@ class LutinFarceurTest {
     }
 
     @Test
-    void faireUneFarceEnLieuDeTravailNAugmentePasLaMagieDesHumanoides(){
+    void faireUneFarceEnLieuDeTravailNAugmentePasLaMagieDesHumanoides() {
         Lutin lutin = new Lutin("Farceur", Sexe.HOMME, 45, 0, 0, 20, false);
         lutin.devenirFarceur();
-        ElfePostier elfe = new ElfePostier("Elfe", Sexe.FEMME,1, 0, 0, 10, false);
+        FeeDeNoel fee = new FeeDeNoel("Fee", Sexe.FEMME, 80, 0, 0, 10, false);
 
-        BureauPoste bureau = new BureauPoste();
-        bureau.accueillir(lutin);
-        bureau.accueillir(elfe);
+        Atelier atelier = new Atelier();
+        atelier.ouvrir();
+        assertTrue(atelier.accueillir(lutin));
+        assertTrue(atelier.accueillir(fee));
 
+        int magieAvantFarce = fee.getIndicateurMagie();
         lutin.faireUneFarce(Farce.LAIT_MAGIQUE);
 
-        assertEquals(10, elfe.getIndicateurMagie());
+        assertEquals(magieAvantFarce, fee.getIndicateurMagie());
     }
 
     @Test
