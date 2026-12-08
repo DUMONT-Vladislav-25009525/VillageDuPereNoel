@@ -15,7 +15,7 @@ public abstract class Personnage {
     public Personnage(String nom, Sexe sexe, int age, int indicateurFaim, int indicateurFatigue, int indicateurMagie, boolean enRepos, Batiment localisation) {
         this.nom = nom;
         this.sexe = sexe;
-        this.age = age;
+        setAge(age);
         setIndicateurFaim(indicateurFaim);
         setIndicateurFatigue(indicateurFatigue);
         setIndicateurMagie(indicateurMagie);
@@ -91,15 +91,20 @@ public abstract class Personnage {
 
     public void seDeplacer(Batiment batiment){
         if (localisation != null){
-            localisation.transferer(this, batiment);
+            if (localisation.transferer(this, batiment)){
+                this.localisation = batiment;
+            }
         }
         else {
-            batiment.accueillir(this);
+            if (batiment.accueillir(this)){
+                this.localisation = batiment;
+            }
         }
+
     }
 
     public void augmenterFaim(int i){
-        if (i < 0) throw new IllegalArgumentException("i doit être > 0");
+        if (i < 0) throw new IllegalArgumentException("i doit être >= 0");
         indicateurFaim = Math.min(indicateurFaim + i, 100);
     }
 
@@ -124,22 +129,22 @@ public abstract class Personnage {
     }
 
     public void augmenterFatigue(int i){
-        if (i < 0) throw new IllegalArgumentException("i doit être > 0");
+        if (i < 0) throw new IllegalArgumentException("i doit être >= 0");
         indicateurFatigue = Math.min(indicateurFatigue + i, 100);
     }
 
     public void baisserFatigue(int i){
-        if (i < 0) throw new IllegalArgumentException("i doit être > 0");
+        if (i < 0) throw new IllegalArgumentException("i doit être >= 0");
         indicateurFatigue = Math.max(0, indicateurFatigue - i);
     }
 
     public void augmenterMagie(int i){
-        if (i < 0) throw new IllegalArgumentException("i doit être > 0");
+        if (i < 0) throw new IllegalArgumentException("i doit être >= 0");
         indicateurMagie = Math.min(indicateurMagie + i, 100);
     }
 
     public void baisserMagie(int i){
-        if (i < 0) throw new IllegalArgumentException("i doit être > 0");
+        if (i < 0) throw new IllegalArgumentException("i doit être >= 0");
         indicateurMagie = Math.max(0, indicateurMagie - i);
     }
 

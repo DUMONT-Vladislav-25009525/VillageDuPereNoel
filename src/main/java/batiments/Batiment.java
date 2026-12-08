@@ -62,16 +62,18 @@ public abstract class Batiment {
         }
         personnages.add(p);
         executerActivites(p);
+		p.setLocalisation(this);
         degradation();
         return true;
     }
     
     public boolean transferer(Personnage p, Batiment destination) {
-		if (p == null || destination == null || destination == this || !personnages.contains(p)) {
+		if (p == null || destination == this || !personnages.contains(p)) {
 			return false;
 		}
 		personnages.remove(p);
 		if (destination.accueillir(p)) {
+			p.seDeplacer(destination);
 			return true;
 		}
 		personnages.add(p);
@@ -85,6 +87,7 @@ public abstract class Batiment {
 	}
     
     public boolean quitter(Personnage p) {
+		p.setLocalisation(null);
     	return personnages.remove(p);
     }
 
