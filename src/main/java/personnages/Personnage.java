@@ -88,22 +88,16 @@ public abstract class Personnage {
 
     public abstract String emettreSon();
 
-    public void seDeplacer(Batiment batiment){
-        if (localisation != null){
-            if (batiment == null){
+    public void seDeplacer(Batiment batiment) {
+        if (localisation != null) {
+            if (batiment == null) {
                 localisation.quitter(this);
                 return;
             }
-            if (localisation.transferer(this, batiment)){
-                this.localisation = batiment;
-            }
+            localisation.transferer(this, batiment);
+        } else if (batiment != null) {
+            batiment.accueillir(this);
         }
-        else {
-            if (batiment.accueillir(this)){
-                this.localisation = batiment;
-            }
-        }
-
     }
 
     public void augmenterFaim(int i){
