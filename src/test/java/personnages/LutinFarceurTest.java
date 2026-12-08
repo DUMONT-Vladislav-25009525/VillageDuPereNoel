@@ -1,5 +1,6 @@
 package personnages;
 
+import batiments.types.BureauPoste;
 import batiments.types.Confiserie;
 import org.junit.jupiter.api.Test;
 import personnages.creatures.Lycanthrope;
@@ -131,12 +132,27 @@ class LutinFarceurTest {
     }
 
     @Test
-    void faireUneFarceEnReposLeveIllegalStateArgumentException(){
+    void faireUneFarceEnReposLeveIllegalStateException(){
         Lutin lutin = new Lutin("Farceur", Sexe.HOMME, 45, 0, 0, 20, false);
         lutin.devenirFarceur();
         lutin.seReposer();
 
         assertThrows(IllegalStateException.class, () -> lutin.faireUneFarce(Farce.PAPIER_TOILETTE_ROULE));
+    }
+
+    @Test
+    void faireUneFarceEnLieuDeTravailNAugmentePasLaMagieDesHumanoides(){
+        Lutin lutin = new Lutin("Farceur", Sexe.HOMME, 45, 0, 0, 20, false);
+        lutin.devenirFarceur();
+        ElfePostier elfe = new ElfePostier("Elfe", Sexe.FEMME,1, 0, 0, 10, false);
+
+        BureauPoste bureau = new BureauPoste();
+        bureau.accueillir(lutin);
+        bureau.accueillir(elfe);
+
+        lutin.faireUneFarce(Farce.LAIT_MAGIQUE);
+
+        assertEquals(10, elfe.getIndicateurMagie());
     }
 
     @Test
