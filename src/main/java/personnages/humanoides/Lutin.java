@@ -47,10 +47,12 @@ public class Lutin extends Humanoide implements Divertissable, Travailleur, Etre
         if (getLocalisation() != null){
            List<Personnage> personnagesAProximite = getLocalisation().getPersonnages();
 
+            boolean enLieuDeTravail = getLocalisation() instanceof Atelier || getLocalisation() instanceof BureauPoste;
+
            for (Personnage p : personnagesAProximite){
                if (p == this) continue;
                if (p instanceof Creature) p.baisserMagie(farce.getNiveau());
-               if (getLocalisation() instanceof Atelier || getLocalisation() instanceof BureauPoste) continue;
+               if (enLieuDeTravail) continue;
                if (p instanceof Humanoide) p.augmenterMagie(farce.getNiveau());
            }
         }
