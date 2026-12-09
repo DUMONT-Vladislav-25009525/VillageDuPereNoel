@@ -46,14 +46,22 @@ class SousClassesPersonnageTest {
 
     @Test
     void feeDeNoelEmetSonEtExecuteSesActions() {
-        FeeDeNoel fee = new FeeDeNoel("F", Sexe.FEMME, 120, 95, 98, 90, false);
+        FeeDeNoel fee = new FeeDeNoel("F", Sexe.FEMME, 120, 80, 80, 90, false);
 
         assertEquals("Noël c'est vraiment magique !", fee.emettreSon());
 
         fee.agirEnEtreFantastique();
         assertEquals(100, fee.getIndicateurMagie());
-        assertEquals(100, fee.getIndicateurFaim());
-        assertEquals(100, fee.getIndicateurFatigue());
+        assertEquals(90, fee.getIndicateurFaim());
+        assertEquals(90, fee.getIndicateurFatigue());
+        assertTrue(fee.isEnVie());
+
+        FeeDeNoel feeEpuisement = new FeeDeNoel("F3", Sexe.FEMME, 120, 95, 98, 90, false);
+        assertDoesNotThrow(feeEpuisement::agirEnEtreFantastique);
+        assertEquals(100, feeEpuisement.getIndicateurMagie());
+        assertEquals(100, feeEpuisement.getIndicateurFaim());
+        assertEquals(98, feeEpuisement.getIndicateurFatigue());
+        assertFalse(feeEpuisement.isEnVie());
 
         FeeDeNoel fee2 = new FeeDeNoel("F2", Sexe.FEMME, 120, 0, 0, 0, false);
         fee2.travailler();
@@ -284,5 +292,38 @@ class SousClassesPersonnageTest {
         assertEquals(10, bonhomme.getFraicheur());
         bonhomme.agirEnEtreFantastique();
         assertEquals(10, bonhomme.getFraicheur());
+    }
+
+    @Test
+    void actionsDesSousClassesTuentSansExceptionQuandFaimOuFatigueAtteintCent() {
+        Lutin lutinFatigue = new Lutin("LF", Sexe.HOMME, 30, 0, 90, 10, false);
+        assertDoesNotThrow(lutinFatigue::travailler);
+        assertFalse(lutinFatigue.isEnVie());
+        assertEquals(100, lutinFatigue.getIndicateurFatigue());
+        assertThrows(IllegalStateException.class, lutinFatigue::travailler);
+
+        ElfePostier elfe = new ElfePostier("EF", Sexe.AUTRE, 25, 95, 90, 10, false);
+        assertDoesNotThrow(elfe::travailler);
+        assertFalse(elfe.isEnVie());
+        assertEquals(100, elfe.getIndicateurFatigue());
+        assertThrows(IllegalStateException.class, elfe::travailler);
+
+        EnfantVisiteur enfant = new EnfantVisiteur("EV", Sexe.FEMME, 8, 85, 0, 10, false);
+        assertDoesNotThrow(enfant::seDivertir);
+        assertFalse(enfant.isEnVie());
+        assertEquals(100, enfant.getIndicateurFaim());
+        assertThrows(IllegalStateException.class, enfant::seDivertir);
+
+        Lycanthrope lycan = new Lycanthrope("LY", Sexe.HOMME, 40, 75, 10, 10, false);
+        assertDoesNotThrow(lycan::agirEnEtreFantastique);
+        assertFalse(lycan.isEnVie());
+        assertEquals(100, lycan.getIndicateurFaim());
+        assertThrows(IllegalStateException.class, lycan::agirEnEtreFantastique);
+
+        BonhommeDeNeige bonhomme = new BonhommeDeNeige("BN", Sexe.AUTRE, 5, 99, 99, 10, false);
+        assertDoesNotThrow(bonhomme::agirEnEtreFantastique);
+        assertFalse(bonhomme.isEnVie());
+        assertEquals(100, bonhomme.getIndicateurFatigue());
+        assertThrows(IllegalStateException.class, bonhomme::agirEnEtreFantastique);
     }
 }

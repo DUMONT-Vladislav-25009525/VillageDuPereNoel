@@ -53,17 +53,24 @@ public abstract class Batiment {
 			Activite.SE_DIVERTIR.executer(p);
 		}
 		for (Activite a : activites) {
+			if (!p.isEnVie()) {
+				return;
+			}
 			a.executer(p);
 		}
 	}
 	
     public final boolean accueillir(Personnage p) {
-        if (!ouvert || p == null || personnages.size() >= capaciteAccueil || personnages.contains(p)|| !estAdmis(p)) {
+        if (!ouvert || p == null || !p.isEnVie() || personnages.size() >= capaciteAccueil || personnages.contains(p)|| !estAdmis(p)) {
             return false;
         }
         personnages.add(p);
         executerActivites(p);
-		p.setLocalisation(this);
+        if (p.isEnVie()) {
+            p.setLocalisation(this);
+        } else {
+            personnages.remove(p);
+        }
         degradation();
         return true;
     }

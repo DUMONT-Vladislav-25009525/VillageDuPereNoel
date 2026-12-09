@@ -19,6 +19,7 @@ public class EspritDuNord extends Creature implements EtreFantastique {
         verifierNonRepos();
         augmenterMagie(40);
         augmenterFaim(15);
+        if (!isEnVie()) return;
         augmenterFatigue(3);
     }
 }

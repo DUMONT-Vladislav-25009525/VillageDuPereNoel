@@ -19,6 +19,7 @@ public class EnfantVisiteur extends Humanoide implements Divertissable {
         verifierNonRepos();
         augmenterMagie(40);
         augmenterFaim(20);
+        if (!isEnVie()) return;
         augmenterFatigue(4);
     }
 }

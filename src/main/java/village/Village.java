@@ -167,9 +167,18 @@ public class Village {
             }
 
             for (Personnage p : new ArrayList<>(b.getPersonnages())) {
+                if (!p.isEnVie()) {
+                    continue;
+                }
                 if (random.nextDouble() < 0.35) {
                     p.setIndicateurFaim(p.getIndicateurFaim() + 5);
+                    if (!p.isEnVie()) {
+                        continue;
+                    }
                     p.setIndicateurFatigue(p.getIndicateurFatigue() + 5);
+                    if (!p.isEnVie()) {
+                        continue;
+                    }
                 }
                 if (p.getIndicateurFaim() >= 80 || p.getIndicateurFatigue() >= 80) {
                     p.baisserMagie(2);

@@ -20,6 +20,7 @@ public class FeeDeNoel extends Humanoide implements Travailleur, EtreFantastique
         verifierNonRepos();
         augmenterMagie(20);
         augmenterFaim(10);
+        if (!isEnVie()) return;
         augmenterFatigue(10);
     }
 
@@ -28,6 +29,7 @@ public class FeeDeNoel extends Humanoide implements Travailleur, EtreFantastique
         verifierNonRepos();
         augmenterMagie(5);
         augmenterFaim(2);
+        if (!isEnVie()) return;
         augmenterFatigue(4);
     }
 }
