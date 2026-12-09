@@ -4,17 +4,16 @@ import batiments.types.Atelier;
 import batiments.types.Boutique;
 import batiments.types.Enclos;
 import org.junit.jupiter.api.Test;
-import personnages.humanoides.Lutin;
-import personnages.creatures.Renne;
 import personnages.Sexe;
+import personnages.creatures.Renne;
+import personnages.humanoides.Lutin;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 class PereNoelTest {
 
     @Test
-    void pereNoelEstUnSingleton() {
-        // Deux appels à getInstance() doivent renvoyer exactement le même objet en mémoire
+    void pereNoelIsSingleton() {
         PereNoel p1 = PereNoel.getInstance();
         PereNoel p2 = PereNoel.getInstance();
 
@@ -23,66 +22,59 @@ class PereNoelTest {
     }
 
     @Test
-    void demanderEntretienFonctionneSeulementSiSaleEtVide() {
+    void requestMaintenanceOnlyWorksWhenDirtyAndEmpty() {
         PereNoel pereNoel = PereNoel.getInstance();
-        Atelier atelier = new Atelier();
-        atelier.ouvrir();
+        Atelier workshop = new Atelier();
+        workshop.ouvrir();
 
-        // Au départ, l'atelier est propre -> entretien impossible
-        assertFalse(pereNoel.demanderEntretien(atelier));
+        assertFalse(pereNoel.requestMaintenance(workshop));
 
-        // On le salit 2 fois (BON -> CORRECT -> MAUVAIS)
-        atelier.salir();
-        atelier.salir();
+        workshop.salir();
+        workshop.salir();
 
-        // Il est maintenant sale et vide -> entretien réussi
-        assertTrue(pereNoel.demanderEntretien(atelier));
+        assertTrue(pereNoel.requestMaintenance(workshop));
     }
 
     @Test
-    void transfererPersonnageDeplaceLePersonnage() {
+    void transferCharacterMovesCharacter() {
         PereNoel pereNoel = PereNoel.getInstance();
-        Atelier atelier = new Atelier();
-        Boutique boutique = new Boutique();
-        atelier.ouvrir();
-        boutique.ouvrir();
+        Atelier workshop = new Atelier();
+        Boutique shop = new Boutique();
+        workshop.ouvrir();
+        shop.ouvrir();
 
         Lutin lutin = new Lutin("Alix", Sexe.FEMME, 25, 0, 0, 10, false);
-        atelier.accueillir(lutin);
+        workshop.accueillir(lutin);
 
-        // On transfère le lutin de l'atelier vers la boutique
-        boolean reussi = pereNoel.transfererPersonnage(lutin, atelier, boutique);
+        boolean success = pereNoel.transferCharacter(lutin, workshop, shop);
 
-        // Assert : le transfert a réussi, il n'est plus dans l'atelier mais dans la boutique
-        assertTrue(reussi);
-        assertFalse(atelier.getPersonnages().contains(lutin));
-        assertTrue(boutique.getPersonnages().contains(lutin));
+        assertTrue(success);
+        assertFalse(workshop.getPersonnages().contains(lutin));
+        assertTrue(shop.getPersonnages().contains(lutin));
     }
 
     @Test
-    void transfertRefuseLaisseLePersonnageDansSonBatiment() {
+    void refusedTransferKeepsCharacterInOrigin() {
         PereNoel pereNoel = PereNoel.getInstance();
-        Enclos enclos = new Enclos();
-        Atelier atelier = new Atelier();
-        enclos.ouvrir();
-        atelier.ouvrir();
+        Enclos enclosure = new Enclos();
+        Atelier workshop = new Atelier();
+        enclosure.ouvrir();
+        workshop.ouvrir();
 
-        Renne renne = new Renne("Rudolph", Sexe.HOMME, 12, 0, 0, 15, false);
-        enclos.accueillir(renne);
+        Renne reindeer = new Renne("Rudolph", Sexe.HOMME, 12, 0, 0, 15, false);
+        enclosure.accueillir(reindeer);
 
-        // Même bâtiment -> refusé
-        assertFalse(pereNoel.transfererPersonnage(renne, enclos, enclos));
-        // Un renne ne peut pas entrer dans un atelier -> refusé et il reste dans l'enclos
-        assertFalse(pereNoel.transfererPersonnage(renne, enclos, atelier));
-        assertTrue(enclos.getPersonnages().contains(renne));
-        assertFalse(atelier.getPersonnages().contains(renne));
+        assertFalse(pereNoel.transferCharacter(reindeer, enclosure, enclosure));
+        assertFalse(pereNoel.transferCharacter(reindeer, enclosure, workshop));
+        assertTrue(enclosure.getPersonnages().contains(reindeer));
+        assertFalse(workshop.getPersonnages().contains(reindeer));
     }
 
     @Test
-    void examinerOuEntretenirNullLanceUneException() {
+    void nullBuildingThrowsException() {
         PereNoel pereNoel = PereNoel.getInstance();
 
-        assertThrows(IllegalArgumentException.class, () -> pereNoel.examinerBatiment(null));
-        assertThrows(IllegalArgumentException.class, () -> pereNoel.demanderEntretien(null));
+        assertThrows(IllegalArgumentException.class, () -> pereNoel.examineBuilding(null));
+        assertThrows(IllegalArgumentException.class, () -> pereNoel.requestMaintenance(null));
     }
 }
