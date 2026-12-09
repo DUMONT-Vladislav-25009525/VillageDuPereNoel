@@ -8,6 +8,7 @@ public abstract class Creature extends Personnage{
     public void devorer(Humanoide h){
         verifierNonRepos();
         if (h == null) throw new IllegalArgumentException("Il n'y a rien à manger");
+        h.verifierEnVie();
         verifMemeEndroitQue(h);
         h.mourir();
     }

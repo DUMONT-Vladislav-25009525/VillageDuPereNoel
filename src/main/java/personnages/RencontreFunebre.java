@@ -38,6 +38,7 @@ public class RencontreFunebre {
     }
 
     public void seDerouler(Humanoide h, Creature c) {
+        if (h == null || c == null) throw new IllegalArgumentException("Un des personnages n'existe pas.");
         c.verifMemeEndroitQue(h);
         c.verifierNonRepos();
 
