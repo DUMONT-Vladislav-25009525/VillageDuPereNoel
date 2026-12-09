@@ -19,6 +19,7 @@ public class Lycanthrope extends Creature implements EtreFantastique {
         verifierNonRepos();
         augmenterMagie(20);
         augmenterFaim(30);
+        if (!isEnVie()) return;
         augmenterFatigue(8);
     }
 }

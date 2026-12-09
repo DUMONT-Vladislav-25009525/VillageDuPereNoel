@@ -63,6 +63,7 @@ public class Lutin extends Humanoide implements Divertissable, Travailleur, Etre
         verifierNonRepos();
         augmenterMagie(5);
         augmenterFaim(15);
+        if (!isEnVie()) return;
         augmenterFatigue(5);
     }
 
@@ -71,6 +72,7 @@ public class Lutin extends Humanoide implements Divertissable, Travailleur, Etre
         verifierNonRepos();
         augmenterMagie(15);
         augmenterFaim(10);
+        if (!isEnVie()) return;
         augmenterFatigue(10);
     }
 
@@ -79,6 +81,7 @@ public class Lutin extends Humanoide implements Divertissable, Travailleur, Etre
         verifierNonRepos();
         augmenterMagie(8);
         augmenterFaim(6);
+        if (!isEnVie()) return;
         augmenterFatigue(16);
     }
 }

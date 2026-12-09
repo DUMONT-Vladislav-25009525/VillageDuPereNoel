@@ -19,6 +19,7 @@ public class ElfePostier extends Humanoide implements Travailleur {
         verifierNonRepos();
         augmenterMagie(5);
         augmenterFatigue(15);
+        if (!isEnVie()) return;
         augmenterFaim(5);
     }
 }

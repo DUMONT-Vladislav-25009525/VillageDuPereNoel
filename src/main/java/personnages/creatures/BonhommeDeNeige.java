@@ -51,6 +51,7 @@ public class BonhommeDeNeige extends Creature implements EtreFantastique {
         if (!isEnVie()) return;
         augmenterMagie(20);
         augmenterFatigue(1);
+        if (!isEnVie()) return;
         augmenterFaim(1);
     }
 
@@ -68,6 +69,7 @@ public class BonhommeDeNeige extends Creature implements EtreFantastique {
     @Override
     public void seMettreEnActivite(){
         verifierEnVie();
+        setBruyance(Bruyance.BRUYANT);
         setEnRepos(false);
     }
 }

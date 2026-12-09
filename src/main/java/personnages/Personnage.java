@@ -54,6 +54,9 @@ public abstract class Personnage {
 
     public void setIndicateurFaim(int indicateurFaim) {
         this.indicateurFaim = Math.clamp(indicateurFaim, 0, 100);
+        if (this.indicateurFaim == 100) {
+            mourir();
+        }
     }
 
     public int getIndicateurFatigue() {
@@ -62,6 +65,9 @@ public abstract class Personnage {
 
     public void setIndicateurFatigue(int indicateurFatigue) {
         this.indicateurFatigue =  Math.clamp(indicateurFatigue, 0, 100);
+        if (this.indicateurFatigue == 100) {
+            mourir();
+        }
     }
 
     public int getIndicateurMagie() {
@@ -160,7 +166,7 @@ public abstract class Personnage {
     public void augmenterFaim(int i){
         verifierEnVie();
         if (i < 0) throw new IllegalArgumentException("i doit être >= 0");
-        indicateurFaim = Math.min(indicateurFaim + i, 100);
+        setIndicateurFaim(indicateurFaim + i);
     }
 
     public void seRestaurer(Nourriture nourriture){
@@ -191,7 +197,7 @@ public abstract class Personnage {
     public void augmenterFatigue(int i){
         verifierEnVie();
         if (i < 0) throw new IllegalArgumentException("i doit être >= 0");
-        indicateurFatigue = Math.min(indicateurFatigue + i, 100);
+        setIndicateurFatigue(indicateurFatigue + i);
     }
 
     public void baisserFatigue(int i){

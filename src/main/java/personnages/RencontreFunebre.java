@@ -41,6 +41,7 @@ public class RencontreFunebre {
         if (h == null || c == null) throw new IllegalArgumentException("Un des personnages n'existe pas.");
         c.verifMemeEndroitQue(h);
         c.verifierNonRepos();
+        h.verifierEnVie();
 
         double proba = calculerProbabilite(h, c);
         boolean devore = random.nextDouble() < proba;
