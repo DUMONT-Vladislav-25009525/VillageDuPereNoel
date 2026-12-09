@@ -255,6 +255,7 @@ classDiagram
         -int indicateurMagie
         -boolean enRepos
         -Batiment localisation
+        -boolean enVie
         +Personnage(String nom, Sexe sexe, int age, int indicateurFaim, int indicateurFatigue, int indicateurMagie, boolean enRepos)
         +getNom() String
         +setNom(String nom) void
@@ -272,7 +273,11 @@ classDiagram
         +setLocalisation(Batiment localisation) void
         +isEnRepos() boolean
         +setEnRepos(boolean enRepos) void
-        +emettreSon()* String
+        +isEnVie() boolean
+        +verifierEnVie() void
+        +mourir() void
+        +emettreSon() String
+        #produireSon()* String
         +seDeplacer(Batiment batiment) void
         +augmenterFaim(int i) void
         +seRestaurer(Nourriture nourriture) void
@@ -306,6 +311,9 @@ classDiagram
         ~seDeplacerDepuisUnBatimentVersBatimentInadmissibleConserveAncienneLocalisation() void
         ~seDeplacerVersBatimentPleinRefuseEntreeEtConserveAncienneLocalisation() void
         ~toStringContientLesInformationsDuPersonnage() void
+        ~isEnVieEtMourirSansBatimentMettentAJourEtatDeVie() void
+        ~mourirFaitSortirLePersonnageDuBatiment() void
+        ~personnageDecedeRejetteToutesLesActions() void
     }
     class Sexe {
         <<enumeration>>
@@ -317,34 +325,46 @@ classDiagram
         ~enfantVisiteurEmetSonEtSeDivertit() void
         ~creaturesEmettentLeurSonEtRespectentRepos() void
         ~nourritureExposeNomValeurNutritiveEtToString() void
+        ~sousClassesDecedeesRejettentLeursActions() void
+        ~bonhommeDeNeigeFondCompletementEnInterieurParActionSansException() void
+        ~bonhommeDeNeigeFondCompletementEnInterieurParReposSansException() void
+        ~bonhommeDeNeigeRecupereSaFraicheurEnExterieurAvecPlafondADix() void
     }
     class BonhommeDeNeige {
+        -int fraicheur
         +BonhommeDeNeige(String nom, Sexe sexe, int age, int indicateurFaim, int indicateurFatigue, int indicateurMagie, boolean enRepos)
-        +emettreSon() String
+        +getFraicheur() int
+        +augmenterFraicheur() void
+        +baisserFraicheur() void
+        -mettreAJourFraicheur() void
+        +estEnInterieur() boolean
+        #produireSon() String
         +agirEnEtreFantastique() void
+        +seReposer() void
+        +seMettreEnActivite() void
     }
     class EspritDuNord {
         +EspritDuNord(String nom, Sexe sexe, int age, int indicateurFaim, int indicateurFatigue, int indicateurMagie, boolean enRepos)
-        +emettreSon() String
+        #produireSon() String
         +agirEnEtreFantastique() void
     }
     class Lycanthrope {
         +Lycanthrope(String nom, Sexe sexe, int age, int indicateurFaim, int indicateurFatigue, int indicateurMagie, boolean enRepos)
-        +emettreSon() String
+        #produireSon() String
         +agirEnEtreFantastique() void
     }
     class Renne {
         +Renne(String nom, Sexe sexe, int age, int indicateurFaim, int indicateurFatigue, int indicateurMagie, boolean enRepos)
-        +emettreSon() String
+        #produireSon() String
     }
     class ElfePostier {
         +ElfePostier(String nom, Sexe sexe, int age, int indicateurFaim, int indicateurFatigue, int indicateurMagie, boolean enRepos)
-        +emettreSon() String
+        #produireSon() String
         +travailler() void
     }
     class EnfantVisiteur {
         +EnfantVisiteur(String nom, Sexe sexe, int age, int indicateurFaim, int indicateurFatigue, int indicateurMagie, boolean enRepos)
-        +emettreSon() String
+        #produireSon() String
         +seDivertir() void
     }
     class Farce {
@@ -360,14 +380,14 @@ classDiagram
     }
     class FeeDeNoel {
         +FeeDeNoel(String nom, Sexe sexe, int age, int indicateurFaim, int indicateurFatigue, int indicateurMagie, boolean enRepos)
-        +emettreSon() String
+        #produireSon() String
         +agirEnEtreFantastique() void
         +travailler() void
     }
     class Lutin {
         -boolean farceur
         +Lutin(String nom, Sexe sexe, int age, int indicateurFaim, int indicateurFatigue, int indicateurMagie, boolean enRepos)
-        +emettreSon() String
+        #produireSon() String
         +isFarceur() boolean
         +devenirFarceur() void
         +redevenirNormal() void
