@@ -97,10 +97,6 @@ public abstract class Personnage {
         }
     }
 
-    public void setEnVie(boolean enVie) {
-        this.enVie = enVie;
-    }
-
     public void mourir() {
         enVie = false;
         if (localisation != null) {

@@ -28,6 +28,14 @@ public class BonhommeDeNeige extends Creature implements EtreFantastique {
         }
     }
 
+    private void mettreAJourFraicheur() {
+        if (estEnInterieur()) {
+            baisserFraicheur();
+        } else {
+            augmenterFraicheur();
+        }
+    }
+
     public boolean estEnInterieur(){
         return (getLocalisation() != null);
     }
@@ -37,19 +45,19 @@ public class BonhommeDeNeige extends Creature implements EtreFantastique {
 
     @Override
     public void agirEnEtreFantastique() {
-        if (estEnInterieur()) baisserFraicheur();
-        else augmenterFraicheur();
         verifierNonRepos();
+        mettreAJourFraicheur();
+        if (!isEnVie()) return;
         augmenterMagie(20);
         augmenterFatigue(1);
         augmenterFaim(1);
     }
 
     @Override
-    public void seReposer(){
-        if (estEnInterieur()) baisserFraicheur();
-        else augmenterFraicheur();
+    public void seReposer() {
         verifierEnVie();
+        mettreAJourFraicheur();
+        if (!isEnVie()) return;
         setEnRepos(true);
         baisserFatigue(10);
         baisserMagie(4);
@@ -57,8 +65,6 @@ public class BonhommeDeNeige extends Creature implements EtreFantastique {
 
     @Override
     public void seMettreEnActivite(){
-        if (estEnInterieur()) baisserFraicheur();
-        else augmenterFraicheur();
         verifierEnVie();
         setEnRepos(false);
     }

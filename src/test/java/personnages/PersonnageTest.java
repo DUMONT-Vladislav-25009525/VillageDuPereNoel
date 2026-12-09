@@ -318,4 +318,71 @@ class PersonnageTest {
         assertTrue(texte.contains("indicateurMagie=35"));
         assertTrue(texte.contains("enRepos=true"));
     }
+
+    @Test
+    void isEnVieEtMourirSansBatimentMettentAJourEtatDeVie() {
+        Personnage p = creerPersonnage(10, 0, 0, 0, false);
+
+        assertTrue(p.isEnVie());
+        assertDoesNotThrow(p::verifierEnVie);
+
+        p.mourir();
+
+        assertFalse(p.isEnVie());
+        assertNull(p.getLocalisation());
+        IllegalStateException exception = assertThrows(IllegalStateException.class, p::verifierEnVie);
+        assertEquals("Est décédé.", exception.getMessage());
+
+        assertDoesNotThrow(p::mourir);
+        assertFalse(p.isEnVie());
+    }
+
+    @Test
+    void mourirFaitSortirLePersonnageDuBatiment() {
+        Confiserie confiserie = new Confiserie();
+        confiserie.ouvrir();
+        Personnage p = creerPersonnage(10, 0, 0, 0, false);
+
+        p.seDeplacer(confiserie);
+        assertSame(confiserie, p.getLocalisation());
+        assertTrue(confiserie.getPersonnages().contains(p));
+        assertEquals(1, confiserie.getNbPersonnages());
+
+        p.mourir();
+
+        assertFalse(p.isEnVie());
+        assertNull(p.getLocalisation());
+        assertFalse(confiserie.getPersonnages().contains(p));
+        assertEquals(0, confiserie.getNbPersonnages());
+    }
+
+    @Test
+    void personnageDecedeRejetteToutesLesActions() {
+        Confiserie confiserie = new Confiserie();
+        confiserie.ouvrir();
+        Personnage p = creerPersonnage(10, 20, 30, 40, false);
+
+        p.mourir();
+
+        assertAll(
+                () -> assertThrows(IllegalStateException.class, p::verifierEnVie),
+                () -> assertThrows(IllegalStateException.class, p::verifierNonRepos),
+                () -> assertThrows(IllegalStateException.class, p::emettreSon),
+                () -> assertThrows(IllegalStateException.class, () -> p.seDeplacer(confiserie)),
+                () -> assertThrows(IllegalStateException.class, () -> p.seDeplacer(null)),
+                () -> assertThrows(IllegalStateException.class, () -> p.augmenterFaim(5)),
+                () -> assertThrows(IllegalStateException.class, () -> p.seRestaurer(Nourriture.BISCUITS)),
+                () -> assertThrows(IllegalStateException.class, p::seReposer),
+                () -> assertThrows(IllegalStateException.class, p::seMettreEnActivite),
+                () -> assertThrows(IllegalStateException.class, () -> p.augmenterFatigue(5)),
+                () -> assertThrows(IllegalStateException.class, () -> p.baisserFatigue(5)),
+                () -> assertThrows(IllegalStateException.class, () -> p.augmenterMagie(5)),
+                () -> assertThrows(IllegalStateException.class, () -> p.baisserMagie(5))
+        );
+
+        assertFalse(confiserie.getPersonnages().contains(p));
+        assertEquals(20, p.getIndicateurFaim());
+        assertEquals(30, p.getIndicateurFatigue());
+        assertEquals(40, p.getIndicateurMagie());
+    }
 }
