@@ -10,7 +10,7 @@ public class Lycanthrope extends Creature implements EtreFantastique {
     }
 
     @Override
-    public String emettreSon() {
+    protected String produireSon() {
         return "Je fais le loup très méchant.";
     }
 

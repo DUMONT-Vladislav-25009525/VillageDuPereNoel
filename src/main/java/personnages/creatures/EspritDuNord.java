@@ -10,7 +10,7 @@ public class EspritDuNord extends Creature implements EtreFantastique {
     }
 
     @Override
-    public String emettreSon() {
+    protected String produireSon() {
         return "C'est le noooooooooooooooord.";
     }
 

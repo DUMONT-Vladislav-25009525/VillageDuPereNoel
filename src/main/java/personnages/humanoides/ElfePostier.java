@@ -10,7 +10,7 @@ public class ElfePostier extends Humanoide implements Travailleur {
     }
 
     @Override
-    public String emettreSon(){
+    protected String produireSon(){
         return "Je suis le postier. Mon courrier est précieux";
     }
 
