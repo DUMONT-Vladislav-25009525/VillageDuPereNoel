@@ -99,7 +99,7 @@ public abstract class Personnage {
     }
 
     public void mourir() {
-        etreCalme();
+        setBruyance(Bruyance.CALME);
         enVie = false;
         if (localisation != null) {
             localisation.quitter(this);
@@ -152,7 +152,8 @@ public abstract class Personnage {
     }
 
     public boolean auMemeEndroitQue(Personnage p){
-        return p.getLocalisation() != getLocalisation();
+        if (p == null) return false;
+        return p.getLocalisation() == getLocalisation();
     }
 
     public void verifMemeEndroitQue(Personnage p){
@@ -173,7 +174,7 @@ public abstract class Personnage {
 
     public void seReposer(){
         verifierEnVie();
-        etreCalme();
+        setBruyance(Bruyance.CALME);
         setEnRepos(true);
         baisserFatigue(10);
         baisserMagie(4);
@@ -186,8 +187,8 @@ public abstract class Personnage {
 
     public void seMettreEnActivite(){
         verifierEnVie();
-        etreBruyant();
         setEnRepos(false);
+        etreBruyant();
     }
 
     public void augmenterFatigue(int i){
