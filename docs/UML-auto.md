@@ -11,6 +11,7 @@
 - **personnages.creatures** : `BonhommeDeNeige` (class), `EspritDuNord` (class), `Lycanthrope` (class), `Renne` (class)
 - **personnages.humanoides** : `ElfePostier` (class), `EnfantVisiteur` (class), `Farce` (enum), `FeeDeNoel` (class), `Lutin` (class)
 - **personnages.interfaces** : `Divertissable` (interface), `EtreFantastique` (interface), `Travailleur` (interface)
+- **village** : `MenuPereNoel` (class), `PereNoel` (class), `PereNoelTest` (class), `Village` (class), `VillageTest` (class)
 
 ## Diagramme de classes actuel
 
@@ -387,6 +388,71 @@ classDiagram
         <<interface>>
         +travailler()* void
     }
+    class MenuPereNoel {
+        -Scanner scanner
+        -int actionsMaxParTour
+        +MenuPereNoel(Scanner scanner, int actionsMaxParTour)
+        +getActionsMaxParTour() int
+        +jouerTour(Village village) void
+        -choisirBatiment(Village village, String message) Batiment
+        -choisirPersonnage(Batiment batiment) Personnage
+        -lireEntier() int
+    }
+    class PereNoel {
+        -PereNoel instance$
+        -PereNoel()
+        +getInstance()$ PereNoel
+        +examinerBatiment(Batiment batiment) void
+        +demanderEntretien(Batiment batiment) boolean
+        +transfererPersonnage(Personnage p, Batiment origine, Batiment destination) boolean
+    }
+    class PereNoelTest {
+        ~pereNoelEstUnSingleton() void
+        ~demanderEntretienFonctionneSeulementSiSaleEtVide() void
+        ~transfererPersonnageDeplaceLePersonnage() void
+        ~transfertRefuseLaisseLePersonnageDansSonBatiment() void
+        ~examinerOuEntretenirNullLanceUneException() void
+    }
+    class Village {
+        -int TOURS_MAX_PAR_DEFAUT$
+        -String nom
+        -PereNoel pereNoel
+        -double superficieMaximale
+        -int capaciteAccueilMaximale
+        -List~Batiment~ batiments
+        -int seuilVictoire
+        -int seuilDefaite
+        -int toursMax
+        -Random random
+        +Village(String nom, double superficieMaximale, int capaciteAccueilMaximale, int seuilVictoire, int seuilDefaite)
+        +Village(String nom, double superficieMaximale, int capaciteAccueilMaximale, int seuilVictoire, int seuilDefaite, int toursMax)
+        +getNom() String
+        +getPereNoel() PereNoel
+        +getSuperficieMaximale() double
+        +getCapaciteAccueilMaximale() int
+        +getSeuilVictoire() int
+        +getSeuilDefaite() int
+        +getToursMax() int
+        +getBatiments() List~Batiment~
+        +ajouterBatiment(Batiment batiment) boolean
+        +getNombrePersonnages() int
+        +afficherNombrePersonnages() void
+        +afficherPersonnagesDeTousLesBatiments() void
+        +calculerMagieTotale() int
+        +estVictoire() boolean
+        +estDefaite() boolean
+        +estPartieTerminee() boolean
+        +executerEvenementsAleatoires() void
+        -rencontreFunebre(Batiment b) void
+        +lancerSimulation(MenuPereNoel menu) void
+    }
+    class VillageTest {
+        ~constructeurRefuseParametresInvalides() void
+        ~ajouterBatimentRespecteLimitesEtDoublons() void
+        ~calculerMagieTotaleDoublePourEnfantVisiteur() void
+        ~detecteVictoireEtDefaiteSelonSeuils() void
+        ~lancerSimulationSarreteGraceAToursMax() void
+    }
 
     Batiment --> Proprete
     Batiment <|-- AireDeJeux
@@ -438,13 +504,15 @@ classDiagram
     Travailleur <|.. ElfePostier
     Travailleur <|.. FeeDeNoel
     Travailleur <|.. Lutin
+    Village --> PereNoel
+    Village o-- Batiment
 ```
 
 ## Évolutions possibles selon le cahier des charges
 
 - **personnages** (16/16) — complet
 - **batiments** (5/13) — reste à implémenter : `DegreProprete`, `MaisonDuPereNoel`, `TourDeLHorloge`, `ChaletDortoir`, `AtelierFabrication`, `BureauDePoste`, `EcoleDeMagie`, `BoutiqueDeJouets`
-- **village** (0/3) — reste à implémenter : `PereNoel`, `Village`, `MenuPereNoel`
+- **village** (3/3) — complet
 
 ### Diagramme des prochains ajouts recommandés
 
@@ -475,33 +543,4 @@ classDiagram
     }
     class BoutiqueDeJouets {
     }
-    class PereNoel {
-        <<Singleton>>
-        -PereNoel instance$
-        +getInstance()$ PereNoel
-        +examinerBatiment(Batiment b) String
-        +demanderEntretien(Batiment b) boolean
-        +transfererPersonnage(Personnage p, Batiment o, Batiment d) boolean
-    }
-    class Village {
-        -PereNoel pereNoel
-        -double superficieMaximale
-        -int capaciteAccueilMaximale
-        -List~Batiment~ batiments
-        +ajouterBatiment(Batiment b) boolean
-        +calculerMagieTotale() int
-        +lancerSimulation(MenuPereNoel m) void
-    }
-    class MenuPereNoel {
-        -Scanner scanner
-        -int actionsMaxParTour
-        +jouerTour(Village v) void
-    }
-    class Personnage {
-        <<existant sur main>>
-    }
-
-    Village --> PereNoel
-    Village ..> MenuPereNoel
-    PereNoel ..> Personnage
 ```
