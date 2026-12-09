@@ -12,6 +12,7 @@ public abstract class Personnage {
     private boolean enRepos;
     private Batiment localisation = null; // null = exterieur
     private boolean enVie = true;
+    private Bruyance bruyance = Bruyance.CALME;
 
     public Personnage(String nom, Sexe sexe, int age, int indicateurFaim, int indicateurFatigue, int indicateurMagie, boolean enRepos) {
         this.nom = nom;
@@ -98,6 +99,7 @@ public abstract class Personnage {
     }
 
     public void mourir() {
+        etreCalme();
         enVie = false;
         if (localisation != null) {
             localisation.quitter(this);
@@ -106,13 +108,38 @@ public abstract class Personnage {
 
     public final String emettreSon() {
         verifierEnVie();
+        etreBruyant();
         return produireSon();
     }
 
     protected abstract String produireSon();
 
+    public Bruyance getBruyance() {
+        return bruyance;
+    }
+
+    public void setBruyance(Bruyance bruyance) {
+        this.bruyance = bruyance;
+    }
+
+    public void etreBruyant(){
+        verifierNonRepos();
+        setBruyance(Bruyance.BRUYANT);
+    }
+
+    public void etreCalme(){
+        verifierNonRepos();
+        setBruyance(Bruyance.CALME);
+    }
+
+    public boolean isBruyant(){
+        if (bruyance == Bruyance.BRUYANT) return true;
+        return false;
+    }
+
     public void seDeplacer(Batiment batiment) {
         verifierEnVie();
+        etreCalme();
         if (localisation != null) {
             if (batiment == null) {
                 localisation.quitter(this);
@@ -122,6 +149,14 @@ public abstract class Personnage {
         } else if (batiment != null) {
             batiment.accueillir(this);
         }
+    }
+
+    public boolean auMemeEndroitQue(Personnage p){
+        return p.getLocalisation() != getLocalisation();
+    }
+
+    public void verifMemeEndroitQue(Personnage p){
+        if (!auMemeEndroitQue(p)) throw new IllegalStateException("Ne sont pas au même endroit");
     }
 
     public void augmenterFaim(int i){
@@ -138,6 +173,7 @@ public abstract class Personnage {
 
     public void seReposer(){
         verifierEnVie();
+        etreCalme();
         setEnRepos(true);
         baisserFatigue(10);
         baisserMagie(4);
@@ -150,6 +186,7 @@ public abstract class Personnage {
 
     public void seMettreEnActivite(){
         verifierEnVie();
+        etreBruyant();
         setEnRepos(false);
     }
 
@@ -187,6 +224,9 @@ public abstract class Personnage {
                 ", indicateurFatigue=" + indicateurFatigue +
                 ", indicateurMagie=" + indicateurMagie +
                 ", enRepos=" + enRepos +
+                ", localisation=" + localisation +
+                ", enVie=" + enVie +
+                ", bruyance=" + bruyance +
                 '}';
     }
 }
