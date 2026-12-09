@@ -7,11 +7,11 @@
 - **batiments** : `Activite` (enum), `ActiviteTest` (class), `AdmissionTest` (class), `Batiment` (class), `BatimentTest` (class), `Proprete` (enum), `ReserveTest` (class)
 - **batiments.regles** : `RegleAdmission` (interface), `RegleCreature` (class), `RegleDivertissant` (class), `RegleElfePostier` (class), `RegleEt` (class), `RegleFantastique` (class), `RegleHumanoide` (class), `RegleMemeEspece` (class), `RegleMemeSexe` (class), `RegleOu` (class), `RegleTous` (class)
 - **batiments.types** : `AireDeJeux` (class), `Atelier` (class), `Boutique` (class), `BureauPoste` (class), `Chalet` (class), `Confiserie` (class), `EcoleMagie` (class), `Enclos` (class), `MaisonPereNoel` (class), `Reserve` (class), `TourHorloge` (class)
-- **personnages** : `Creature` (class), `Humanoide` (class), `LutinFarceurTest` (class), `Nourriture` (enum), `Personnage` (class), `PersonnageTest` (class), `Sexe` (enum), `SousClassesPersonnageTest` (class)
+- **personnages** : `Bruyance` (enum), `BruyanceTest` (class), `Creature` (class), `CreatureDevorerTest` (class), `Humanoide` (class), `LutinFarceurTest` (class), `Nourriture` (enum), `Personnage` (class), `PersonnageTest` (class), `RencontreFunebre` (class), `RencontreFunebreTest` (class), `Sexe` (enum), `SousClassesPersonnageTest` (class)
 - **personnages.creatures** : `BonhommeDeNeige` (class), `EspritDuNord` (class), `Lycanthrope` (class), `Renne` (class)
 - **personnages.humanoides** : `ElfePostier` (class), `EnfantVisiteur` (class), `Farce` (enum), `FeeDeNoel` (class), `Lutin` (class)
 - **personnages.interfaces** : `Divertissable` (interface), `EtreFantastique` (interface), `Travailleur` (interface)
-- **village** : `MenuPereNoel` (class), `PereNoel` (class), `PereNoelTest` (class), `Village` (class), `VillageTest` (class)
+- **village** : `MenuPereNoel` (class), `PereNoel` (class), `PereNoelTest` (class), `SimulationIntegrationTest` (class), `Village` (class), `VillageTest` (class)
 
 ## Diagramme de classes actuel
 
@@ -211,9 +211,30 @@ classDiagram
         +afficherMagieTotale(int magieTotale) void
         +donnerHeure() void
     }
+    class Bruyance {
+        <<enumeration>>
+    }
+    class BruyanceTest {
+        ~enumExposeCalmeEtBruyant() void
+        ~personnageEstCalmeParDefaut() void
+        ~etreBruyantRendBruyantHorsReposEtRejetteReposOuDeces() void
+        ~emettreSonRendBruyantSeulementSiPersonnageNestPasEnRepos() void
+        ~seMettreEnActiviteRendBruyantEtSeDeplacerRemetCalme() void
+        ~bonhommeDeNeigeGereSaBruyanceEntreActiviteEtRepos() void
+        ~mourirEtSetBruyanceMettentAJourBruyance() void
+    }
     class Creature {
         <<abstract>>
         +Creature(String nom, Sexe sexe, int age, int indicateurFaim, int indicateurFatigue, int indicateurMagie, boolean enRepos)
+        +devorer(Humanoide h) void
+    }
+    class CreatureDevorerTest {
+        ~devorerReussitALExterieurEtTueLaVictime() void
+        ~devorerReussitDansUnMemeBatimentEtEvinceLaVictime() void
+        ~devorerPeutMangerUnHumanoideEnReposAuMemeEndroit() void
+        ~devorerLeveExceptionSiCreatureEnReposOuDecedee() void
+        ~devorerLeveExceptionSiHumanoideNullOuDejaDecede() void
+        ~devorerLeveExceptionSiLesPersonnagesNeSontPasAuMemeEndroit() void
     }
     class Humanoide {
         <<abstract>>
@@ -256,6 +277,7 @@ classDiagram
         -boolean enRepos
         -Batiment localisation
         -boolean enVie
+        -Bruyance bruyance
         +Personnage(String nom, Sexe sexe, int age, int indicateurFaim, int indicateurFatigue, int indicateurMagie, boolean enRepos)
         +getNom() String
         +setNom(String nom) void
@@ -278,7 +300,13 @@ classDiagram
         +mourir() void
         +emettreSon() String
         #produireSon()* String
+        +getBruyance() Bruyance
+        +setBruyance(Bruyance bruyance) void
+        +etreBruyant() void
+        +isBruyant() boolean
         +seDeplacer(Batiment batiment) void
+        +auMemeEndroitQue(Personnage p) boolean
+        +verifMemeEndroitQue(Personnage p) void
         +augmenterFaim(int i) void
         +seRestaurer(Nourriture nourriture) void
         +seReposer() void
@@ -314,6 +342,33 @@ classDiagram
         ~isEnVieEtMourirSansBatimentMettentAJourEtatDeVie() void
         ~mourirFaitSortirLePersonnageDuBatiment() void
         ~personnageDecedeRejetteToutesLesActions() void
+        ~constructeurAvecFaimOuFatigueACentTueLePersonnage() void
+        ~atteindreCentDeFaimTueLePersonnageEtLeFaitQuitterSonBatiment() void
+        ~atteindreCentDeFatigueTueLePersonnageEtLeFaitQuitterSonBatiment() void
+        ~setIndicateurFaimEtFatigueACentTuentLePersonnage() void
+    }
+    class RencontreFunebre {
+        -double PROBA_BASE$
+        -double BONUS_REPOS$
+        -double BONUS_BRUIT$
+        -double BONUS_LYCANTHROPE$
+        -int PEUR$
+        -Random random
+        +RencontreFunebre()
+        +RencontreFunebre(Random random)
+        -calculerProbabilite(Humanoide h, Creature c)$ double
+        +seDerouler(Humanoide h, Creature c) void
+    }
+    class RencontreFunebreTest {
+        -randomFixe(double valeur)$ Random
+        ~constructeurParDefautEstUtilisable() void
+        ~seDeroulerValideLesPreconditions() void
+        ~probabiliteDeBasePourCreatureNonLycanthropeEtHumanoideCalmeEveillé() void
+        ~probabiliteAugmenteSiHumanoideEstBruyant() void
+        ~probabiliteAugmenteSiHumanoideEstEnReposSansCumulerLeBruit() void
+        ~probabiliteCumuleBonusLycanthropeAvecCalmeBruitOuRepos() void
+        ~devorationDansUnBatimentEffraieUniquementLesAutresHumanoidesDuMemeBatiment() void
+        ~rencontreALExterieurSansEchecOuSansDevorationNeReduitPasLaMagie() void
     }
     class Sexe {
         <<enumeration>>
@@ -329,6 +384,7 @@ classDiagram
         ~bonhommeDeNeigeFondCompletementEnInterieurParActionSansException() void
         ~bonhommeDeNeigeFondCompletementEnInterieurParReposSansException() void
         ~bonhommeDeNeigeRecupereSaFraicheurEnExterieurAvecPlafondADix() void
+        ~actionsDesSousClassesTuentSansExceptionQuandFaimOuFatigueAtteintCent() void
     }
     class BonhommeDeNeige {
         -int fraicheur
@@ -433,6 +489,13 @@ classDiagram
         ~refusedTransferKeepsCharacterInOrigin() void
         ~nullBuildingThrowsException() void
     }
+    class SimulationIntegrationTest {
+        -randomFixe(double valeur)$ Random
+        ~bruyanceEtRencontreFunebreImpactentLaMagieEtLaDefaiteDuVillage() void
+        ~mortParFaimDansUnBatimentEvinceLePersonnageEtPermetLEntretien() void
+        ~entreeEnChaletAvecFaimCritiqueTueSansPlanterLaSuiteDesActivites() void
+        ~runRandomEventsSupporteLaMortParFaimOuFatigue() void
+    }
     class Village {
         -int DEFAULT_MAX_TURNS$
         -String name
@@ -505,6 +568,7 @@ classDiagram
     Humanoide <|-- FeeDeNoel
     Humanoide <|-- Lutin
     Personnage --> Batiment
+    Personnage --> Bruyance
     Personnage --> Sexe
     Personnage <|-- Creature
     Personnage <|-- Humanoide
