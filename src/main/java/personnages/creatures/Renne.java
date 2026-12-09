@@ -9,7 +9,7 @@ public class Renne extends Creature {
     }
 
     @Override
-    public String emettreSon() {
+    protected String produireSon() {
         return "Je suis un renne, ça pousse fort ici.";
     }
 

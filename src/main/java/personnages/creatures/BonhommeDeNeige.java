@@ -16,30 +16,50 @@ public class BonhommeDeNeige extends Creature implements EtreFantastique {
     }
 
     public void augmenterFraicheur(){
-        if (!isEnVie()) throw new IllegalStateException("Est décédé.");
+        verifierEnVie();
         fraicheur = Math.min(10, fraicheur + 1);
     }
 
-    public void baisserFraicheur(){
-        if (!isEnVie()) throw new IllegalStateException("Est décédé.");
-        fraicheur--;
-        if (fraicheur == 0) mourir();
+    public void baisserFraicheur() {
+        verifierEnVie();
+        fraicheur = Math.max(0, fraicheur - 1);
+        if (fraicheur == 0) {
+            mourir();
+        }
     }
 
     public boolean estEnInterieur(){
-        if (!isEnVie()) throw new IllegalStateException("Est décédé.");
-      if (getLocalisation() == null) return false;
-      return true;
+        return (getLocalisation() != null);
     }
 
     @Override
-    public String emettreSon(){return "Est-ce qu'il fait vraiment froid?";}
+    protected String produireSon(){return "Est-ce qu'il fait vraiment froid?";}
 
     @Override
     public void agirEnEtreFantastique() {
+        if (estEnInterieur()) baisserFraicheur();
+        else augmenterFraicheur();
         verifierNonRepos();
         augmenterMagie(20);
         augmenterFatigue(1);
         augmenterFaim(1);
+    }
+
+    @Override
+    public void seReposer(){
+        if (estEnInterieur()) baisserFraicheur();
+        else augmenterFraicheur();
+        verifierEnVie();
+        setEnRepos(true);
+        baisserFatigue(10);
+        baisserMagie(4);
+    }
+
+    @Override
+    public void seMettreEnActivite(){
+        if (estEnInterieur()) baisserFraicheur();
+        else augmenterFraicheur();
+        verifierEnVie();
+        setEnRepos(false);
     }
 }

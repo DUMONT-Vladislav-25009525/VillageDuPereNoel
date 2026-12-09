@@ -21,7 +21,7 @@ public class Lutin extends Humanoide implements Divertissable, Travailleur, Etre
     }
 
     @Override
-    public String emettreSon(){
+    protected String produireSon(){
         if (isFarceur()) return "Niark niark niark, je suis malicieux...";
         return "J'adore travailler pour le Pere Noël !";
     }
