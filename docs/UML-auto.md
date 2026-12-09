@@ -390,68 +390,68 @@ classDiagram
     }
     class MenuPereNoel {
         -Scanner scanner
-        -int actionsMaxParTour
-        +MenuPereNoel(Scanner scanner, int actionsMaxParTour)
-        +getActionsMaxParTour() int
-        +jouerTour(Village village) void
-        -choisirBatiment(Village village, String message) Batiment
-        -choisirPersonnage(Batiment batiment) Personnage
-        -lireEntier() int
+        -int maxActionsPerTurn
+        +MenuPereNoel(Scanner scanner, int maxActionsPerTurn)
+        +getMaxActionsPerTurn() int
+        +playTurn(Village village) void
+        -chooseBuilding(Village village, String message) Batiment
+        -chooseCharacter(Batiment building) Personnage
+        -readInt() int
     }
     class PereNoel {
-        -PereNoel instance$
+        -PereNoel INSTANCE$
         -PereNoel()
         +getInstance()$ PereNoel
-        +examinerBatiment(Batiment batiment) void
-        +demanderEntretien(Batiment batiment) boolean
-        +transfererPersonnage(Personnage p, Batiment origine, Batiment destination) boolean
+        +examineBuilding(Batiment building) void
+        +requestMaintenance(Batiment building) boolean
+        +transferCharacter(Personnage character, Batiment origin, Batiment destination) boolean
     }
     class PereNoelTest {
-        ~pereNoelEstUnSingleton() void
-        ~demanderEntretienFonctionneSeulementSiSaleEtVide() void
-        ~transfererPersonnageDeplaceLePersonnage() void
-        ~transfertRefuseLaisseLePersonnageDansSonBatiment() void
-        ~examinerOuEntretenirNullLanceUneException() void
+        ~pereNoelIsSingleton() void
+        ~requestMaintenanceOnlyWorksWhenDirtyAndEmpty() void
+        ~transferCharacterMovesCharacter() void
+        ~refusedTransferKeepsCharacterInOrigin() void
+        ~nullBuildingThrowsException() void
     }
     class Village {
-        -int TOURS_MAX_PAR_DEFAUT$
-        -String nom
+        -int DEFAULT_MAX_TURNS$
+        -String name
         -PereNoel pereNoel
-        -double superficieMaximale
-        -int capaciteAccueilMaximale
-        -List~Batiment~ batiments
-        -int seuilVictoire
-        -int seuilDefaite
-        -int toursMax
+        -double maxArea
+        -int maxCapacity
+        -List~Batiment~ buildings
+        -int victoryThreshold
+        -int defeatThreshold
+        -int maxTurns
         -Random random
-        +Village(String nom, double superficieMaximale, int capaciteAccueilMaximale, int seuilVictoire, int seuilDefaite)
-        +Village(String nom, double superficieMaximale, int capaciteAccueilMaximale, int seuilVictoire, int seuilDefaite, int toursMax)
-        +getNom() String
+        +Village(String name, double maxArea, int maxCapacity, int victoryThreshold, int defeatThreshold)
+        +Village(String name, double maxArea, int maxCapacity, int victoryThreshold, int defeatThreshold, int maxTurns)
+        +getName() String
         +getPereNoel() PereNoel
-        +getSuperficieMaximale() double
-        +getCapaciteAccueilMaximale() int
-        +getSeuilVictoire() int
-        +getSeuilDefaite() int
-        +getToursMax() int
-        +getBatiments() List~Batiment~
-        +ajouterBatiment(Batiment batiment) boolean
-        +getNombrePersonnages() int
-        +afficherNombrePersonnages() void
-        +afficherPersonnagesDeTousLesBatiments() void
-        +calculerMagieTotale() int
-        +estVictoire() boolean
-        +estDefaite() boolean
-        +estPartieTerminee() boolean
-        +executerEvenementsAleatoires() void
-        -rencontreFunebre(Batiment b) void
-        +lancerSimulation(MenuPereNoel menu) void
+        +getMaxArea() double
+        +getMaxCapacity() int
+        +getVictoryThreshold() int
+        +getDefeatThreshold() int
+        +getMaxTurns() int
+        +getBuildings() List~Batiment~
+        +addBuilding(Batiment building) boolean
+        +getCharacterCount() int
+        +displayCharacterCount() void
+        +displayAllBuildingCharacters() void
+        +calculateTotalMagic() int
+        +isVictory() boolean
+        +isDefeat() boolean
+        +isGameOver() boolean
+        +runRandomEvents() void
+        -grimEncounter(Batiment building) void
+        +startSimulation(MenuPereNoel menu) void
     }
     class VillageTest {
-        ~constructeurRefuseParametresInvalides() void
-        ~ajouterBatimentRespecteLimitesEtDoublons() void
-        ~calculerMagieTotaleDoublePourEnfantVisiteur() void
-        ~detecteVictoireEtDefaiteSelonSeuils() void
-        ~lancerSimulationSarreteGraceAToursMax() void
+        ~constructorRejectsInvalidParameters() void
+        ~addBuildingRespectsLimitsAndDuplicates() void
+        ~calculateTotalMagicDoublesForEnfantVisiteur() void
+        ~detectsVictoryAndDefeatFromThresholds() void
+        ~startSimulationStopsAtMaxTurns() void
     }
 
     Batiment --> Proprete
