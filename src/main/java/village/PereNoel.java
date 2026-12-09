@@ -3,38 +3,38 @@ package village;
 import batiments.Batiment;
 import personnages.Personnage;
 
-// Singleton : il n'y a qu'un seul Père Noël et il n'a pas de caractéristiques
+// Singleton : un seul PereNoel sans caractéristiques métier
 public class PereNoel {
-    private static final PereNoel instance = new PereNoel();
+    private static final PereNoel INSTANCE = new PereNoel();
 
     private PereNoel() {
     }
 
     public static PereNoel getInstance() {
-        return instance;
+        return INSTANCE;
     }
 
-    public void examinerBatiment(Batiment batiment) {
-        if (batiment == null) {
-            throw new IllegalArgumentException("Le bâtiment ne peut pas être null");
+    public void examineBuilding(Batiment building) {
+        if (building == null) {
+            throw new IllegalArgumentException("Building cannot be null");
         }
-        batiment.afficher();
+        building.afficher();
     }
 
-    public boolean demanderEntretien(Batiment batiment) {
-        if (batiment == null) {
-            throw new IllegalArgumentException("Le bâtiment ne peut pas être null");
+    public boolean requestMaintenance(Batiment building) {
+        if (building == null) {
+            throw new IllegalArgumentException("Building cannot be null");
         }
-        return batiment.entretenir();
+        return building.entretenir();
     }
 
-    public boolean transfererPersonnage(Personnage p, Batiment origine, Batiment destination) {
-        if (p == null || origine == null || destination == null) {
-            throw new IllegalArgumentException("Paramètres invalides pour le transfert");
+    public boolean transferCharacter(Personnage character, Batiment origin, Batiment destination) {
+        if (character == null || origin == null || destination == null) {
+            throw new IllegalArgumentException("Invalid transfer parameters");
         }
-        if (origine == destination) {
+        if (origin == destination) {
             return false;
         }
-        return origine.transferer(p, destination);
+        return origin.transferer(character, destination);
     }
 }

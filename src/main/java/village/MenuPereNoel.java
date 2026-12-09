@@ -7,27 +7,27 @@ import java.util.Scanner;
 
 public class MenuPereNoel {
     private final Scanner scanner;
-    private final int actionsMaxParTour;
+    private final int maxActionsPerTurn;
 
-    public MenuPereNoel(Scanner scanner, int actionsMaxParTour) {
-        if (scanner == null || actionsMaxParTour <= 0) {
-            throw new IllegalArgumentException("Menu invalide");
+    public MenuPereNoel(Scanner scanner, int maxActionsPerTurn) {
+        if (scanner == null || maxActionsPerTurn <= 0) {
+            throw new IllegalArgumentException("Invalid menu configuration");
         }
         this.scanner = scanner;
-        this.actionsMaxParTour = actionsMaxParTour;
+        this.maxActionsPerTurn = maxActionsPerTurn;
     }
 
-    public int getActionsMaxParTour() {
-        return actionsMaxParTour;
+    public int getMaxActionsPerTurn() {
+        return maxActionsPerTurn;
     }
 
-    public void jouerTour(Village village) {
+    public void playTurn(Village village) {
         PereNoel pereNoel = village.getPereNoel();
-        int actionsRestantes = actionsMaxParTour;
+        int remainingActions = maxActionsPerTurn;
 
-        while (actionsRestantes > 0) {
-            System.out.println("\n--- Tour du Père Noël (actions restantes : " + actionsRestantes + ") ---");
-            System.out.println("Magie totale du village : " + village.calculerMagieTotale());
+        while (remainingActions > 0) {
+            System.out.println("\n--- Tour du Père Noël (actions restantes : " + remainingActions + ") ---");
+            System.out.println("Magie totale du village : " + village.calculateTotalMagic());
             System.out.println("1. Examiner un bâtiment");
             System.out.println("2. Demander l'entretien d'un bâtiment");
             System.out.println("3. Transférer un personnage");
@@ -35,56 +35,56 @@ public class MenuPereNoel {
             System.out.println("0. Passer son tour");
             System.out.print("Choix : ");
 
-            int choix = lireEntier();
-            switch (choix) {
+            int choice = readInt();
+            switch (choice) {
                 case 0:
                     System.out.println("Fin du tour.");
                     return;
                 case 1:
-                    Batiment bat = choisirBatiment(village, "Quel bâtiment examiner ?");
-                    if (bat != null) {
-                        pereNoel.examinerBatiment(bat);
-                        actionsRestantes--;
+                    Batiment examined = chooseBuilding(village, "Quel bâtiment examiner ?");
+                    if (examined != null) {
+                        pereNoel.examineBuilding(examined);
+                        remainingActions--;
                     }
                     break;
                 case 2:
-                    Batiment batEntretien = choisirBatiment(village, "Quel bâtiment entretenir ?");
-                    if (batEntretien != null) {
-                        String nomBat = batEntretien.getClass().getSimpleName();
-                        if (pereNoel.demanderEntretien(batEntretien)) {
-                            System.out.println(nomBat + " a été nettoyé.");
+                    Batiment maintained = chooseBuilding(village, "Quel bâtiment entretenir ?");
+                    if (maintained != null) {
+                        String buildingName = maintained.getClass().getSimpleName();
+                        if (pereNoel.requestMaintenance(maintained)) {
+                            System.out.println(buildingName + " a été nettoyé.");
                         } else {
-                            System.out.println("Impossible d'entretenir " + nomBat + " (il doit être sale et vide).");
+                            System.out.println("Impossible d'entretenir " + buildingName + " (il doit être sale et vide).");
                         }
-                        actionsRestantes--;
+                        remainingActions--;
                     }
                     break;
                 case 3:
-                    Batiment origine = choisirBatiment(village, "Bâtiment de départ ?");
-                    if (origine == null) break;
+                    Batiment origin = chooseBuilding(village, "Bâtiment de départ ?");
+                    if (origin == null) break;
 
-                    Personnage perso = choisirPersonnage(origine);
-                    if (perso == null) break;
+                    Personnage character = chooseCharacter(origin);
+                    if (character == null) break;
 
-                    Batiment destination = choisirBatiment(village, "Bâtiment d'arrivée ?");
+                    Batiment destination = chooseBuilding(village, "Bâtiment d'arrivée ?");
                     if (destination == null) break;
 
-                    if (origine == destination) {
+                    if (origin == destination) {
                         System.out.println("C'est déjà le même bâtiment.");
                         break;
                     }
 
-                    String nomDest = destination.getClass().getSimpleName();
-                    if (pereNoel.transfererPersonnage(perso, origine, destination)) {
-                        System.out.println(perso.getNom() + " a été déplacé vers " + nomDest + ".");
+                    String destinationName = destination.getClass().getSimpleName();
+                    if (pereNoel.transferCharacter(character, origin, destination)) {
+                        System.out.println(character.getNom() + " a été déplacé vers " + destinationName + ".");
                     } else {
-                        System.out.println("Transfert refusé par " + nomDest + ".");
+                        System.out.println("Transfert refusé par " + destinationName + ".");
                     }
-                    actionsRestantes--;
+                    remainingActions--;
                     break;
                 case 4:
-                    village.afficherNombrePersonnages();
-                    village.afficherPersonnagesDeTousLesBatiments();
+                    village.displayCharacterCount();
+                    village.displayAllBuildingCharacters();
                     break;
                 default:
                     System.out.println("Choix invalide.");
@@ -92,53 +92,54 @@ public class MenuPereNoel {
         }
     }
 
-    private Batiment choisirBatiment(Village village, String message) {
-        List<Batiment> batiments = village.getBatiments();
-        if (batiments.isEmpty()) {
+    private Batiment chooseBuilding(Village village, String message) {
+        List<Batiment> buildings = village.getBuildings();
+        if (buildings.isEmpty()) {
             System.out.println("Il n'y a aucun bâtiment dans le village.");
             return null;
         }
         System.out.println(message);
-        for (int i = 0; i < batiments.size(); i++) {
-            Batiment b = batiments.get(i);
-            System.out.println((i + 1) + ". " + b.getClass().getSimpleName() + " (" + b.getPersonnages().size() + "/" + b.getCapaciteAccueil() + ")");
+        for (int i = 0; i < buildings.size(); i++) {
+            Batiment building = buildings.get(i);
+            System.out.println((i + 1) + ". " + building.getClass().getSimpleName()
+                    + " (" + building.getPersonnages().size() + "/" + building.getCapaciteAccueil() + ")");
         }
         System.out.print("Numéro (0 pour annuler) : ");
-        int index = lireEntier();
+        int index = readInt();
         if (index == 0) {
             return null;
         }
-        if (index < 0 || index > batiments.size()) {
+        if (index < 0 || index > buildings.size()) {
             System.out.println("Choix invalide.");
             return null;
         }
-        return batiments.get(index - 1);
+        return buildings.get(index - 1);
     }
 
-    private Personnage choisirPersonnage(Batiment batiment) {
-        List<Personnage> personnages = batiment.getPersonnages();
-        if (personnages.isEmpty()) {
-            System.out.println("Il n'y a personne dans " + batiment.getClass().getSimpleName() + ".");
+    private Personnage chooseCharacter(Batiment building) {
+        List<Personnage> characters = building.getPersonnages();
+        if (characters.isEmpty()) {
+            System.out.println("Il n'y a personne dans " + building.getClass().getSimpleName() + ".");
             return null;
         }
         System.out.println("Quel personnage transférer ?");
-        for (int i = 0; i < personnages.size(); i++) {
-            Personnage p = personnages.get(i);
-            System.out.println((i + 1) + ". " + p.getNom() + " (" + p.getClass().getSimpleName() + ")");
+        for (int i = 0; i < characters.size(); i++) {
+            Personnage character = characters.get(i);
+            System.out.println((i + 1) + ". " + character.getNom() + " (" + character.getClass().getSimpleName() + ")");
         }
         System.out.print("Numéro (0 pour annuler) : ");
-        int index = lireEntier();
+        int index = readInt();
         if (index == 0) {
             return null;
         }
-        if (index < 0 || index > personnages.size()) {
+        if (index < 0 || index > characters.size()) {
             System.out.println("Choix invalide.");
             return null;
         }
-        return personnages.get(index - 1);
+        return characters.get(index - 1);
     }
 
-    private int lireEntier() {
+    private int readInt() {
         if (!scanner.hasNextLine()) {
             return 0;
         }

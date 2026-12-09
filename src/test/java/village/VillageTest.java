@@ -4,10 +4,10 @@ import batiments.types.Atelier;
 import batiments.types.Boutique;
 import batiments.types.Confiserie;
 import org.junit.jupiter.api.Test;
+import personnages.Sexe;
 import personnages.humanoides.EnfantVisiteur;
 import personnages.humanoides.FeeDeNoel;
 import personnages.humanoides.Lutin;
-import personnages.Sexe;
 
 import java.util.Scanner;
 
@@ -16,7 +16,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class VillageTest {
 
     @Test
-    void constructeurRefuseParametresInvalides() {
+    void constructorRejectsInvalidParameters() {
         assertThrows(IllegalArgumentException.class, () -> new Village("", 1000, 50, 100, 0));
         assertThrows(IllegalArgumentException.class, () -> new Village("Village", 0, 50, 100, 0));
         assertThrows(IllegalArgumentException.class, () -> new Village("Village", 1000, 0, 100, 0));
@@ -25,77 +25,71 @@ class VillageTest {
     }
 
     @Test
-    void ajouterBatimentRespecteLimitesEtDoublons() {
-        // Un Atelier fait 150.0 / 20 places, une Boutique fait 50.0 / 5 places
+    void addBuildingRespectsLimitsAndDuplicates() {
         Village village = new Village("Pôle Nord", 160, 22, 200, 0);
-        Atelier atelier = new Atelier();
-        Boutique boutique = new Boutique();
+        Atelier workshop = new Atelier();
+        Boutique shop = new Boutique();
 
-        assertTrue(village.ajouterBatiment(atelier));
-        assertFalse(village.ajouterBatiment(atelier)); // doublon refusé
-        assertFalse(village.ajouterBatiment(null));
+        assertTrue(village.addBuilding(workshop));
+        assertFalse(village.addBuilding(workshop));
+        assertFalse(village.addBuilding(null));
 
-        // La boutique dépasse la superficie et la capacité restantes
-        assertFalse(village.ajouterBatiment(boutique));
-        assertEquals(1, village.getBatiments().size());
+        assertFalse(village.addBuilding(shop));
+        assertEquals(1, village.getBuildings().size());
     }
 
     @Test
-    void calculerMagieTotaleDoublePourEnfantVisiteur() {
+    void calculateTotalMagicDoublesForEnfantVisiteur() {
         Village village = new Village("Pôle Nord", 5000, 200, 500, 0);
-        Confiserie confiserie = new Confiserie();
-        confiserie.ouvrir();
-        village.ajouterBatiment(confiserie);
+        Confiserie candyShop = new Confiserie();
+        candyShop.ouvrir();
+        village.addBuilding(candyShop);
 
-        EnfantVisiteur enfant = new EnfantVisiteur("Léo", Sexe.HOMME, 8, 0, 0, 12, false);
-        FeeDeNoel fee = new FeeDeNoel("Clochette", Sexe.FEMME, 30, 0, 0, 10, false);
-        confiserie.accueillir(enfant);
-        confiserie.accueillir(fee);
+        EnfantVisiteur child = new EnfantVisiteur("Léo", Sexe.HOMME, 8, 0, 0, 12, false);
+        FeeDeNoel fairy = new FeeDeNoel("Clochette", Sexe.FEMME, 30, 0, 0, 10, false);
+        candyShop.accueillir(child);
+        candyShop.accueillir(fairy);
 
-        // accueillir() déclenche une activité sur l'enfant (+40 magie) : on vérifie avec les valeurs actuelles
-        int attendu = enfant.getIndicateurMagie() * 2 + fee.getIndicateurMagie();
-        assertEquals(2, village.getNombrePersonnages());
-        assertEquals(attendu, village.calculerMagieTotale());
+        int expected = child.getIndicateurMagie() * 2 + fairy.getIndicateurMagie();
+        assertEquals(2, village.getCharacterCount());
+        assertEquals(expected, village.calculateTotalMagic());
     }
 
     @Test
-    void detecteVictoireEtDefaiteSelonSeuils() {
+    void detectsVictoryAndDefeatFromThresholds() {
         Village village = new Village("Pôle Nord", 5000, 200, 50, 5);
-        Atelier atelier = new Atelier();
-        atelier.ouvrir();
-        village.ajouterBatiment(atelier);
+        Atelier workshop = new Atelier();
+        workshop.ouvrir();
+        village.addBuilding(workshop);
 
         Lutin lutin = new Lutin("Alix", Sexe.FEMME, 25, 0, 0, 10, false);
-        atelier.accueillir(lutin);
+        workshop.accueillir(lutin);
 
-        // Entre 5 et 50 -> partie en cours
         lutin.setIndicateurMagie(20);
-        assertFalse(village.estVictoire());
-        assertFalse(village.estDefaite());
-        assertFalse(village.estPartieTerminee());
+        assertFalse(village.isVictory());
+        assertFalse(village.isDefeat());
+        assertFalse(village.isGameOver());
 
-        // >= 50 -> victoire
         lutin.setIndicateurMagie(50);
-        assertTrue(village.estVictoire());
-        assertTrue(village.estPartieTerminee());
+        assertTrue(village.isVictory());
+        assertTrue(village.isGameOver());
 
-        // <= 5 -> défaite
         lutin.setIndicateurMagie(5);
-        assertTrue(village.estDefaite());
-        assertTrue(village.estPartieTerminee());
+        assertTrue(village.isDefeat());
+        assertTrue(village.isGameOver());
     }
 
     @Test
-    void lancerSimulationSarreteGraceAToursMax() {
+    void startSimulationStopsAtMaxTurns() {
         Village village = new Village("Pôle Nord", 5000, 200, 500, 0, 1);
-        Atelier atelier = new Atelier();
-        atelier.ouvrir();
-        village.ajouterBatiment(atelier);
+        Atelier workshop = new Atelier();
+        workshop.ouvrir();
+        village.addBuilding(workshop);
 
         Lutin lutin = new Lutin("Alix", Sexe.FEMME, 25, 0, 0, 20, false);
-        atelier.accueillir(lutin);
+        workshop.accueillir(lutin);
 
         MenuPereNoel menu = new MenuPereNoel(new Scanner("0\n"), 2);
-        assertDoesNotThrow(() -> village.lancerSimulation(menu));
+        assertDoesNotThrow(() -> village.startSimulation(menu));
     }
 }
