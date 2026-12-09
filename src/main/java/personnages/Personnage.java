@@ -108,7 +108,9 @@ public abstract class Personnage {
 
     public final String emettreSon() {
         verifierEnVie();
-        etreBruyant();
+        if (!isEnRepos()) {
+            setBruyance(Bruyance.BRUYANT);
+        }
         return produireSon();
     }
 
@@ -127,11 +129,6 @@ public abstract class Personnage {
         setBruyance(Bruyance.BRUYANT);
     }
 
-    public void etreCalme(){
-        verifierNonRepos();
-        setBruyance(Bruyance.CALME);
-    }
-
     public boolean isBruyant(){
         if (bruyance == Bruyance.BRUYANT) return true;
         return false;
@@ -139,7 +136,7 @@ public abstract class Personnage {
 
     public void seDeplacer(Batiment batiment) {
         verifierEnVie();
-        etreCalme();
+        setBruyance(Bruyance.CALME);
         if (localisation != null) {
             if (batiment == null) {
                 localisation.quitter(this);

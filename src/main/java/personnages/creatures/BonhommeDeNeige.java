@@ -1,5 +1,6 @@
 package personnages.creatures;
 
+import personnages.Bruyance;
 import personnages.Creature;
 import personnages.Sexe;
 import personnages.interfaces.EtreFantastique;
@@ -56,6 +57,7 @@ public class BonhommeDeNeige extends Creature implements EtreFantastique {
     @Override
     public void seReposer() {
         verifierEnVie();
+        setBruyance(Bruyance.CALME);
         mettreAJourFraicheur();
         if (!isEnVie()) return;
         setEnRepos(true);
