@@ -31,5 +31,6 @@ bin/
 .DS_Store
 
 *.iml
-
+*.drawio
+__pycache__/
 /target/
