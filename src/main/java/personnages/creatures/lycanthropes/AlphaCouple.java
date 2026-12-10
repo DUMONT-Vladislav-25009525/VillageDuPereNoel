@@ -60,8 +60,7 @@ public class AlphaCouple extends Couple {
             throw new IllegalArgumentException("Alpha male must belong to an active pack");
         }
         if (!pack.hasBothSexesAlive()) {
-            pack.dissolve();
-            throw new IllegalStateException("Pack dissolved: at least one living male and female are required");
+            throw new IllegalStateException("At least one living adult male and female are required");
         }
         if (male.getSexe() != Sexe.HOMME || !isAdultAndAlive(male) || male.getRank() != Rank.ALPHA) {
             throw new IllegalArgumentException("Male must be a living adult with ALPHA rank");

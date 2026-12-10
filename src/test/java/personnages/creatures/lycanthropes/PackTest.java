@@ -97,4 +97,24 @@ class PackTest {
 
         assertThrows(UnsupportedOperationException.class, () -> pack.getMembers().clear());
     }
+
+    @Test
+    void hasBothSexesAliveAndDissolveWorkCorrectly() {
+        Pack pack = new Pack("North");
+        Lycanthrope male = new Lycanthrope("M", Sexe.HOMME, 30, 0, 0, 0, false);
+        Lycanthrope female = new Lycanthrope("F", Sexe.FEMME, 30, 0, 0, 0, false);
+
+        pack.add(male);
+        assertFalse(pack.hasBothSexesAlive());
+
+        pack.add(female);
+        assertTrue(pack.hasBothSexesAlive());
+
+        pack.dissolve();
+        assertTrue(pack.isDissolved());
+        assertTrue(pack.getMembers().isEmpty());
+        assertNull(male.getPack());
+        assertNull(female.getPack());
+        assertThrows(IllegalStateException.class, () -> pack.add(male));
+    }
 }
