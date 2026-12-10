@@ -5,6 +5,7 @@ import personnages.Sexe;
 import personnages.interfaces.EtreFantastique;
 import personnages.humanoides.Human;
 
+import java.util.Optional;
 import java.util.Random;
 
 public class Lycanthrope extends Creature implements EtreFantastique {
@@ -189,31 +190,22 @@ public class Lycanthrope extends Creature implements EtreFantastique {
     public void leavePack() {
         if (pack != null) {
             pack.remove(this);
-            setRank(null);
-            mourir();
         }
     }
     private double getTransformationProbability() {
-        int totalRanks = Rank.values().length;
-        double minProbability = 0.20;
-        double maxProbability = 0.90;
-
-        if (totalRanks <= 1 || rank == null) {
-            return minProbability;
-        }
-
-        double progress = (double) rank.ordinal() / (totalRanks - 1);
-        return maxProbability - progress * (maxProbability - minProbability);
+        return Math.min(1.0, (double) computeLevel() /5);
     }
 
-    public void transform() {
+    public Optional<Human> transform() {
         if (random.nextDouble() < getTransformationProbability()) {
             transformIntoHuman();
         }
+        return null;
     }
 
     public Human transformIntoHuman() {
         leavePack();
+        mourir();
         return new Human(getNom(), getSexe(), getAge(), getIndicateurFaim(),
                 getIndicateurFatigue(), getIndicateurMagie(), isEnRepos());
     }
