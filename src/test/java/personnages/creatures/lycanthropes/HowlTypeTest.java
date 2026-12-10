@@ -1,4 +1,4 @@
-package personnages.creatures;
+package personnages.creatures.lycanthropes;
 
 import org.junit.jupiter.api.Test;
 

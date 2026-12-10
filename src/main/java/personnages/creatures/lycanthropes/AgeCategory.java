@@ -1,4 +1,4 @@
-package personnages.creatures;
+package personnages.creatures.lycanthropes;
 
 public enum AgeCategory {
     YOUNG("Jeune", 0),

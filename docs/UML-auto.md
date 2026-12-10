@@ -8,7 +8,8 @@
 - **batiments.regles** : `RegleAdmission` (interface), `RegleCreature` (class), `RegleDivertissant` (class), `RegleElfePostier` (class), `RegleEt` (class), `RegleFantastique` (class), `RegleHumanoide` (class), `RegleMemeEspece` (class), `RegleMemeSexe` (class), `RegleOu` (class), `RegleTous` (class)
 - **batiments.types** : `AireDeJeux` (class), `Atelier` (class), `Boutique` (class), `BureauPoste` (class), `Chalet` (class), `Confiserie` (class), `EcoleMagie` (class), `Enclos` (class), `MaisonPereNoel` (class), `Reserve` (class), `TourHorloge` (class)
 - **personnages** : `Bruyance` (enum), `BruyanceTest` (class), `Creature` (class), `CreatureDevorerTest` (class), `Humanoide` (class), `LutinFarceurTest` (class), `Nourriture` (enum), `Personnage` (class), `PersonnageTest` (class), `RencontreFunebre` (class), `RencontreFunebreTest` (class), `Sexe` (enum), `SousClassesPersonnageTest` (class)
-- **personnages.creatures** : `AgeCategory` (enum), `AgeCategoryTest` (class), `BonhommeDeNeige` (class), `EspritDuNord` (class), `Howl` (class), `HowlTest` (class), `HowlType` (enum), `HowlTypeTest` (class), `Lycanthrope` (class), `LycanthropeTest` (class), `Pack` (class), `PackTest` (class), `Rank` (enum), `RankTest` (class), `Renne` (class)
+- **personnages.creatures** : `BonhommeDeNeige` (class), `EspritDuNord` (class), `Renne` (class)
+- **personnages.creatures.lycanthropes** : `AgeCategory` (enum), `AgeCategoryTest` (class), `Howl` (class), `HowlTest` (class), `HowlType` (enum), `HowlTypeTest` (class), `Lycanthrope` (class), `LycanthropeTest` (class), `Pack` (class), `PackTest` (class), `Rank` (enum), `RankTest` (class)
 - **personnages.humanoides** : `ElfePostier` (class), `EnfantVisiteur` (class), `Farce` (enum), `FeeDeNoel` (class), `Human` (class), `Lutin` (class)
 - **personnages.interfaces** : `Divertissable` (interface), `EtreFantastique` (interface), `Travailleur` (interface)
 - **village** : `MenuPereNoel` (class), `PereNoel` (class), `PereNoelTest` (class), `SimulationIntegrationTest` (class), `Village` (class), `VillageTest` (class)
@@ -386,22 +387,6 @@ classDiagram
         ~bonhommeDeNeigeRecupereSaFraicheurEnExterieurAvecPlafondADix() void
         ~actionsDesSousClassesTuentSansExceptionQuandFaimOuFatigueAtteintCent() void
     }
-    class AgeCategory {
-        <<enumeration>>
-        YOUNG
-        ADULT
-        OLD
-        -String label
-        -int ageMinimum
-        ~AgeCategory(String label, int ageMinimum)
-        +fromAge(int age)$ AgeCategory
-        +toString() String
-    }
-    class AgeCategoryTest {
-        ~ageThresholdsAreInclusiveAtCategoryBoundaries() void
-        ~negativeAgeIsRejected() void
-        ~lycanthropeCategoryTracksItsAge() void
-    }
     class BonhommeDeNeige {
         -int fraicheur
         +BonhommeDeNeige(String nom, Sexe sexe, int age, int indicateurFaim, int indicateurFatigue, int indicateurMagie, boolean enRepos)
@@ -420,12 +405,35 @@ classDiagram
         #produireSon() String
         +agirEnEtreFantastique() void
     }
+    class Renne {
+        +Renne(String nom, Sexe sexe, int age, int indicateurFaim, int indicateurFatigue, int indicateurMagie, boolean enRepos)
+        #produireSon() String
+    }
+    class AgeCategory {
+        <<enumeration>>
+        YOUNG
+        ADULT
+        OLD
+        -String label
+        -int ageMinimum
+        ~AgeCategory(String label, int ageMinimum)
+        +fromAge(int age)$ AgeCategory
+        +toString() String
+    }
+    class AgeCategoryTest {
+        ~ageThresholdsAreInclusiveAtCategoryBoundaries() void
+        ~negativeAgeIsRejected() void
+        ~lycanthropeCategoryTracksItsAge() void
+    }
     class Howl {
         -HowlType type
         -Lycanthrope sender
+        -boolean response
+        +Howl(HowlType type, Lycanthrope sender, boolean response)
         +Howl(HowlType type, Lycanthrope sender)
         +getType() HowlType
         +getSender() Lycanthrope
+        +isResponse() boolean
     }
     class HowlTest {
         -createLycanthrope() Lycanthrope
@@ -433,6 +441,8 @@ classDiagram
         ~requiresBothTypeAndSender() void
         ~rejectsADeadSender() void
         ~solitaryLycanthropeHearsItsOwnHowl() void
+        ~belongingHowlTriggersResponseWithoutInfiniteLoop() void
+        ~deadLycanthropeIgnoresHowlWithoutException() void
     }
     class HowlType {
         <<enumeration>>
@@ -497,6 +507,7 @@ classDiagram
         ~leavingPackRemovesLycanthropeFromBothSides() void
         ~howlIsDeliveredToEveryPackMemberIncludingSender() void
         ~transformationCreatesHumanWithInheritedCharacteristics() void
+        ~transformationRemovesLycanthropeFromPack() void
     }
     class Pack {
         -String name
@@ -558,10 +569,6 @@ classDiagram
         ~adjacentRanksFollowTheDominanceOrder() void
         ~ranksCompareByTheirMeaningInTheDominanceHierarchy() void
         ~everyRankHasItsGreekSymbolAndDisplaysIt() void
-    }
-    class Renne {
-        +Renne(String nom, Sexe sexe, int age, int indicateurFaim, int indicateurFatigue, int indicateurMagie, boolean enRepos)
-        #produireSon() String
     }
     class ElfePostier {
         +ElfePostier(String nom, Sexe sexe, int age, int indicateurFaim, int indicateurFatigue, int indicateurMagie, boolean enRepos)

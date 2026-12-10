@@ -1,4 +1,4 @@
-package personnages.creatures;
+package personnages.creatures.lycanthropes;
 
 import org.junit.jupiter.api.Test;
 import batiments.Activite;
@@ -126,5 +126,17 @@ class LycanthropeTest {
         assertEquals(lycanthrope.getSexe(), human.getSexe());
         assertEquals(lycanthrope.getAge(), human.getAge());
         assertTrue(human instanceof Humanoide);
+    }
+
+    @Test
+    void transformationRemovesLycanthropeFromPack() {
+        Lycanthrope lycanthrope = createLycanthrope("A");
+        Pack pack = new Pack("North");
+        pack.add(lycanthrope);
+
+        lycanthrope.transformIntoHuman();
+
+        assertNull(lycanthrope.getPack());
+        assertFalse(pack.getMembers().contains(lycanthrope));
     }
 }
