@@ -165,4 +165,15 @@ class LutinFarceurTest {
         assertEquals(5, Farce.YEUX_REMUANTS.getNiveau());
         assertEquals(20, Farce.TYROLIENNE.getNiveau());
     }
+
+    @Test
+    void faireUneFarceRendLeLutinBruyant() {
+        Lutin lutin = new Lutin("Fripouille", Sexe.HOMME, 30, 5, 5, 20, false);
+        assertEquals(Bruyance.CALME, lutin.getBruyance());
+
+        lutin.devenirFarceur();
+        lutin.faireUneFarce(Farce.LAIT_MAGIQUE);
+
+        assertEquals(Bruyance.BRUYANT, lutin.getBruyance());
+    }
 }

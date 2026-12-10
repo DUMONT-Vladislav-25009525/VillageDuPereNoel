@@ -2,6 +2,7 @@ package personnages.humanoides;
 
 import batiments.types.Atelier;
 import batiments.types.BureauPoste;
+import personnages.Bruyance;
 import personnages.Creature;
 import personnages.Humanoide;
 import personnages.Personnage;
@@ -44,6 +45,7 @@ public class Lutin extends Humanoide implements Divertissable, Travailleur, Etre
             throw new IllegalStateException("Ce lutin doit d'abord se transformer en lutin farceur !");
         }
         verifierNonRepos();
+        setBruyance(Bruyance.BRUYANT);
         if (getLocalisation() != null){
            List<Personnage> personnagesAProximite = getLocalisation().getPersonnages();
 

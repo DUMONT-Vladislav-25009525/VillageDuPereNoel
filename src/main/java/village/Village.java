@@ -438,7 +438,11 @@ public class Village {
             System.out.println("Magie : " + formatMagicBar());
             displayAlerts();
 
-            if (isGameOver() || (hadLycanthropes && !hasLivingLycanthropes())) {
+            if (isGameOver()) {
+                break;
+            }
+            if (hadLycanthropes && !hasLivingLycanthropes()) {
+                System.out.println("Plus aucun lycanthrope présent dans le village. Fin de la simulation.");
                 break;
             }
 
@@ -542,6 +546,9 @@ public class Village {
                 pack.declareOmegas();
             }
             for (Lycanthrope member : new ArrayList<>(pack.getMembers())) {
+                if (pack.isDissolved()) {
+                    break;
+                }
                 if (!member.isEnVie()) {
                     continue;
                 }
