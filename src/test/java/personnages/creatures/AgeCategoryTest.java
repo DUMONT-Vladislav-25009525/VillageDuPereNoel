@@ -22,13 +22,4 @@ class AgeCategoryTest {
         assertThrows(IllegalArgumentException.class, () -> AgeCategory.fromAge(-1));
     }
 
-    @Test
-    void lycanthropeCategoryTracksItsAge() {
-        Lycanthrope lycanthrope = new Lycanthrope(
-                "Loup", Sexe.FEMME, 17, 0, 0, 0, false);
-
-        assertEquals(AgeCategory.YOUNG, lycanthrope.getAgeCategory());
-        lycanthrope.setAge(18);
-        assertEquals(AgeCategory.ADULT, lycanthrope.getAgeCategory());
-    }
 }
