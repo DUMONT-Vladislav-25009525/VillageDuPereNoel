@@ -5,6 +5,7 @@ import personnages.Sexe;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -96,5 +97,30 @@ class PackTest {
         pack.add(member);
 
         assertThrows(UnsupportedOperationException.class, () -> pack.getMembers().clear());
+    }
+
+    @Test
+    void alphaCoupleCannotBeRemovedWithoutReorganizingAndDisplaysDetails() {
+        Pack pack = new Pack("North");
+        Lycanthrope male = new Lycanthrope("Fenrir", Sexe.HOMME, 30, 0, 0, 10, false);
+        Lycanthrope female = new Lycanthrope("Luna", Sexe.FEMME, 28, 0, 0, 10, false);
+        pack.add(male);
+        pack.add(female);
+
+        pack.assignRank(male, Rank.ALPHA);
+        AlphaCouple.form(pack);
+        assertNotNull(pack.getAlphaCouple());
+        assertEquals(Rank.ALPHA, male.getRank());
+        assertEquals(Rank.ALPHA, female.getRank());
+
+        assertThrows(IllegalStateException.class, () -> pack.remove(male));
+        assertThrows(IllegalStateException.class, () -> pack.remove(female));
+
+        String details = pack.afficherCaracteristiques();
+        assertTrue(details.contains("North"));
+        assertTrue(details.contains("Fenrir & Luna"));
+
+        pack.clearAlphaCouple();
+        assertTrue(pack.remove(male));
     }
 }

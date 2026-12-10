@@ -259,7 +259,7 @@ public class Village {
                 weakestMembers.size(), Math.max(0, litter.size() - availablePlaces));
         for (int index = 0; index < membersToMakeSolitary; index++) {
             Lycanthrope weakest = weakestMembers.get(index);
-            if (!host.quitter(weakest) || !pack.remove(weakest)) {
+            if (!host.quitter(weakest) || (weakest.getPack() == pack && !pack.remove(weakest))) {
                 throw new IllegalStateException("Could not make the weakest pack member solitary");
             }
         }

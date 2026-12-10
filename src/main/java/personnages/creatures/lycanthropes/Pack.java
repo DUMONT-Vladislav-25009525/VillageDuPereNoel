@@ -55,7 +55,22 @@ public class Pack {
         lycanthrope.setRank(rank);
     }
 
+    public boolean isInAlphaCouple(Lycanthrope lycanthrope) {
+        return alphaCouple != null && lycanthrope != null
+                && (alphaCouple.getMale() == lycanthrope || alphaCouple.getFemale() == lycanthrope);
+    }
+
+    /**
+     * Clears the current alpha couple reference so members can be reorganized or removed.
+     */
+    public void clearAlphaCouple() {
+        this.alphaCouple = null;
+    }
+
     public boolean remove(Lycanthrope lycanthrope) {
+        if (lycanthrope != null && lycanthrope.isEnVie() && isInAlphaCouple(lycanthrope)) {
+            throw new IllegalStateException("Cannot remove an alpha couple member without reorganizing the pack");
+        }
         if (!members.remove(lycanthrope)) {
             return false;
         }
@@ -65,6 +80,32 @@ public class Pack {
         }
         lycanthrope.setPack(null);
         return true;
+    }
+
+    public String afficherCaracteristiques() {
+        StringBuilder sb = new StringBuilder();
+        sb.append("Meute '").append(name).append("' (").append(members.size()).append(" membre(s))\n");
+        if (alphaCouple != null) {
+            sb.append("  Couple alpha : ").append(alphaCouple.getMale().getNom())
+                    .append(" & ").append(alphaCouple.getFemale().getNom()).append('\n');
+        } else {
+            sb.append("  Couple alpha : non défini\n");
+        }
+        for (Lycanthrope member : members) {
+            sb.append("  - ").append(member.getNom())
+                    .append(" [").append(member.getSexe())
+                    .append(", ").append(member.getAgeCategory())
+                    .append(", rang=").append(member.getRank())
+                    .append(", force=").append(member.getStrength())
+                    .append(", niveau=").append(member.computeLevel())
+                    .append(", domination=").append(member.getDominationFactor())
+                    .append("]\n");
+        }
+        return sb.toString();
+    }
+
+    public void afficher() {
+        System.out.print(afficherCaracteristiques());
     }
 
     void broadcast(Howl howl) {
