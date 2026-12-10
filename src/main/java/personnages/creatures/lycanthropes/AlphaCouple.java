@@ -13,9 +13,6 @@ public class AlphaCouple extends Couple {
     private static final List<String> OFFSPRING_NAMES_SUFFIXES = List.of(
            "Nevot", "Martin", "Mickaël", "Snow", "Cold", "Moon", "Raclette", "Cheese", "Fondue");
 
-    private final Lycanthrope male;
-    private final Lycanthrope female;
-
     public AlphaCouple(Lycanthrope male, Lycanthrope female) {
         this(male, female, true);
     }
@@ -45,8 +42,6 @@ public class AlphaCouple extends Couple {
             throw new IllegalStateException("Use form(male) to replace the current alpha couple");
         }
         pack.assignRank(female, Rank.ALPHA);
-        this.male = male;
-        this.female = female;
         pack.setAlphaCouple(this);
     }
 
@@ -66,7 +61,7 @@ public class AlphaCouple extends Couple {
         }
 
         AlphaCouple previous = pack.getAlphaCouple();
-        if (previous != null && previous.male == male) {
+        if (previous != null && previous.getMale() == male) {
             return previous;
         }
 
@@ -80,8 +75,8 @@ public class AlphaCouple extends Couple {
             if (strongestAdultByLevel(pack, Sexe.FEMME) == null) {
                 throw new IllegalStateException("A living adult female is required to form a new alpha couple");
             }
-            pack.assignRank(previous.male, Rank.BETA);
-            pack.assignRank(previous.female, Rank.BETA);
+            pack.assignRank(previous.getMale(), Rank.BETA);
+            pack.assignRank(previous.getFemale(), Rank.BETA);
             female = strongestAdultByLevel(pack, Sexe.FEMME);
         }
         return new AlphaCouple(male, female, false);
@@ -89,18 +84,18 @@ public class AlphaCouple extends Couple {
 
     public AlphaCouple reconstituteAfterDominance(Lycanthrope newAlpha) {
         Objects.requireNonNull(newAlpha, "New alpha male cannot be null");
-        if (male.getPack() == null || male.getPack().getAlphaCouple() != this) {
+        if (getMale().getPack() == null || getMale().getPack().getAlphaCouple() != this) {
             throw new IllegalStateException("This is no longer the pack's alpha couple");
         }
         return form(newAlpha);
     }
 
     public Lycanthrope getMale() {
-        return male;
+        return getFirstLycanthrope();
     }
 
     public Lycanthrope getFemale() {
-        return female;
+        return getSecondLycanthrope();
     }
 
     private static Lycanthrope strongestAdultByStrength(Pack pack, Sexe sexe) {
@@ -134,11 +129,11 @@ public class AlphaCouple extends Couple {
     }
 
     public List<Lycanthrope> reproduce() {
-        if (!male.isEnVie() || !female.isEnVie()) {
+        if (!getMale().isEnVie() || !getFemale().isEnVie()) {
             throw new IllegalStateException("Both alpha couple members must be alive to reproduce");
         }
-        Pack pack = male.getPack();
-        if (pack == null || pack != female.getPack() || pack.getAlphaCouple() != this) {
+        Pack pack = getMale().getPack();
+        if (pack == null || pack != getFemale().getPack() || pack.getAlphaCouple() != this) {
             throw new IllegalStateException("Only the pack's current alpha couple can reproduce");
         }
         Rank offspringRank = pack.getMembers().stream()
