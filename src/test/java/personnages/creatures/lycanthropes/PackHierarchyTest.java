@@ -162,4 +162,25 @@ class PackHierarchyTest {
         assertEquals(Rank.OMEGA, weakAdult.getRank());
         assertEquals(Rank.DELTA, young.getRank());
     }
+
+    @Test
+    void higherRankedDominatingOmegaKeepsHigherRankAndNonAdultCannotChallengeAlpha() {
+        Pack pack = new Pack("North");
+        Lycanthrope alphaMale = wolf("Fenrir", Sexe.HOMME, 30, 90, 0.2);
+        Lycanthrope alphaFemale = wolf("Luna", Sexe.FEMME, 28, 85, 0.2);
+        Lycanthrope beta = wolf("Beta", Sexe.HOMME, 30, 75, 0.2);
+        Lycanthrope omega = wolf("Omega", Sexe.HOMME, 25, 10, 0.2);
+        Lycanthrope young = wolf("Pup", Sexe.HOMME, 5, 60, 1.0);
+
+        pack.createHierarchy(List.of(alphaMale, alphaFemale, beta, omega, young));
+        assertEquals(Rank.BETA, beta.getRank());
+        assertEquals(Rank.OMEGA, omega.getRank());
+
+        assertTrue(pack.attemptDomination(beta, omega));
+        assertEquals(Rank.BETA, beta.getRank());
+        assertEquals(Rank.OMEGA, omega.getRank());
+
+        assertFalse(pack.attemptDomination(alphaFemale, alphaMale));
+        assertFalse(pack.attemptDomination(young, alphaMale));
+    }
 }

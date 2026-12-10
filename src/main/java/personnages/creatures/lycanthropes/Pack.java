@@ -145,8 +145,17 @@ public class Pack {
             dethronedRank = previous.getMale().getRank();
         }
 
+        Rank previousAggressorRank = alphaMale.getRank();
         assignRank(alphaMale, Rank.ALPHA);
-        AlphaCouple formed = AlphaCouple.form(alphaMale);
+        AlphaCouple formed;
+        try {
+            formed = AlphaCouple.form(alphaMale);
+        } catch (RuntimeException e) {
+            if (previousAggressorRank != null && previousAggressorRank != Rank.ALPHA) {
+                assignRank(alphaMale, previousAggressorRank);
+            }
+            throw e;
+        }
 
         if (previous != null && previous != formed) {
             if (previous.getMale() != formed.getMale()) {
@@ -177,6 +186,10 @@ public class Pack {
         if (alphaCouple != null && alphaCouple.getFemale() == target) {
             return false;
         }
+        if (alphaCouple != null && alphaCouple.getMale() == target
+                && (aggressor.getSexe() != Sexe.HOMME || aggressor.getAgeCategory() != AgeCategory.ADULT)) {
+            return false;
+        }
         double perceivedStrength = aggressor.getStrength() * (1.0 + aggressor.getImpetuosityFactor());
         if (target.getStrength() > perceivedStrength) {
             return false;
@@ -190,7 +203,7 @@ public class Pack {
 
             Rank aggressorRank = aggressor.getRank();
             Rank targetRank = target.getRank();
-            if (aggressorRank != null && targetRank != null) {
+            if (aggressorRank != null && targetRank != null && aggressorRank.isLowerThan(targetRank)) {
                 assignRank(aggressor, targetRank);
                 assignRank(target, aggressorRank);
             }
@@ -215,6 +228,10 @@ public class Pack {
     public void decreaseRanks() {
         for (Lycanthrope member : new ArrayList<>(members)) {
             if (!member.isEnVie() || member.getRank() == null || member.getRank() == Rank.OMEGA) {
+                continue;
+            }
+            if (alphaCouple != null
+                    && (alphaCouple.getMale() == member || alphaCouple.getFemale() == member)) {
                 continue;
             }
             if (member.getDominationFactor() < DOMINATION_LOSS_THRESHOLD
