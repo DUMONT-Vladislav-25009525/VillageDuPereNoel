@@ -1,15 +1,15 @@
-import batiments.types.*;
-import personnages.Nourriture;
-import personnages.Sexe;
-import personnages.creatures.BonhommeDeNeige;
-import personnages.creatures.EspritDuNord;
-import personnages.creatures.lycanthropes.Lycanthrope;
-import personnages.creatures.Renne;
-import personnages.humanoides.ElfePostier;
-import personnages.humanoides.EnfantVisiteur;
-import personnages.humanoides.FeeDeNoel;
-import personnages.humanoides.Lutin;
-import village.MenuPereNoel;
+import buildings.types.*;
+import characters.Food;
+import characters.Gender;
+import characters.creatures.Snowman;
+import characters.creatures.NorthSpirit;
+import characters.creatures.werewolves.Werewolf;
+import characters.creatures.Reindeer;
+import characters.humanoids.PostmanElf;
+import characters.humanoids.VisitingChild;
+import characters.humanoids.ChristmasFairy;
+import characters.humanoids.Elf;
+import village.SantaMenu;
 import village.Village;
 import village.VillageFrame;
 
@@ -21,31 +21,31 @@ public class Main {
     public static void main(String[] args) {
         Village village = new Village("Village du Père Noël", 5000.0, 250, 500, 50, 24);
 
-        MaisonPereNoel house = MaisonPereNoel.getInstance();
-        TourHorloge clockTower = TourHorloge.getInstance();
-        Reserve storage = new Reserve();
-        storage.reapprovisionner(Nourriture.BISCUITS, 30);
-        storage.reapprovisionner(Nourriture.CHOCOLAT_CHAUD, 20);
+        SantaHouse house = SantaHouse.getInstance();
+        ClockTower clockTower = ClockTower.getInstance();
+        Storage storage = new Storage();
+        storage.restock(Food.COOKIES, 30);
+        storage.restock(Food.HOT_CHOCOLATE, 20);
 
-        Atelier workshop = new Atelier();
-        BureauPoste postOffice = new BureauPoste();
+        Workshop workshop = new Workshop();
+        PostOffice postOffice = new PostOffice();
         Chalet chaletZom = new Chalet();
         Chalet chaletFem = new Chalet();
-        Confiserie candyShop = new Confiserie();
-        Boutique toyShop = new Boutique();
-        EcoleMagie magicSchool = new EcoleMagie();
-        AireDeJeux playground = new AireDeJeux();
-        Enclos reindeerEnclosure = new Enclos(true);
-        Enclos wolfEnclosure = new Enclos(true);
+        CandyShop candyShop = new CandyShop();
+        Shop toyShop = new Shop();
+        MagicSchool magicSchool = new MagicSchool();
+        Playground playground = new Playground();
+        Enclosure reindeerEnclosure = new Enclosure(true);
+        Enclosure wolfEnclosure = new Enclosure(true);
 
-        workshop.ouvrir();
-        postOffice.ouvrir();
-        chaletZom.ouvrir();
-        chaletFem.ouvrir();
-        candyShop.ouvrir();
-        toyShop.ouvrir();
-        magicSchool.ouvrir();
-        playground.ouvrir();
+        workshop.open();
+        postOffice.open();
+        chaletZom.open();
+        chaletFem.open();
+        candyShop.open();
+        toyShop.open();
+        magicSchool.open();
+        playground.open();
 
         village.addBuilding(house, "Maison du Père Noël");
         village.addBuilding(clockTower, "Tour de l'Horloge");
@@ -61,20 +61,20 @@ public class Main {
         village.addBuilding(reindeerEnclosure, "Enclos des Rennes");
         village.addBuilding(wolfEnclosure, "Enclos des Loups");
 
-        workshop.accueillir(new Lutin("Alix", Sexe.FEMME, 30, 10, 10, 5, false));
-        workshop.accueillir(new Lutin("Balthazar", Sexe.HOMME, 45, 15, 15, 5, false));
-        workshop.accueillir(new FeeDeNoel("Clochette", Sexe.FEMME, 120, 5, 10, 5, false));
-        postOffice.accueillir(new ElfePostier("Facto", Sexe.HOMME, 35, 10, 15, 5, false));
-        toyShop.accueillir(new EnfantVisiteur("Léo", Sexe.HOMME, 8, 10, 5, 5, false));
-        reindeerEnclosure.accueillir(new Renne("Rudolph", Sexe.HOMME, 6, 10, 10, 10, false));
-        wolfEnclosure.accueillir(new Lycanthrope("Fenrir", Sexe.HOMME, 40, 15, 10, 10, false));
-        playground.accueillir(new BonhommeDeNeige("Olaf", Sexe.AUTRE, 3, 0, 5, 5, false));
-        magicSchool.accueillir(new EspritDuNord("Boréal", Sexe.AUTRE, 300, 5, 5, 10, false));
+        workshop.welcome(new Elf("Alix", Gender.FEMALE, 30, 10, 10, 5, false));
+        workshop.welcome(new Elf("Balthazar", Gender.MALE, 45, 15, 15, 5, false));
+        workshop.welcome(new ChristmasFairy("Clochette", Gender.FEMALE, 120, 5, 10, 5, false));
+        postOffice.welcome(new PostmanElf("Facto", Gender.MALE, 35, 10, 15, 5, false));
+        toyShop.welcome(new VisitingChild("Léo", Gender.MALE, 8, 10, 5, 5, false));
+        reindeerEnclosure.welcome(new Reindeer("Rudolph", Gender.MALE, 6, 10, 10, 10, false));
+        wolfEnclosure.welcome(new Werewolf("Fenrir", Gender.MALE, 40, 15, 10, 10, false));
+        playground.welcome(new Snowman("Olaf", Gender.OTHER, 3, 0, 5, 5, false));
+        magicSchool.welcome(new NorthSpirit("Boréal", Gender.OTHER, 300, 5, 5, 10, false));
 
         if (GraphicsEnvironment.isHeadless()) {
             System.out.println("Mode graphique indisponible (headless), bascule en mode console.");
             try (Scanner scanner = new Scanner(System.in)) {
-                MenuPereNoel menu = new MenuPereNoel(scanner, 3);
+                SantaMenu menu = new SantaMenu(scanner, 3);
                 village.startSimulation(menu);
             }
         } else {

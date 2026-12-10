@@ -1,16 +1,16 @@
 package village;
 
-import batiments.types.Atelier;
-import batiments.types.Chalet;
-import batiments.types.Confiserie;
+import buildings.types.Workshop;
+import buildings.types.Chalet;
+import buildings.types.CandyShop;
 import org.junit.jupiter.api.Test;
-import personnages.Bruyance;
-import personnages.RencontreFunebre;
-import personnages.Sexe;
-import personnages.creatures.lycanthropes.Lycanthrope;
-import personnages.humanoides.EnfantVisiteur;
-import personnages.humanoides.FeeDeNoel;
-import personnages.humanoides.Lutin;
+import characters.NoiseLevel;
+import characters.DeadlyEncounter;
+import characters.Gender;
+import characters.creatures.werewolves.Werewolf;
+import characters.humanoids.VisitingChild;
+import characters.humanoids.ChristmasFairy;
+import characters.humanoids.Elf;
 
 import java.util.Random;
 
@@ -30,97 +30,97 @@ class SimulationIntegrationTest {
     @Test
     void bruyanceEtRencontreFunebreImpactentLaMagieEtLaDefaiteDuVillage() {
         Village village = new Village("Pôle Nord", 5000, 200, 300, 40);
-        Confiserie confiserie = new Confiserie();
-        confiserie.ouvrir();
+        CandyShop confiserie = new CandyShop();
+        confiserie.open();
         assertTrue(village.addBuilding(confiserie));
 
-        Lycanthrope lycan = new Lycanthrope("Fenrir", Sexe.HOMME, 45, 0, 0, 10, false);
-        Lutin lutin = new Lutin("Alix", Sexe.FEMME, 25, 0, 0, 30, false);
-        FeeDeNoel fee = new FeeDeNoel("Clochette", Sexe.FEMME, 80, 0, 0, 95, false);
+        Werewolf lycan = new Werewolf("Fenrir", Gender.MALE, 45, 0, 0, 10, false);
+        Elf lutin = new Elf("Alix", Gender.FEMALE, 25, 0, 0, 30, false);
+        ChristmasFairy fee = new ChristmasFairy("Clochette", Gender.FEMALE, 80, 0, 0, 95, false);
 
-        lutin.seDeplacer(confiserie);
-        fee.seDeplacer(confiserie);
-        lycan.seDeplacer(confiserie);
+        lutin.moveTo(confiserie);
+        fee.moveTo(confiserie);
+        lycan.moveTo(confiserie);
 
-        assertEquals(Bruyance.CALME, lutin.getBruyance());
+        assertEquals(NoiseLevel.QUIET, lutin.getNoiseLevel());
         assertEquals(135, village.calculateTotalMagic());
         assertFalse(village.isDefeat());
 
         // Tant que le lutin est calme (proba = 0.35), un tirage à 0.40 le laisse en vie
-        RencontreFunebre rencontre = new RencontreFunebre(randomFixe(0.40));
-        rencontre.seDerouler(lutin, lycan);
-        assertTrue(lutin.isEnVie());
+        DeadlyEncounter rencontre = new DeadlyEncounter(randomFixe(0.40));
+        rencontre.occur(lutin, lycan);
+        assertTrue(lutin.isAlive());
 
         // En émettant un son, le lutin devient bruyant (proba = 0.45) : le même tirage à 0.40 devient fatal
-        lutin.emettreSon();
-        assertEquals(Bruyance.BRUYANT, lutin.getBruyance());
+        lutin.emitSound();
+        assertEquals(NoiseLevel.NOISY, lutin.getNoiseLevel());
 
-        rencontre.seDerouler(lutin, lycan);
+        rencontre.occur(lutin, lycan);
 
-        assertFalse(lutin.isEnVie());
-        assertFalse(confiserie.getPersonnages().contains(lutin));
-        assertEquals(15, fee.getIndicateurMagie());
-        assertEquals(10, lycan.getIndicateurMagie());
+        assertFalse(lutin.isAlive());
+        assertFalse(confiserie.getCharacters().contains(lutin));
+        assertEquals(15, fee.getMagic());
+        assertEquals(10, lycan.getMagic());
         assertEquals(25, village.calculateTotalMagic());
         assertTrue(village.isDefeat());
     }
 
     @Test
     void mortParFaimDansUnBatimentEvinceLePersonnageEtPermetLEntretien() {
-        Confiserie confiserie = new Confiserie();
-        confiserie.ouvrir();
-        confiserie.salir();
-        confiserie.salir();
+        CandyShop confiserie = new CandyShop();
+        confiserie.open();
+        confiserie.dirty();
+        confiserie.dirty();
 
-        EnfantVisiteur enfant = new EnfantVisiteur("Léo", Sexe.HOMME, 8, 65, 0, 20, false);
-        enfant.seDeplacer(confiserie);
+        VisitingChild enfant = new VisitingChild("Léo", Gender.MALE, 8, 65, 0, 20, false);
+        enfant.moveTo(confiserie);
         // Entrée en confiserie : SE_DIVERTIR (+20 faim -> 85) puis SE_RESTAURER (-25 -> 60)
-        assertTrue(enfant.isEnVie());
-        assertEquals(1, confiserie.getNbPersonnages());
-        assertFalse(PereNoel.getInstance().requestMaintenance(confiserie));
+        assertTrue(enfant.isAlive());
+        assertEquals(1, confiserie.getCharacterCount());
+        assertFalse(Santa.getInstance().requestMaintenance(confiserie));
 
         // On amène sa faim à 85 : le prochain tour de simulation exécutera SE_DIVERTIR (+20 -> 100) avant SE_RESTAURER
-        enfant.setIndicateurFaim(85);
-        assertDoesNotThrow(confiserie::tourDeSimulation);
+        enfant.setHunger(85);
+        assertDoesNotThrow(confiserie::simulationTurn);
 
-        assertFalse(enfant.isEnVie());
-        assertNull(enfant.getLocalisation());
-        assertEquals(0, confiserie.getNbPersonnages());
-        assertTrue(PereNoel.getInstance().requestMaintenance(confiserie));
+        assertFalse(enfant.isAlive());
+        assertNull(enfant.getLocation());
+        assertEquals(0, confiserie.getCharacterCount());
+        assertTrue(Santa.getInstance().requestMaintenance(confiserie));
     }
 
     @Test
     void entreeEnChaletAvecFaimCritiqueTueSansPlanterLaSuiteDesActivites() {
         Chalet chalet = new Chalet();
-        chalet.ouvrir();
+        chalet.open();
 
-        EnfantVisiteur enfant = new EnfantVisiteur("Mia", Sexe.FEMME, 9, 85, 10, 10, false);
-        assertDoesNotThrow(() -> enfant.seDeplacer(chalet));
+        VisitingChild enfant = new VisitingChild("Mia", Gender.FEMALE, 9, 85, 10, 10, false);
+        assertDoesNotThrow(() -> enfant.moveTo(chalet));
 
-        assertFalse(enfant.isEnVie());
-        assertNull(enfant.getLocalisation());
-        assertTrue(chalet.getPersonnages().isEmpty());
+        assertFalse(enfant.isAlive());
+        assertNull(enfant.getLocation());
+        assertTrue(chalet.getCharacters().isEmpty());
     }
 
     @Test
     void runRandomEventsSupporteLaMortParFaimOuFatigue() {
         Village village = new Village("Pôle Nord", 5000, 200, 500, 0);
-        Atelier atelier = new Atelier();
-        atelier.ouvrir();
+        Workshop atelier = new Workshop();
+        atelier.open();
         village.addBuilding(atelier);
 
-        Lutin lutin = new Lutin("Épuisé", Sexe.AUTRE, 30, 89, 79, 20, false);
-        assertTrue(atelier.accueillir(lutin));
-        assertTrue(lutin.isEnVie());
-        assertEquals(95, lutin.getIndicateurFaim());
-        assertEquals(95, lutin.getIndicateurFatigue());
+        Elf lutin = new Elf("Épuisé", Gender.OTHER, 30, 89, 79, 20, false);
+        assertTrue(atelier.welcome(lutin));
+        assertTrue(lutin.isAlive());
+        assertEquals(95, lutin.getHunger());
+        assertEquals(95, lutin.getFatigue());
 
         assertDoesNotThrow(() -> {
             for (int i = 0; i < 20; i++) {
                 village.runRandomEvents();
             }
         });
-        assertFalse(lutin.isEnVie());
-        assertFalse(atelier.getPersonnages().contains(lutin));
+        assertFalse(lutin.isAlive());
+        assertFalse(atelier.getCharacters().contains(lutin));
     }
 }

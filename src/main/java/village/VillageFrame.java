@@ -1,12 +1,12 @@
 package village;
 
-import batiments.Batiment;
-import batiments.Proprete;
-import batiments.types.*;
-import personnages.Humanoide;
-import personnages.Personnage;
-import personnages.creatures.BonhommeDeNeige;
-import personnages.creatures.lycanthropes.Lycanthrope;
+import buildings.Building;
+import buildings.Cleanliness;
+import buildings.types.*;
+import characters.Humanoid;
+import characters.Npc;
+import characters.creatures.Snowman;
+import characters.creatures.werewolves.Werewolf;
 
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
@@ -22,7 +22,7 @@ import java.util.List;
 // Swing MVC view/controller for the Santa's Village simulation
 public class VillageFrame extends JFrame implements VillageObserver {
     private final Village village;
-    private final PereNoel santa;
+    private final Santa santa;
     private final int maxActionsPerTurn;
     private final Deque<SantaCommand> undoStack = new ArrayDeque<>();
     private AutoPlayStrategy autoStrategy = new BalancedAutoStrategy();
@@ -42,7 +42,7 @@ public class VillageFrame extends JFrame implements VillageObserver {
 
     public VillageFrame(Village village, int maxActionsPerTurn) {
         this.village = village;
-        this.santa = village.getPereNoel();
+        this.santa = village.getSanta();
         this.maxActionsPerTurn = maxActionsPerTurn;
         this.remainingActions = maxActionsPerTurn;
         this.village.addObserver(this);
@@ -174,7 +174,7 @@ public class VillageFrame extends JFrame implements VillageObserver {
                 + " magie   |   Conseil : " + computeAdvice());
 
         buildingsGrid.removeAll();
-        for (Batiment building : village.getBuildings()) {
+        for (Building building : village.getBuildings()) {
             buildingsGrid.add(createBuildingCard(building));
         }
         buildingsGrid.revalidate();
@@ -198,33 +198,33 @@ public class VillageFrame extends JFrame implements VillageObserver {
         if (remainingActions <= 0) {
             return "Plus d'actions ce tour — cliquez sur « Tour suivant >> » !";
         }
-        for (Batiment b : village.getBuildings()) {
+        for (Building b : village.getBuildings()) {
             boolean hasWolf = false;
             boolean hasHumanoid = false;
-            for (Personnage p : b.getPersonnages()) {
-                if (p instanceof Lycanthrope) hasWolf = true;
-                if (p instanceof Humanoide) hasHumanoid = true;
-                if (p instanceof BonhommeDeNeige snowman && !b.estOuvert() && snowman.getFraicheur() <= 40) {
-                    return p.getNom() + " fond dans " + village.getBuildingName(b) + " ! Transférez-le vers AireDeJeux ou Enclos.";
+            for (Npc p : b.getCharacters()) {
+                if (p instanceof Werewolf) hasWolf = true;
+                if (p instanceof Humanoid) hasHumanoid = true;
+                if (p instanceof Snowman snowman && !b.isOpen() && snowman.getFreshness() <= 40) {
+                    return p.getName() + " fond dans " + village.getBuildingName(b) + " ! Transférez-le vers AireDeJeux ou Enclos.";
                 }
-                if (p.getIndicateurFatigue() >= 75) {
-                    return p.getNom() + " est épuisé(e) (" + p.getIndicateurFatigue() + "%) -> envoyez-le au Chalet ou Enclos.";
+                if (p.getFatigue() >= 75) {
+                    return p.getName() + " est épuisé(e) (" + p.getFatigue() + "%) -> envoyez-le au Chalet ou Enclos.";
                 }
-                if (p.getIndicateurFaim() >= 75) {
-                    return p.getNom() + " a très faim (" + p.getIndicateurFaim() + "%) -> envoyez-le à la Confiserie.";
+                if (p.getHunger() >= 75) {
+                    return p.getName() + " a très faim (" + p.getHunger() + "%) -> envoyez-le à la Confiserie.";
                 }
             }
             if (hasWolf && hasHumanoid) {
                 return "DANGER dans " + village.getBuildingName(b) + " : séparez le Lycanthrope des humanoïdes !";
             }
-            if (b.peutEtreEntretenu()) {
+            if (b.canBeMaintained()) {
                 return village.getBuildingName(b) + " est sale et vide -> cliquez sur « Nettoyer ».";
             }
         }
         return "Tout va bien ! Envoyez vos personnages travailler/se divertir pour gagner de la magie, ou passez au tour suivant.";
     }
 
-    private JPanel createBuildingCard(Batiment building) {
+    private JPanel createBuildingCard(Building building) {
         Color borderColor = getCardHighlightColor(building);
         JPanel card = new JPanel(new BorderLayout(6, 6));
         card.setBackground(Color.WHITE);
@@ -234,12 +234,12 @@ public class VillageFrame extends JFrame implements VillageObserver {
         ));
 
         String titleText = village.getBuildingName(building)
-                + " (" + building.getPersonnages().size() + "/" + building.getCapaciteAccueil() + ")";
+                + " (" + building.getCharacters().size() + "/" + building.getCapacity() + ")";
         JLabel title = new JLabel(titleText);
         title.setFont(title.getFont().deriveFont(Font.BOLD, 13f));
 
-        JLabel stateLabel = new JLabel(building.getProprete().name());
-        stateLabel.setForeground(colorForCleanliness(building.getProprete()));
+        JLabel stateLabel = new JLabel(building.getCleanliness().name());
+        stateLabel.setForeground(colorForCleanliness(building.getCleanliness()));
         stateLabel.setFont(stateLabel.getFont().deriveFont(Font.BOLD, 11f));
 
         JLabel roleLabel = new JLabel(getBuildingRole(building));
@@ -257,10 +257,10 @@ public class VillageFrame extends JFrame implements VillageObserver {
         headerBox.add(roleLabel, BorderLayout.SOUTH);
 
         DefaultListModel<String> model = new DefaultListModel<>();
-        if (building.getPersonnages().isEmpty()) {
+        if (building.getCharacters().isEmpty()) {
             model.addElement("(vide)");
         } else {
-            for (Personnage p : building.getPersonnages()) {
+            for (Npc p : building.getCharacters()) {
                 model.addElement(formatCharacterLine(p, building));
             }
         }
@@ -277,8 +277,8 @@ public class VillageFrame extends JFrame implements VillageObserver {
 
         boolean canAct = remainingActions > 0 && !village.isGameOver() && currentTurn <= village.getMaxTurns();
         inspectBtn.setEnabled(canAct);
-        cleanBtn.setEnabled(canAct && building.peutEtreEntretenu());
-        moveBtn.setEnabled(canAct && !building.getPersonnages().isEmpty());
+        cleanBtn.setEnabled(canAct && building.canBeMaintained());
+        moveBtn.setEnabled(canAct && !building.getCharacters().isEmpty());
 
         inspectBtn.addActionListener(e -> handleExamine(building));
         cleanBtn.addActionListener(e -> handleClean(building));
@@ -294,54 +294,54 @@ public class VillageFrame extends JFrame implements VillageObserver {
         return card;
     }
 
-    private String formatCharacterLine(Personnage p, Batiment building) {
+    private String formatCharacterLine(Npc p, Building building) {
         StringBuilder sb = new StringBuilder();
-        sb.append(p.getNom())
+        sb.append(p.getName())
                 .append(" (").append(p.getClass().getSimpleName()).append(") ")
-                .append("Magie ").append(p.getIndicateurMagie())
-                .append(" | Faim ").append(p.getIndicateurFaim()).append("%")
-                .append(" | Fat ").append(p.getIndicateurFatigue()).append("%");
-        if (!p.isEnVie()) sb.append(" [MORT]");
-        if (p.getIndicateurFaim() >= 75) sb.append(" [FAIM!]");
-        if (p.getIndicateurFatigue() >= 75) sb.append(" [EPUISE!]");
-        if (p instanceof BonhommeDeNeige s && !building.estOuvert() && s.getFraicheur() <= 40) {
+                .append("Magie ").append(p.getMagic())
+                .append(" | Faim ").append(p.getHunger()).append("%")
+                .append(" | Fat ").append(p.getFatigue()).append("%");
+        if (!p.isAlive()) sb.append(" [MORT]");
+        if (p.getHunger() >= 75) sb.append(" [FAIM!]");
+        if (p.getFatigue() >= 75) sb.append(" [EPUISE!]");
+        if (p instanceof Snowman s && !building.isOpen() && s.getFreshness() <= 40) {
             sb.append(" [FOND!]");
         }
         return sb.toString();
     }
 
-    private String getBuildingRole(Batiment building) {
-        if (building instanceof Atelier) return "Travail Lutins/Fées (+magie, -énergie)";
-        if (building instanceof BureauPoste) return "Travail Elfes postiers (+magie, -énergie)";
-        if (building instanceof Confiserie) return "Restauration (réduit la faim)";
+    private String getBuildingRole(Building building) {
+        if (building instanceof Workshop) return "Travail Lutins/Fées (+magie, -énergie)";
+        if (building instanceof PostOffice) return "Travail Elfes postiers (+magie, -énergie)";
+        if (building instanceof CandyShop) return "Restauration (réduit la faim)";
         if (building instanceof Chalet) return "Repos Humanoïdes (non mixte)";
-        if (building instanceof Enclos) return "Repos Créatures (1 espèce, " + (building.estOuvert() ? "ouvert" : "fermé") + ")";
-        if (building instanceof Boutique) return "Divertissement Humanoïdes (+magie)";
-        if (building instanceof AireDeJeux) return "Divertissement & Extérieur ouvert (frais)";
-        if (building instanceof EcoleMagie) return "Êtres fantastiques (+magie)";
-        if (building instanceof Reserve) return "Stock de nourriture";
-        if (building instanceof TourHorloge) return "Tour de l'horloge (unique)";
-        if (building instanceof MaisonPereNoel) return "Maison du Père Noël (unique)";
+        if (building instanceof Enclosure) return "Repos Créatures (1 espèce, " + (building.isOpen() ? "ouvert" : "fermé") + ")";
+        if (building instanceof Shop) return "Divertissement Humanoïdes (+magie)";
+        if (building instanceof Playground) return "Divertissement & Extérieur ouvert (frais)";
+        if (building instanceof MagicSchool) return "Êtres fantastiques (+magie)";
+        if (building instanceof Storage) return "Stock de nourriture";
+        if (building instanceof ClockTower) return "Tour de l'horloge (unique)";
+        if (building instanceof SantaHouse) return "Maison du Père Noël (unique)";
         return "Bâtiment";
     }
 
-    private Color getCardHighlightColor(Batiment building) {
-        if (building.getProprete() == Proprete.MAUVAIS) {
+    private Color getCardHighlightColor(Building building) {
+        if (building.getCleanliness() == Cleanliness.BAD) {
             return new Color(207, 34, 46);
         }
-        for (Personnage p : building.getPersonnages()) {
-            if (p.getIndicateurFaim() >= 75 || p.getIndicateurFatigue() >= 75) {
+        for (Npc p : building.getCharacters()) {
+            if (p.getHunger() >= 75 || p.getFatigue() >= 75) {
                 return new Color(210, 153, 34);
             }
         }
-        return colorForCleanliness(building.getProprete());
+        return colorForCleanliness(building.getCleanliness());
     }
 
-    private Color colorForCleanliness(Proprete proprete) {
-        return switch (proprete) {
-            case BON -> new Color(46, 160, 67);
-            case CORRECT -> new Color(210, 153, 34);
-            case MAUVAIS -> new Color(207, 34, 46);
+    private Color colorForCleanliness(Cleanliness cleanliness) {
+        return switch (cleanliness) {
+            case GOOD -> new Color(46, 160, 67);
+            case FAIR -> new Color(210, 153, 34);
+            case BAD -> new Color(207, 34, 46);
         };
     }
 
@@ -370,7 +370,7 @@ public class VillageFrame extends JFrame implements VillageObserver {
         JOptionPane.showMessageDialog(this, rules, "Règles du jeu", JOptionPane.INFORMATION_MESSAGE);
     }
 
-    private void handleExamine(Batiment building) {
+    private void handleExamine(Building building) {
         if (remainingActions <= 0) return;
         String details = captureConsole(() -> santa.examineBuilding(building));
         remainingActions--;
@@ -380,7 +380,7 @@ public class VillageFrame extends JFrame implements VillageObserver {
         refreshUI();
     }
 
-    private void handleClean(Batiment building) {
+    private void handleClean(Building building) {
         if (remainingActions <= 0) return;
         String name = village.getBuildingName(building);
         if (santa.requestMaintenance(building)) {
@@ -392,13 +392,13 @@ public class VillageFrame extends JFrame implements VillageObserver {
         refreshUI();
     }
 
-    private void handleTransfer(Batiment origin) {
-        if (remainingActions <= 0 || origin.getPersonnages().isEmpty()) return;
+    private void handleTransfer(Building origin) {
+        if (remainingActions <= 0 || origin.getCharacters().isEmpty()) return;
 
-        List<Personnage> occupants = origin.getPersonnages();
+        List<Npc> occupants = origin.getCharacters();
         String[] charNames = occupants.stream()
-                .map(p -> p.getNom() + " (" + p.getClass().getSimpleName()
-                        + " — Faim " + p.getIndicateurFaim() + "%, Fat " + p.getIndicateurFatigue() + "%)")
+                .map(p -> p.getName() + " (" + p.getClass().getSimpleName()
+                        + " — Faim " + p.getHunger() + "%, Fat " + p.getFatigue() + "%)")
                 .toArray(String[]::new);
 
         String chosenChar = (String) JOptionPane.showInputDialog(
@@ -407,17 +407,17 @@ public class VillageFrame extends JFrame implements VillageObserver {
         if (chosenChar == null) return;
 
         int charIdx = List.of(charNames).indexOf(chosenChar);
-        Personnage character = occupants.get(charIdx);
+        Npc character = occupants.get(charIdx);
 
-        List<Batiment> targets = village.getBuildings().stream()
-                .filter(b -> b != origin && b.getCapaciteAccueil() > 0)
+        List<Building> targets = village.getBuildings().stream()
+                .filter(b -> b != origin && b.getCapacity() > 0)
                 .toList();
         if (targets.isEmpty()) {
             return;
         }
         String[] targetNames = targets.stream()
                 .map(b -> village.getBuildingName(b) + " [" + getBuildingRole(b) + "] ("
-                        + b.getPersonnages().size() + "/" + b.getCapaciteAccueil() + ")")
+                        + b.getCharacters().size() + "/" + b.getCapacity() + ")")
                 .toArray(String[]::new);
 
         String chosenTarget = (String) JOptionPane.showInputDialog(
@@ -426,7 +426,7 @@ public class VillageFrame extends JFrame implements VillageObserver {
         if (chosenTarget == null) return;
 
         int targetIdx = List.of(targetNames).indexOf(chosenTarget);
-        Batiment destination = targets.get(targetIdx);
+        Building destination = targets.get(targetIdx);
 
         SantaCommand command = new TransferCommand(santa, village, character, origin, destination);
         if (command.execute()) {
@@ -478,7 +478,7 @@ public class VillageFrame extends JFrame implements VillageObserver {
         undoStack.clear();
         log("\n--- Fin du tour " + currentTurn + " ---");
         String output = captureConsole(() -> {
-            village.updateLycanthropeColony(currentTurn);
+            village.updateWerewolfColony(currentTurn);
             village.runRandomEvents();
         });
         if (!output.isBlank()) {
