@@ -93,11 +93,29 @@ Dans *Village*, *foundPackIfReady(Enclosure)* crée une meute dès qu'un mâle e
 
 ## 4. Package *buildings* (Aouad Ikram)
 
-*[Section à relire / compléter par Aouad Ikram si besoin.]*
+### 4.1 Classe mère *Building*
 
-- *Building* : classe abstraite avec superficie, capacité, ouverture (*open*), propreté (*Cleanliness* : *BAD*, *FAIR*, *GOOD*), liste des occupants et activités (*Activity* : *REST*, *EAT*, *WORK*, *ENTERTAIN*, *FANTASTIC_BEHAVIOR*). *welcome(Npc)* vérifie *canWelcome(Npc)*, lance les activités et dégrade le lieu.
-- *buildings.rules* (patron *Composite*) : *AdmissionRule* combine des règles simples (*HumanoidRule*, *CreatureRule*, *SameGenderRule*, *SameSpeciesRule*, etc.) via *AndRule* et *OrRule*.
-- *buildings.types* : *SantaHouse* et *ClockTower* (Singletons), *Storage* (stock de *Food*), *Chalet* (repos non mixte), *Enclosure* (repos créatures + meute *Pack*), *CandyShop* (repas), *Workshop* et *PostOffice* (travail), *MagicSchool* (êtres fantastiques), *Shop* et *Playground* (divertissement).
+La classe abstraite *Building* regroupe les caractéristiques communes aux bâtiments : superficie, capacité, état d'ouverture, propreté (*Cleanliness* : *BAD*, *FAIR*, *GOOD*), occupants et activités (*Activity*). La méthode *welcome(Npc)* vérifie l'admission avec *canWelcome(Npc)*, lance les activités du bâtiment et dégrade sa propreté.
+
+*Tableau 3 – Attributs principaux de Building*
+
+| Attribut | Rôle |
+|---|---|
+| *area*, *capacity* | Superficie et nombre maximal d'occupants |
+| *open* | Indique si le bâtiment peut accueillir des personnages |
+| *cleanliness* | État de propreté : *BAD*, *FAIR* ou *GOOD* |
+| *characters* | Personnages présents dans le bâtiment |
+| *activities* | Activités exécutées lors de l'accueil |
+
+### 4.2 Types de bâtiments et règles d'admission
+
+Les bâtiments spécialisés définissent leurs propres activités et conditions d'accueil : le *Chalet* permet le repos, l'*Enclosure* accueille les créatures et les meutes, tandis que le *Workshop* et le *PostOffice* sont associés au travail. *Storage* gère les aliments. *SantaHouse* et *ClockTower* sont des Singletons.
+
+Le package *buildings.rules* utilise le patron *Composite* : *AdmissionRule* définit une règle, les règles simples comme *HumanoidRule*, *CreatureRule*, *SameGenderRule* et *SameSpeciesRule* vérifient des critères, puis *AndRule* et *OrRule* les combinent.
+
+### 4.3 Contribution sur les lycanthropes
+
+Le package *characters.creatures.werewolves* gère les meutes avec *Pack*, leurs rangs et le couple alpha avec *AlphaCouple*. Les hurlements (*Howl*, *HowlType*) sont transmis aux membres de la meute, avec une réponse possible aux hurlements d'appartenance. *leavePack()* met à jour l'appartenance à la meute ; *transformIntoHuman()* permet au lycanthrope de la quitter pour devenir un humain. Le couple alpha peut être reformé à l'aide de *AlphaCouple.form(...)*.
 
 ## 5. Clôture du projet
 
