@@ -173,8 +173,8 @@ public class Lycanthrope extends Creature implements EtreFantastique {
             throw new IllegalArgumentException("Howl cannot be null");
         }
         if (!isEnVie()) return;
-        if (howl.getSender() == this) return;
         lastHeardHowl = howl;
+        if (howl.getSender() == this) return;
         System.out.println(getNom() + " hears a " + howl.getType()
                 + " howl from " + howl.getSender().getNom());
         if (!howl.isResponse() && howl.getType() == HowlType.BELONGING){
