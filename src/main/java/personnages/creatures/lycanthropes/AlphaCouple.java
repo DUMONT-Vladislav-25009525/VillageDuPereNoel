@@ -11,7 +11,7 @@ public class AlphaCouple extends Couple {
             "Aurore", "Boreal", "Eira", "Fenrir", "Flocon", "Freki", "Givre",
             "Hati", "Luna", "Nox", "Orion", "Runa", "Skoll", "Ulf", "Ylva");
     private static final List<String> OFFSPRING_NAMES_SUFFIXES = List.of(
-           " Nevot", " Martin", " Mickaël", " Snow", " Cold", " Moon", " Raclette", "Cheese", "Fondue");
+           "Nevot", "Martin", "Mickaël", "Snow", "Cold", "Moon", "Raclette", "Cheese", "Fondue");
 
     private final Lycanthrope male;
     private final Lycanthrope female;

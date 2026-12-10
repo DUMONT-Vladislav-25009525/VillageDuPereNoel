@@ -193,7 +193,8 @@ public class Village {
             }
 
             Batiment host = alphaCouple.getMale().getLocalisation();
-            if (host == null || !buildings.contains(host)) {
+            if (host == null || !buildings.contains(host)
+                    || alphaCouple.getFemale().getLocalisation() != host) {
                 continue;
             }
             List<Lycanthrope> litter = reproduceWithRoom(pack, alphaCouple, host);

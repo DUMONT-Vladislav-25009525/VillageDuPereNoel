@@ -52,6 +52,55 @@ class AlphaCoupleTest {
     }
 
     @Test
+    void constructorRejectsSameSexPairs() {
+        Lycanthrope firstMale = createLycanthrope("First male", Sexe.HOMME, 30, 80);
+        Lycanthrope secondMale = createLycanthrope("Second male", Sexe.HOMME, 30, 70);
+        Lycanthrope firstFemale = createLycanthrope("First female", Sexe.FEMME, 30, 80);
+        Lycanthrope secondFemale = createLycanthrope("Second female", Sexe.FEMME, 30, 70);
+
+        assertThrows(IllegalArgumentException.class, () -> new AlphaCouple(firstMale, secondMale));
+        assertThrows(IllegalArgumentException.class, () -> new AlphaCouple(firstFemale, secondFemale));
+    }
+
+    @Test
+    void constructorRejectsNullOrIdenticalMembers() {
+        Lycanthrope member = createLycanthrope("Member", Sexe.HOMME, 30, 80);
+
+        assertThrows(IllegalArgumentException.class, () -> new AlphaCouple(null, member));
+        assertThrows(IllegalArgumentException.class, () -> new AlphaCouple(member, null));
+        assertThrows(IllegalArgumentException.class, () -> new AlphaCouple(member, member));
+    }
+
+    @Test
+    void constructorRejectsMembersFromDifferentPacks() {
+        Pack malePack = new Pack("North");
+        Pack femalePack = new Pack("South");
+        Lycanthrope male = createLycanthrope("Male", Sexe.HOMME, 30, 80);
+        Lycanthrope female = createLycanthrope("Female", Sexe.FEMME, 30, 70);
+        malePack.add(male);
+        femalePack.add(female);
+        malePack.assignRank(male, Rank.ALPHA);
+
+        assertThrows(IllegalArgumentException.class, () -> new AlphaCouple(male, female));
+    }
+
+    @Test
+    void constructorRejectsDeadOrYoungMembers() {
+        Pack pack = new Pack("North");
+        Lycanthrope male = createLycanthrope("Male", Sexe.HOMME, 30, 80);
+        Lycanthrope deadFemale = createLycanthrope("Dead female", Sexe.FEMME, 30, 70);
+        Lycanthrope youngFemale = createLycanthrope("Young female", Sexe.FEMME, 17, 60);
+        pack.add(male);
+        pack.add(deadFemale);
+        pack.add(youngFemale);
+        pack.assignRank(male, Rank.ALPHA);
+        deadFemale.mourir();
+
+        assertThrows(IllegalArgumentException.class, () -> new AlphaCouple(male, deadFemale));
+        assertThrows(IllegalArgumentException.class, () -> new AlphaCouple(male, youngFemale));
+    }
+
+    @Test
     void reconstitutesAfterDominanceWithTheHighestLevelAdultFemale() {
         Pack pack = new Pack("North");
         Lycanthrope oldMale = createLycanthrope("Old male", Sexe.HOMME, 30, 80);
@@ -68,7 +117,7 @@ class AlphaCoupleTest {
         highestLevelFemale.setStrength(100);
         pack.assignRank(newMale, Rank.ALPHA);
 
-        AlphaCouple newCouple = AlphaCouple.form(newMale);
+        AlphaCouple newCouple = oldCouple.reconstituteAfterDominance(newMale);
 
         assertSame(newMale, newCouple.getMale());
         assertSame(highestLevelFemale, newCouple.getFemale());
@@ -116,16 +165,16 @@ class AlphaCoupleTest {
     }
 
     @Test
-    void newbornsAreGammaWhenThePackAlreadyHasGammas() {
+    void newbornsAreGammaWhenThePackAlreadyHasBetas() {
         Pack pack = new Pack("North");
         Lycanthrope male = createLycanthrope("Male", Sexe.HOMME, 30, 80);
         Lycanthrope female = createLycanthrope("Female", Sexe.FEMME, 30, 70);
-        Lycanthrope gamma = createLycanthrope("Gamma", Sexe.FEMME, 30, 40);
+        Lycanthrope beta = createLycanthrope("Beta", Sexe.FEMME, 30, 40);
         pack.add(male);
         pack.add(female);
-        pack.add(gamma);
+        pack.add(beta);
         pack.assignRank(male, Rank.ALPHA);
-        pack.assignRank(gamma, Rank.GAMMA);
+        pack.assignRank(beta, Rank.BETA);
         AlphaCouple couple = AlphaCouple.form(male);
 
         List<Lycanthrope> litter = couple.reproduce();

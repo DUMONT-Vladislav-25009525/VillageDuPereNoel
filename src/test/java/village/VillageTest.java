@@ -113,6 +113,32 @@ class VillageTest {
     }
 
     @Test
+    void separatedAlphaCoupleDoesNotReproduce() {
+        Village village = new Village("North Pole", 5000, 100, 10000, 0, 3);
+        Enclos maleEnclosure = new Enclos(true);
+        Enclos femaleEnclosure = new Enclos(true);
+        assertTrue(village.addBuilding(maleEnclosure));
+        assertTrue(village.addBuilding(femaleEnclosure));
+
+        Pack pack = new Pack("North");
+        Lycanthrope male = new Lycanthrope("Alpha", Sexe.HOMME, 30, 0, 0, 50, false, 80, 0.0);
+        Lycanthrope female = new Lycanthrope("Female", Sexe.FEMME, 30, 0, 0, 50, false, 70, 0.0);
+        pack.add(male);
+        pack.add(female);
+        pack.assignRank(male, Rank.ALPHA);
+        AlphaCouple couple = AlphaCouple.form(male);
+        assertTrue(maleEnclosure.accueillir(male));
+        assertTrue(femaleEnclosure.accueillir(female));
+
+        village.startSimulation(new MenuPereNoel(new Scanner("0\n0\n0\n"), 1));
+
+        assertSame(couple, pack.getAlphaCouple());
+        assertEquals(2, pack.getMembers().size());
+        assertEquals(maleEnclosure, male.getLocalisation());
+        assertEquals(femaleEnclosure, female.getLocalisation());
+    }
+
+    @Test
     void constructorRejectsInvalidParameters() {
         assertThrows(IllegalArgumentException.class, () -> new Village("", 1000, 50, 100, 0));
         assertThrows(IllegalArgumentException.class, () -> new Village("Village", 0, 50, 100, 0));
