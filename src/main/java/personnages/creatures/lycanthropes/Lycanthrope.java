@@ -200,8 +200,12 @@ public class Lycanthrope extends Creature implements EtreFantastique {
     }
 
     public Optional<Human> transform() {
+        return transform(this.random);
+    }
+
+    Optional<Human> transform(Random rng) {
         if (isEnVie()) {
-            if (random.nextDouble() < getTransformationProbability()) {
+            if (rng.nextDouble() < getTransformationProbability()) {
                 return Optional.of(transformIntoHuman());
             }
         }
