@@ -97,4 +97,28 @@ class PackTest {
 
         assertThrows(UnsupportedOperationException.class, () -> pack.getMembers().clear());
     }
+
+    @Test
+    void alphaCoupleCannotBeRemovedWithoutReorganizingAndDisplaysDetails() {
+        Pack pack = new Pack("North");
+        Lycanthrope male = new Lycanthrope("Fenrir", Sexe.HOMME, 30, 0, 0, 10, false);
+        Lycanthrope female = new Lycanthrope("Luna", Sexe.FEMME, 28, 0, 0, 10, false);
+        pack.add(male);
+        pack.add(female);
+
+        pack.setAlphaCouple(male, female);
+        assertTrue(pack.hasAlphaCouple());
+        assertEquals(Rank.ALPHA, male.getRank());
+        assertEquals(Rank.ALPHA, female.getRank());
+
+        assertThrows(IllegalStateException.class, () -> pack.remove(male));
+        assertThrows(IllegalStateException.class, () -> pack.remove(female));
+
+        String details = pack.afficherCaracteristiques();
+        assertTrue(details.contains("North"));
+        assertTrue(details.contains("Fenrir & Luna"));
+
+        pack.clearAlphaCouple();
+        assertTrue(pack.remove(male));
+    }
 }
