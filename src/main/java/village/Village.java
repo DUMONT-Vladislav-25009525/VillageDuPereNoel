@@ -1,27 +1,27 @@
 package village;
 
-import batiments.Batiment;
-import batiments.Proprete;
-import batiments.types.Chalet;
-import batiments.types.Enclos;
-import batiments.types.Reserve;
-import batiments.types.TourHorloge;
-import personnages.Creature;
-import personnages.Humanoide;
-import personnages.Nourriture;
-import personnages.Personnage;
-import personnages.RencontreFunebre;
-import personnages.Sexe;
-import personnages.creatures.lycanthropes.AgeCategory;
-import personnages.creatures.lycanthropes.AlphaCouple;
-import personnages.creatures.lycanthropes.HowlType;
-import personnages.creatures.lycanthropes.Lycanthrope;
-import personnages.creatures.lycanthropes.Pack;
-import personnages.creatures.lycanthropes.Rank;
-import personnages.humanoides.EnfantVisiteur;
-import personnages.humanoides.Farce;
-import personnages.humanoides.Human;
-import personnages.humanoides.Lutin;
+import buildings.Building;
+import buildings.Cleanliness;
+import buildings.types.Chalet;
+import buildings.types.Enclosure;
+import buildings.types.Storage;
+import buildings.types.ClockTower;
+import characters.Creature;
+import characters.Humanoid;
+import characters.Food;
+import characters.Npc;
+import characters.DeadlyEncounter;
+import characters.Gender;
+import characters.creatures.werewolves.AgeCategory;
+import characters.creatures.werewolves.AlphaCouple;
+import characters.creatures.werewolves.HowlType;
+import characters.creatures.werewolves.Werewolf;
+import characters.creatures.werewolves.Pack;
+import characters.creatures.werewolves.Rank;
+import characters.humanoids.VisitingChild;
+import characters.humanoids.Prank;
+import characters.humanoids.Human;
+import characters.humanoids.Elf;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -34,11 +34,11 @@ public class Village {
     private static final int DEFAULT_MAX_TURNS = 25;
 
     private final String name;
-    private final PereNoel pereNoel;
+    private final Santa santa;
     private final double maxArea;
     private final int maxCapacity;
-    private final List<Batiment> buildings;
-    private final Map<Batiment, String> buildingNames;
+    private final List<Building> buildings;
+    private final Map<Building, String> buildingNames;
     private final int victoryThreshold;
     private final int defeatThreshold;
     private final int maxTurns;
@@ -68,7 +68,7 @@ public class Village {
             throw new IllegalArgumentException("Defeat threshold must be lower than victory threshold");
         }
         this.name = name;
-        this.pereNoel = PereNoel.getInstance();
+        this.santa = Santa.getInstance();
         this.maxArea = maxArea;
         this.maxCapacity = maxCapacity;
         this.buildings = new ArrayList<>();
@@ -83,8 +83,8 @@ public class Village {
         return name;
     }
 
-    public PereNoel getPereNoel() {
-        return pereNoel;
+    public Santa getSanta() {
+        return santa;
     }
 
     public double getMaxArea() {
@@ -107,7 +107,7 @@ public class Village {
         return maxTurns;
     }
 
-    public List<Batiment> getBuildings() {
+    public List<Building> getBuildings() {
         return Collections.unmodifiableList(buildings);
     }
 
@@ -127,24 +127,24 @@ public class Village {
         }
     }
 
-    public boolean addBuilding(Batiment building) {
+    public boolean addBuilding(Building building) {
         return addBuilding(building, null);
     }
 
-    public boolean addBuilding(Batiment building, String displayName) {
+    public boolean addBuilding(Building building, String displayName) {
         if (building == null || buildings.contains(building)) {
             return false;
         }
         double currentArea = 0;
         int currentCapacity = 0;
-        for (Batiment b : buildings) {
-            currentArea += b.getSuperficie();
-            currentCapacity += b.getCapaciteAccueil();
+        for (Building b : buildings) {
+            currentArea += b.getArea();
+            currentCapacity += b.getCapacity();
         }
-        if (currentArea + building.getSuperficie() > maxArea) {
+        if (currentArea + building.getArea() > maxArea) {
             return false;
         }
-        if (currentCapacity + building.getCapaciteAccueil() > maxCapacity) {
+        if (currentCapacity + building.getCapacity() > maxCapacity) {
             return false;
         }
         if (displayName != null && !displayName.isBlank()) {
@@ -153,7 +153,7 @@ public class Village {
         return buildings.add(building);
     }
 
-    public String getBuildingName(Batiment building) {
+    public String getBuildingName(Building building) {
         if (building == null) {
             return "";
         }
@@ -162,8 +162,8 @@ public class Village {
 
     public int getCharacterCount() {
         int total = 0;
-        for (Batiment b : buildings) {
-            total += b.getPersonnages().size();
+        for (Building b : buildings) {
+            total += b.getCharacters().size();
         }
         return total;
     }
@@ -178,12 +178,12 @@ public class Village {
             System.out.println("(aucun bâtiment)");
             return;
         }
-        for (Batiment b : buildings) {
-            System.out.println("- " + getBuildingName(b) + " [" + b.getProprete() + "] :");
-            if (b.getPersonnages().isEmpty()) {
+        for (Building b : buildings) {
+            System.out.println("- " + getBuildingName(b) + " [" + b.getCleanliness() + "] :");
+            if (b.getCharacters().isEmpty()) {
                 System.out.println("  (vide)");
             } else {
-                for (Personnage p : b.getPersonnages()) {
+                for (Npc p : b.getCharacters()) {
                     System.out.println("  * " + p);
                 }
             }
@@ -192,11 +192,11 @@ public class Village {
 
     public int calculateTotalMagic() {
         int total = 0;
-        for (Batiment b : buildings) {
-            for (Personnage p : b.getPersonnages()) {
-                int magic = p.getIndicateurMagie();
+        for (Building b : buildings) {
+            for (Npc p : b.getCharacters()) {
+                int magic = p.getMagic();
                 // La magie des enfants visiteurs compte double
-                if (p instanceof EnfantVisiteur) {
+                if (p instanceof VisitingChild) {
                     total += magic * 2;
                 } else {
                     total += magic;
@@ -236,9 +236,9 @@ public class Village {
 
     public void reproducePacks() {
         List<Pack> packs = new ArrayList<>();
-        for (Batiment building : buildings) {
-            for (Personnage character : building.getPersonnages()) {
-                if (character instanceof Lycanthrope lycanthrope && lycanthrope.getPack() != null) {
+        for (Building building : buildings) {
+            for (Npc character : building.getCharacters()) {
+                if (character instanceof Werewolf lycanthrope && lycanthrope.getPack() != null) {
                     Pack pack = lycanthrope.getPack();
                     if (!packs.contains(pack)) {
                         packs.add(pack);
@@ -252,15 +252,15 @@ public class Village {
                 continue;
             }
 
-            Batiment host = alphaCouple.getMale().getLocalisation();
+            Building host = alphaCouple.getMale().getLocation();
             if (host == null || !buildings.contains(host)
-                    || alphaCouple.getFemale().getLocalisation() != host) {
+                    || alphaCouple.getFemale().getLocation() != host) {
                 continue;
             }
-            List<Lycanthrope> litter = reproduceWithRoom(pack, alphaCouple, host);
+            List<Werewolf> litter = reproduceWithRoom(pack, alphaCouple, host);
             int admitted = 0;
-            for (Lycanthrope young : litter) {
-                if (host.accueillir(young) && young.isEnVie()) {
+            for (Werewolf young : litter) {
+                if (host.welcome(young) && young.isAlive()) {
                     admitted++;
                 } else {
                     pack.remove(young);
@@ -273,32 +273,32 @@ public class Village {
         }
     }
 
-    private List<Lycanthrope> reproduceWithRoom(Pack pack, AlphaCouple alphaCouple, Batiment host) {
-        List<Lycanthrope> weakestMembers = pack.getMembers().stream()
-                .filter(member -> member.isEnVie()
+    private List<Werewolf> reproduceWithRoom(Pack pack, AlphaCouple alphaCouple, Building host) {
+        List<Werewolf> weakestMembers = pack.getMembers().stream()
+                .filter(member -> member.isAlive()
                         && member != alphaCouple.getMale()
                         && member != alphaCouple.getFemale()
-                        && member.getLocalisation() == host)
+                        && member.getLocation() == host)
                 .sorted((member1, member2) -> compareByRankThenStrength(member1, member2))
                 .toList();
-        int availablePlaces = Math.max(0, host.getCapaciteAccueil() - host.getNbPersonnages());
-        List<Lycanthrope> litter = alphaCouple.reproduce();
+        int availablePlaces = Math.max(0, host.getCapacity() - host.getCharacterCount());
+        List<Werewolf> litter = alphaCouple.reproduce();
         int membersToMakeSolitary = Math.min(
                 weakestMembers.size(), Math.max(0, litter.size() - availablePlaces));
         for (int index = 0; index < membersToMakeSolitary; index++) {
-            Lycanthrope weakest = weakestMembers.get(index);
-            if (!host.quitter(weakest) || (weakest.getPack() == pack && !pack.remove(weakest))) {
+            Werewolf weakest = weakestMembers.get(index);
+            if (!host.leave(weakest) || (weakest.getPack() == pack && !pack.remove(weakest))) {
                 throw new IllegalStateException("Could not make the weakest pack member solitary");
             }
         }
         int litterPlaces = Math.min(litter.size(), availablePlaces + membersToMakeSolitary);
-        for (Lycanthrope extraYoung : litter.subList(litterPlaces, litter.size())) {
+        for (Werewolf extraYoung : litter.subList(litterPlaces, litter.size())) {
             pack.remove(extraYoung);
         }
         return List.copyOf(litter.subList(0, litterPlaces));
     }
 
-    private static int compareByRankThenStrength(Lycanthrope first, Lycanthrope second) {
+    private static int compareByRankThenStrength(Werewolf first, Werewolf second) {
         Rank firstRank = first.getRank();
         Rank secondRank = second.getRank();
         if (firstRank == null && secondRank != null) {
@@ -314,50 +314,50 @@ public class Village {
     }
 
     public void runRandomEvents() {
-        Nourriture[] foods = Nourriture.values();
-        Farce[] pranks = Farce.values();
+        Food[] foods = Food.values();
+        Prank[] pranks = Prank.values();
 
-        for (Batiment b : buildings) {
-            b.tourDeSimulation();
+        for (Building b : buildings) {
+            b.simulationTurn();
 
-            if (b.getCapaciteAccueil() > 0 && random.nextDouble() < 0.30) {
-                b.salir();
+            if (b.getCapacity() > 0 && random.nextDouble() < 0.30) {
+                b.dirty();
             }
 
-            if (b instanceof Reserve reserve && random.nextDouble() < 0.50) {
-                Nourriture food = foods[random.nextInt(foods.length)];
+            if (b instanceof Storage reserve && random.nextDouble() < 0.50) {
+                Food food = foods[random.nextInt(foods.length)];
                 int qty = 1 + random.nextInt(5);
-                if (reserve.reapprovisionner(food, qty)) {
-                    System.out.println("[Réserve] +" + qty + " " + food.getNom() + " ajouté(s)");
+                if (reserve.restock(food, qty)) {
+                    System.out.println("[Réserve] +" + qty + " " + food.getName() + " ajouté(s)");
                 }
             }
 
-            for (Personnage p : new ArrayList<>(b.getPersonnages())) {
-                if (!p.isEnVie()) {
+            for (Npc p : new ArrayList<>(b.getCharacters())) {
+                if (!p.isAlive()) {
                     continue;
                 }
                 if (random.nextDouble() < 0.35) {
-                    p.setIndicateurFaim(p.getIndicateurFaim() + 5);
-                    if (!p.isEnVie()) {
+                    p.setHunger(p.getHunger() + 5);
+                    if (!p.isAlive()) {
                         continue;
                     }
-                    p.setIndicateurFatigue(p.getIndicateurFatigue() + 5);
-                    if (!p.isEnVie()) {
+                    p.setFatigue(p.getFatigue() + 5);
+                    if (!p.isAlive()) {
                         continue;
                     }
                 }
-                if (p.getIndicateurFaim() >= 80 || p.getIndicateurFatigue() >= 80) {
-                    p.baisserMagie(12);
+                if (p.getHunger() >= 80 || p.getFatigue() >= 80) {
+                    p.decreaseMagic(12);
                 }
                 if (random.nextDouble() < 0.25) {
-                    System.out.println("[Son] " + p.getNom() + " : " + p.emettreSon());
+                    System.out.println("[Son] " + p.getName() + " : " + p.emitSound());
                 }
-                if (p instanceof Lutin lutin && !lutin.isEnRepos() && random.nextDouble() < 0.25) {
-                    Farce prank = pranks[random.nextInt(pranks.length)];
-                    lutin.devenirFarceur();
-                    lutin.faireUneFarce(prank);
-                    System.out.println("[Farce] " + lutin.getNom() + " a fait la farce : " + prank + " !");
-                    lutin.redevenirNormal();
+                if (p instanceof Elf lutin && !lutin.isResting() && random.nextDouble() < 0.25) {
+                    Prank prank = pranks[random.nextInt(pranks.length)];
+                    lutin.becomePrankster();
+                    lutin.playPrank(prank);
+                    System.out.println("[Farce] " + lutin.getName() + " a fait la farce : " + prank + " !");
+                    lutin.becomeNormal();
                 }
             }
 
@@ -366,17 +366,17 @@ public class Village {
         notifyObservers();
     }
 
-    private void grimEncounter(Batiment building) {
+    private void grimEncounter(Building building) {
         if (random.nextDouble() >= 0.15) {
             return;
         }
         List<Creature> predators = new ArrayList<>();
-        List<Humanoide> humanoids = new ArrayList<>();
-        for (Personnage p : building.getPersonnages()) {
-            if (p instanceof Lycanthrope && p.isEnVie() && !p.isEnRepos()) {
+        List<Humanoid> humanoids = new ArrayList<>();
+        for (Npc p : building.getCharacters()) {
+            if (p instanceof Werewolf && p.isAlive() && !p.isResting()) {
                 predators.add((Creature) p);
-            } else if (p instanceof Humanoide && p.isEnVie()) {
-                humanoids.add((Humanoide) p);
+            } else if (p instanceof Humanoid && p.isAlive()) {
+                humanoids.add((Humanoid) p);
             }
         }
         if (predators.isEmpty() || humanoids.isEmpty()) {
@@ -384,30 +384,30 @@ public class Village {
         }
 
         Creature predator = predators.get(random.nextInt(predators.size()));
-        Humanoide victim = humanoids.get(random.nextInt(humanoids.size()));
-        RencontreFunebre encounter = new RencontreFunebre(random);
-        encounter.seDerouler(victim, predator);
-        if (!victim.isEnVie()) {
-            System.out.println("[Rencontre funèbre] " + predator.getNom() + " a dévoré " + victim.getNom()
+        Humanoid victim = humanoids.get(random.nextInt(humanoids.size()));
+        DeadlyEncounter encounter = new DeadlyEncounter(random);
+        encounter.occur(victim, predator);
+        if (!victim.isAlive()) {
+            System.out.println("[Rencontre funèbre] " + predator.getName() + " a dévoré " + victim.getName()
                     + " dans " + getBuildingName(building) + " !");
         }
     }
 
     private void displayAlerts() {
-        for (Batiment b : buildings) {
-            if (b.getProprete() == Proprete.MAUVAIS) {
+        for (Building b : buildings) {
+            if (b.getCleanliness() == Cleanliness.BAD) {
                 System.out.println("[Alerte] " + getBuildingName(b) + " est SALE (MAUVAIS) !");
             }
             boolean hasLycanthrope = false;
             boolean hasHumanoid = false;
-            for (Personnage p : b.getPersonnages()) {
-                if (p instanceof Lycanthrope) hasLycanthrope = true;
-                if (p instanceof Humanoide) hasHumanoid = true;
-                if (p.getIndicateurFaim() >= 80) {
-                    System.out.println("[Alerte] " + p.getNom() + " a très faim (" + p.getIndicateurFaim() + "/100) !");
+            for (Npc p : b.getCharacters()) {
+                if (p instanceof Werewolf) hasLycanthrope = true;
+                if (p instanceof Humanoid) hasHumanoid = true;
+                if (p.getHunger() >= 80) {
+                    System.out.println("[Alerte] " + p.getName() + " a très faim (" + p.getHunger() + "/100) !");
                 }
-                if (p.getIndicateurFatigue() >= 80) {
-                    System.out.println("[Alerte] " + p.getNom() + " est épuisé(e) (" + p.getIndicateurFatigue() + "/100) !");
+                if (p.getFatigue() >= 80) {
+                    System.out.println("[Alerte] " + p.getName() + " est épuisé(e) (" + p.getFatigue() + "/100) !");
                 }
             }
             if (hasLycanthrope && hasHumanoid) {
@@ -416,24 +416,24 @@ public class Village {
         }
     }
 
-    public void startSimulation(MenuPereNoel menu) {
+    public void startSimulation(SantaMenu menu) {
         if (menu == null) {
             throw new IllegalArgumentException("Menu cannot be null");
         }
         System.out.println("==========================================");
         System.out.println("   BIENVENUE DANS LE " + name.toUpperCase());
         System.out.println("==========================================");
-        boolean hadLycanthropes = hasLivingLycanthropes();
+        boolean hadLycanthropes = hasLivingWerewolves();
         int turn = 1;
 
         while (!isGameOver() && turn <= maxTurns) {
-            if (hadLycanthropes && !hasLivingLycanthropes()) {
+            if (hadLycanthropes && !hasLivingWerewolves()) {
                 System.out.println("Plus aucun lycanthrope présent dans le village. Fin de la simulation.");
                 break;
             }
             System.out.println("\n================ Tour " + turn + "/" + maxTurns + " ================");
-            TourHorloge.getInstance().donnerHeure();
-            updateLycanthropeColony(turn);
+            ClockTower.getInstance().tellTime();
+            updateWerewolfColony(turn);
             runRandomEvents();
             System.out.println("Magie : " + formatMagicBar());
             displayAlerts();
@@ -441,7 +441,7 @@ public class Village {
             if (isGameOver()) {
                 break;
             }
-            if (hadLycanthropes && !hasLivingLycanthropes()) {
+            if (hadLycanthropes && !hasLivingWerewolves()) {
                 System.out.println("Plus aucun lycanthrope présent dans le village. Fin de la simulation.");
                 break;
             }
@@ -467,10 +467,10 @@ public class Village {
     /**
      * Checks if at least one living lycanthrope is currently in the village.
      */
-    public boolean hasLivingLycanthropes() {
-        for (Batiment b : buildings) {
-            for (Personnage p : b.getPersonnages()) {
-                if (p instanceof Lycanthrope l && l.isEnVie()) {
+    public boolean hasLivingWerewolves() {
+        for (Building b : buildings) {
+            for (Npc p : b.getCharacters()) {
+                if (p instanceof Werewolf l && l.isAlive()) {
                     return true;
                 }
             }
@@ -482,20 +482,20 @@ public class Village {
      * Founds a new pack in an enclosure without a pack when at least one living adult solitary male
      * and one living adult solitary female are present together.
      */
-    public Pack foundPackIfReady(Enclos enclos) {
+    public Pack foundPackIfReady(Enclosure enclos) {
         if (enclos == null || enclos.getPack() != null) {
             return null;
         }
-        List<Lycanthrope> solitaires = new ArrayList<>();
+        List<Werewolf> solitaires = new ArrayList<>();
         boolean hasAdultMale = false;
         boolean hasAdultFemale = false;
-        for (Personnage p : enclos.getPersonnages()) {
-            if (p instanceof Lycanthrope l && l.isEnVie() && l.getPack() == null) {
+        for (Npc p : enclos.getCharacters()) {
+            if (p instanceof Werewolf l && l.isAlive() && l.getPack() == null) {
                 solitaires.add(l);
                 if (l.getAgeCategory() == AgeCategory.ADULT) {
-                    if (l.getSexe() == Sexe.HOMME) {
+                    if (l.getGender() == Gender.MALE) {
                         hasAdultMale = true;
-                    } else if (l.getSexe() == Sexe.FEMME) {
+                    } else if (l.getGender() == Gender.FEMALE) {
                         hasAdultFemale = true;
                     }
                 }
@@ -506,7 +506,7 @@ public class Village {
         }
         Pack newPack = new Pack("Meute " + getBuildingName(enclos));
         newPack.createHierarchy(solitaires);
-        if (enclos.attacherMeute(newPack)) {
+        if (enclos.attachPack(newPack)) {
             System.out.println("[Meute] Nouvelle meute fondée dans " + getBuildingName(enclos)
                     + " (" + solitaires.size() + " membres).");
             return newPack;
@@ -518,9 +518,9 @@ public class Village {
      * Runs one full colony turn across all enclosures and packs:
      * pack foundation, seasonal reproduction, hierarchy evolution, aging, howls, and transformations.
      */
-    public void updateLycanthropeColony(int turn) {
-        for (Batiment b : buildings) {
-            if (b instanceof Enclos enclos) {
+    public void updateWerewolfColony(int turn) {
+        for (Building b : buildings) {
+            if (b instanceof Enclosure enclos) {
                 foundPackIfReady(enclos);
             }
         }
@@ -534,22 +534,22 @@ public class Village {
                 continue;
             }
             if (turn > MATING_START) {
-                List<Lycanthrope> snapshot = new ArrayList<>(pack.getMembers());
+                List<Werewolf> snapshot = new ArrayList<>(pack.getMembers());
                 if (snapshot.size() >= 2 && random.nextDouble() < DOMINATION_CHANCE) {
-                    Lycanthrope aggressor = snapshot.get(random.nextInt(snapshot.size()));
-                    Lycanthrope target = snapshot.get(random.nextInt(snapshot.size()));
-                    if (aggressor != target && aggressor.isEnVie() && target.isEnVie()) {
+                    Werewolf aggressor = snapshot.get(random.nextInt(snapshot.size()));
+                    Werewolf target = snapshot.get(random.nextInt(snapshot.size()));
+                    if (aggressor != target && aggressor.isAlive() && target.isAlive()) {
                         pack.attemptDomination(aggressor, target);
                     }
                 }
                 pack.decreaseRanks();
                 pack.declareOmegas();
             }
-            for (Lycanthrope member : new ArrayList<>(pack.getMembers())) {
+            for (Werewolf member : new ArrayList<>(pack.getMembers())) {
                 if (pack.isDissolved()) {
                     break;
                 }
-                if (!member.isEnVie()) {
+                if (!member.isAlive()) {
                     continue;
                 }
                 if (turn > MATING_START && member.getRank() == Rank.OMEGA
@@ -581,20 +581,20 @@ public class Village {
             return;
         }
         for (Pack pack : packs) {
-            pack.afficher();
+            pack.display();
         }
     }
 
     private List<Pack> collectActivePacks() {
         List<Pack> packs = new ArrayList<>();
-        for (Batiment building : buildings) {
-            if (building instanceof Enclos enclos && enclos.getPack() != null
+        for (Building building : buildings) {
+            if (building instanceof Enclosure enclos && enclos.getPack() != null
                     && !enclos.getPack().isDissolved() && !packs.contains(enclos.getPack())) {
                 packs.add(enclos.getPack());
                 continue;
             }
-            for (Personnage occupant : building.getPersonnages()) {
-                if (occupant instanceof Lycanthrope l && l.getPack() != null
+            for (Npc occupant : building.getCharacters()) {
+                if (occupant instanceof Werewolf l && l.getPack() != null
                         && !l.getPack().isDissolved() && !packs.contains(l.getPack())) {
                     packs.add(l.getPack());
                 }
@@ -604,9 +604,9 @@ public class Village {
     }
 
     private void welcomeTransformedHuman(Human human) {
-        System.out.println("[Transformation] " + human.getNom() + " s'est transformé en humain !");
-        for (Batiment b : buildings) {
-            if (b instanceof Chalet && b.estOuvert() && b.accueillir(human)) {
+        System.out.println("[Transformation] " + human.getName() + " s'est transformé en humain !");
+        for (Building b : buildings) {
+            if (b instanceof Chalet && b.isOpen() && b.welcome(human)) {
                 return;
             }
         }

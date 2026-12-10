@@ -1,20 +1,20 @@
 package village;
 
-import batiments.Batiment;
-import personnages.Personnage;
+import buildings.Building;
+import characters.Npc;
 
 /**
  * Command moving a character between two buildings with undo support.
  */
 public class TransferCommand implements SantaCommand {
-    private final PereNoel santa;
+    private final Santa santa;
     private final Village village;
-    private final Personnage character;
-    private final Batiment origin;
-    private final Batiment destination;
+    private final Npc character;
+    private final Building origin;
+    private final Building destination;
     private boolean executed;
 
-    public TransferCommand(PereNoel santa, Village village, Personnage character, Batiment origin, Batiment destination) {
+    public TransferCommand(Santa santa, Village village, Npc character, Building origin, Building destination) {
         this.santa = santa;
         this.village = village;
         this.character = character;
@@ -36,7 +36,7 @@ public class TransferCommand implements SantaCommand {
         if (!executed) {
             return;
         }
-        if (destination.getPersonnages().contains(character)) {
+        if (destination.getCharacters().contains(character)) {
             santa.transferCharacter(character, destination, origin);
         }
         executed = false;
@@ -44,6 +44,6 @@ public class TransferCommand implements SantaCommand {
 
     @Override
     public String getDescription() {
-        return character.getNom() + " -> " + village.getBuildingName(destination);
+        return character.getName() + " -> " + village.getBuildingName(destination);
     }
 }

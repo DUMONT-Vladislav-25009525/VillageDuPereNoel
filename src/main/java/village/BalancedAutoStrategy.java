@@ -1,16 +1,17 @@
 package village;
 
-import batiments.Batiment;
-import batiments.types.*;
-import personnages.Humanoide;
-import personnages.Personnage;
-import personnages.creatures.BonhommeDeNeige;
-import personnages.creatures.lycanthropes.Lycanthrope;
-import personnages.humanoides.ElfePostier;
-import personnages.humanoides.EnfantVisiteur;
-import personnages.humanoides.FeeDeNoel;
-import personnages.humanoides.Lutin;
-import personnages.interfaces.EtreFantastique;
+import buildings.Building;
+import buildings.Cleanliness;
+import buildings.types.*;
+import characters.Humanoid;
+import characters.Npc;
+import characters.creatures.Snowman;
+import characters.creatures.werewolves.Werewolf;
+import characters.humanoids.PostmanElf;
+import characters.humanoids.VisitingChild;
+import characters.humanoids.ChristmasFairy;
+import characters.humanoids.Elf;
+import characters.interfaces.FantasticBeing;
 
 /**
  * Cautious strategy: saves characters in danger first, separates wolves, then maximizes magic.
@@ -23,27 +24,27 @@ public class BalancedAutoStrategy implements AutoPlayStrategy {
     }
 
     @Override
-    public SantaCommand chooseNextAction(Village village, PereNoel santa) {
-        Batiment candyShop = findBuilding(village, Confiserie.class);
-        Batiment playground = findBuilding(village, AireDeJeux.class);
-        Batiment workshop = findBuilding(village, Atelier.class);
-        Batiment postOffice = findBuilding(village, BureauPoste.class);
-        Batiment boutique = findBuilding(village, Boutique.class);
-        Batiment magicSchool = findBuilding(village, EcoleMagie.class);
+    public SantaCommand chooseNextAction(Village village, Santa santa) {
+        Building candyShop = findBuilding(village, CandyShop.class);
+        Building playground = findBuilding(village, Playground.class);
+        Building workshop = findBuilding(village, Workshop.class);
+        Building postOffice = findBuilding(village, PostOffice.class);
+        Building boutique = findBuilding(village, Shop.class);
+        Building magicSchool = findBuilding(village, MagicSchool.class);
 
         // 1. Save characters in immediate danger
-        for (Batiment origin : village.getBuildings()) {
-            for (Personnage p : origin.getPersonnages()) {
-                if (!p.isEnVie()) continue;
-                if (p instanceof BonhommeDeNeige s && !(origin instanceof AireDeJeux) && s.getFraicheur() <= 40
+        for (Building origin : village.getBuildings()) {
+            for (Npc p : origin.getCharacters()) {
+                if (!p.isAlive()) continue;
+                if (p instanceof Snowman s && !(origin instanceof Playground) && s.getFreshness() <= 40
                         && playground != null && origin != playground) {
                     return new TransferCommand(santa, village, p, origin, playground);
                 }
-                if (p.getIndicateurFaim() >= 70 && candyShop != null && origin != candyShop) {
+                if (p.getHunger() >= 70 && candyShop != null && origin != candyShop) {
                     return new TransferCommand(santa, village, p, origin, candyShop);
                 }
-                if (p.getIndicateurFatigue() >= 70) {
-                    Batiment rest = findRestBuilding(village, p, origin);
+                if (p.getFatigue() >= 70) {
+                    Building rest = findRestBuilding(village, p, origin);
                     if (rest != null) {
                         return new TransferCommand(santa, village, p, origin, rest);
                     }
@@ -52,36 +53,43 @@ public class BalancedAutoStrategy implements AutoPlayStrategy {
         }
 
         // 2. Separate humanoids from wolves
-        for (Batiment origin : village.getBuildings()) {
-            boolean hasWolf = origin.getPersonnages().stream().anyMatch(p -> p instanceof Lycanthrope);
+        for (Building origin : village.getBuildings()) {
+            boolean hasWolf = origin.getCharacters().stream().anyMatch(p -> p instanceof Werewolf);
             if (!hasWolf) continue;
-            for (Personnage p : origin.getPersonnages()) {
-                if (p instanceof Humanoide && candyShop != null && origin != candyShop) {
+            for (Npc p : origin.getCharacters()) {
+                if (p instanceof Humanoid && candyShop != null && origin != candyShop) {
                     return new TransferCommand(santa, village, p, origin, candyShop);
                 }
             }
         }
 
+        // 2b. Clean empty buildings in BAD cleanliness state
+        for (Building b : village.getBuildings()) {
+            if (b.getCleanliness() == Cleanliness.BAD && b.getCharacterCount() == 0 && b.canBeMaintained()) {
+                return new MaintainCommand(santa, village, b);
+            }
+        }
+
         // 3. Send rested/fed workers to magic-generating buildings
-        for (Batiment origin : village.getBuildings()) {
-            if (origin instanceof Atelier || origin instanceof BureauPoste
-                    || origin instanceof Boutique || origin instanceof EcoleMagie) {
+        for (Building origin : village.getBuildings()) {
+            if (origin instanceof Workshop || origin instanceof PostOffice
+                    || origin instanceof Shop || origin instanceof MagicSchool) {
                 continue;
             }
-            for (Personnage p : origin.getPersonnages()) {
-                if (!p.isEnVie() || p.getIndicateurFaim() >= 60 || p.getIndicateurFatigue() >= 60) {
+            for (Npc p : origin.getCharacters()) {
+                if (!p.isAlive() || p.getHunger() >= 60 || p.getFatigue() >= 60) {
                     continue;
                 }
-                if (p instanceof EnfantVisiteur && boutique != null && origin != boutique) {
+                if (p instanceof VisitingChild && boutique != null && origin != boutique) {
                     return new TransferCommand(santa, village, p, origin, boutique);
                 }
-                if ((p instanceof Lutin || p instanceof FeeDeNoel) && workshop != null && origin != workshop) {
+                if ((p instanceof Elf || p instanceof ChristmasFairy) && workshop != null && origin != workshop) {
                     return new TransferCommand(santa, village, p, origin, workshop);
                 }
-                if (p instanceof ElfePostier && postOffice != null && origin != postOffice) {
+                if (p instanceof PostmanElf && postOffice != null && origin != postOffice) {
                     return new TransferCommand(santa, village, p, origin, postOffice);
                 }
-                if (p instanceof EtreFantastique && !(p instanceof Lycanthrope)
+                if (p instanceof FantasticBeing && !(p instanceof Werewolf)
                         && magicSchool != null && origin != magicSchool) {
                     return new TransferCommand(santa, village, p, origin, magicSchool);
                 }
@@ -90,20 +98,20 @@ public class BalancedAutoStrategy implements AutoPlayStrategy {
         return null;
     }
 
-    private Batiment findBuilding(Village village, Class<? extends Batiment> type) {
-        for (Batiment b : village.getBuildings()) {
-            if (type.isInstance(b) && b.estOuvert() && b.getPersonnages().size() < b.getCapaciteAccueil()) {
+    private Building findBuilding(Village village, Class<? extends Building> type) {
+        for (Building b : village.getBuildings()) {
+            if (type.isInstance(b) && b.isOpen() && b.getCharacters().size() < b.getCapacity()) {
                 return b;
             }
         }
         return null;
     }
 
-    private Batiment findRestBuilding(Village village, Personnage p, Batiment origin) {
-        Class<? extends Batiment> targetType = (p instanceof Humanoide) ? Chalet.class : Enclos.class;
-        for (Batiment b : village.getBuildings()) {
-            if (targetType.isInstance(b) && b != origin && b.estOuvert()
-                    && b.getPersonnages().size() < b.getCapaciteAccueil()) {
+    private Building findRestBuilding(Village village, Npc p, Building origin) {
+        Class<? extends Building> targetType = (p instanceof Humanoid) ? Chalet.class : Enclosure.class;
+        for (Building b : village.getBuildings()) {
+            if (targetType.isInstance(b) && b != origin && b.isOpen()
+                    && b.getCharacters().size() < b.getCapacity()) {
                 return b;
             }
         }

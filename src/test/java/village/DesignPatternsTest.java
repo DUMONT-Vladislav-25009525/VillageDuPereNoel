@@ -1,13 +1,13 @@
 package village;
 
-import batiments.types.Atelier;
-import batiments.types.Boutique;
-import batiments.types.Confiserie;
-import batiments.types.EcoleMagie;
+import buildings.types.Workshop;
+import buildings.types.Shop;
+import buildings.types.CandyShop;
+import buildings.types.MagicSchool;
 import org.junit.jupiter.api.Test;
-import personnages.Sexe;
-import personnages.creatures.Renne;
-import personnages.humanoides.Lutin;
+import characters.Gender;
+import characters.creatures.Reindeer;
+import characters.humanoids.Elf;
 
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -33,76 +33,76 @@ class DesignPatternsTest {
     @Test
     void transferCommandExecutesAndUndoesTransfer() {
         Village village = new Village("Pôle Nord", 5000, 200, 500, 0);
-        Atelier workshop = new Atelier();
-        Boutique shop = new Boutique();
-        workshop.ouvrir();
-        shop.ouvrir();
+        Workshop workshop = new Workshop();
+        Shop shop = new Shop();
+        workshop.open();
+        shop.open();
         village.addBuilding(workshop, "Atelier");
         village.addBuilding(shop, "Boutique");
 
-        Lutin alix = new Lutin("Alix", Sexe.FEMME, 25, 0, 0, 10, false);
-        workshop.accueillir(alix);
+        Elf alix = new Elf("Alix", Gender.FEMALE, 25, 0, 0, 10, false);
+        workshop.welcome(alix);
 
-        SantaCommand command = new TransferCommand(PereNoel.getInstance(), village, alix, workshop, shop);
+        SantaCommand command = new TransferCommand(Santa.getInstance(), village, alix, workshop, shop);
         assertTrue(command.execute());
-        assertTrue(shop.getPersonnages().contains(alix));
-        assertFalse(workshop.getPersonnages().contains(alix));
+        assertTrue(shop.getCharacters().contains(alix));
+        assertFalse(workshop.getCharacters().contains(alix));
 
         command.undo();
-        assertTrue(workshop.getPersonnages().contains(alix));
-        assertFalse(shop.getPersonnages().contains(alix));
+        assertTrue(workshop.getCharacters().contains(alix));
+        assertFalse(shop.getCharacters().contains(alix));
     }
 
     @Test
     void autoPlayStrategiesChooseAppropriateActions() {
         Village village = new Village("Pôle Nord", 5000, 200, 500, 0);
-        Confiserie candyShop = new Confiserie();
-        Atelier workshop = new Atelier();
-        candyShop.ouvrir();
-        workshop.ouvrir();
+        CandyShop candyShop = new CandyShop();
+        Workshop workshop = new Workshop();
+        candyShop.open();
+        workshop.open();
         village.addBuilding(candyShop, "Confiserie");
         village.addBuilding(workshop, "Atelier");
 
-        Lutin hungryLutin = new Lutin("Alix", Sexe.FEMME, 25, 85, 0, 10, false);
-        workshop.accueillir(hungryLutin);
+        Elf hungryLutin = new Elf("Alix", Gender.FEMALE, 25, 85, 0, 10, false);
+        workshop.welcome(hungryLutin);
 
         AutoPlayStrategy balanced = new BalancedAutoStrategy();
-        SantaCommand saveCmd = balanced.chooseNextAction(village, PereNoel.getInstance());
+        SantaCommand saveCmd = balanced.chooseNextAction(village, Santa.getInstance());
         assertNotNull(saveCmd);
         assertTrue(saveCmd.execute());
-        assertTrue(candyShop.getPersonnages().contains(hungryLutin));
+        assertTrue(candyShop.getCharacters().contains(hungryLutin));
 
         Village speedrunVillage = new Village("Pôle Nord", 5000, 200, 500, 0);
-        Confiserie candy2 = new Confiserie();
-        Atelier workshop2 = new Atelier();
-        candy2.ouvrir();
-        workshop2.ouvrir();
+        CandyShop candy2 = new CandyShop();
+        Workshop workshop2 = new Workshop();
+        candy2.open();
+        workshop2.open();
         speedrunVillage.addBuilding(candy2, "Confiserie");
         speedrunVillage.addBuilding(workshop2, "Atelier");
 
-        Lutin restedLutin = new Lutin("Balthazar", Sexe.HOMME, 30, 0, 0, 10, false);
-        candy2.accueillir(restedLutin);
+        Elf restedLutin = new Elf("Balthazar", Gender.MALE, 30, 0, 0, 10, false);
+        candy2.welcome(restedLutin);
         AutoPlayStrategy speedrun = new SpeedrunAutoStrategy();
-        SantaCommand workCmd = speedrun.chooseNextAction(speedrunVillage, PereNoel.getInstance());
+        SantaCommand workCmd = speedrun.chooseNextAction(speedrunVillage, Santa.getInstance());
         assertNotNull(workCmd);
         assertTrue(workCmd.execute());
-        assertTrue(workshop2.getPersonnages().contains(restedLutin));
+        assertTrue(workshop2.getCharacters().contains(restedLutin));
     }
 
     @Test
     void strategiesDoNotSendNonFantasticCharactersToMagicSchool() {
         Village village = new Village("Pôle Nord", 5000, 200, 500, 0);
-        Confiserie candyShop = new Confiserie();
-        EcoleMagie magicSchool = new EcoleMagie();
-        candyShop.ouvrir();
-        magicSchool.ouvrir();
+        CandyShop candyShop = new CandyShop();
+        MagicSchool magicSchool = new MagicSchool();
+        candyShop.open();
+        magicSchool.open();
         village.addBuilding(candyShop, "Confiserie");
         village.addBuilding(magicSchool, "École de Magie");
 
-        Renne reindeer = new Renne("Rudolph", Sexe.HOMME, 6, 0, 0, 10, false);
-        candyShop.accueillir(reindeer);
+        Reindeer reindeer = new Reindeer("Rudolph", Gender.MALE, 6, 0, 0, 10, false);
+        candyShop.welcome(reindeer);
 
-        assertNull(new BalancedAutoStrategy().chooseNextAction(village, PereNoel.getInstance()));
-        assertNull(new SpeedrunAutoStrategy().chooseNextAction(village, PereNoel.getInstance()));
+        assertNull(new BalancedAutoStrategy().chooseNextAction(village, Santa.getInstance()));
+        assertNull(new SpeedrunAutoStrategy().chooseNextAction(village, Santa.getInstance()));
     }
 }

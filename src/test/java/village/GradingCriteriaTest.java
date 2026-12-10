@@ -1,9 +1,9 @@
 package village;
 
 import org.junit.jupiter.api.Test;
-import personnages.Creature;
-import personnages.Humanoide;
-import personnages.Personnage;
+import characters.Creature;
+import characters.Humanoid;
+import characters.Npc;
 
 import java.util.Iterator;
 import java.util.concurrent.CountDownLatch;
@@ -15,11 +15,11 @@ class GradingCriteriaTest {
 
     @Test
     void personnageHierarchyIsSealedToHumanoideAndCreature() {
-        assertTrue(Personnage.class.isSealed());
-        Class<?>[] permitted = Personnage.class.getPermittedSubclasses();
+        assertTrue(Npc.class.isSealed());
+        Class<?>[] permitted = Npc.class.getPermittedSubclasses();
         assertNotNull(permitted);
         assertEquals(2, permitted.length);
-        assertTrue(permitted[0] == Humanoide.class || permitted[1] == Humanoide.class);
+        assertTrue(permitted[0] == Humanoid.class || permitted[1] == Humanoid.class);
         assertTrue(permitted[0] == Creature.class || permitted[1] == Creature.class);
     }
 
