@@ -7,6 +7,7 @@ import java.util.List;
 public class Pack {
     private final String name;
     private final List<Lycanthrope> members = new ArrayList<>();
+    private AlphaCouple alphaCouple;
 
     public Pack(String name) {
         if (name == null || name.isBlank()) {
@@ -21,6 +22,14 @@ public class Pack {
 
     public List<Lycanthrope> getMembers() {
         return Collections.unmodifiableList(members);
+    }
+
+    public AlphaCouple getAlphaCouple() {
+        return alphaCouple;
+    }
+
+    void setAlphaCouple(AlphaCouple alphaCouple) {
+        this.alphaCouple = alphaCouple;
     }
 
     public boolean add(Lycanthrope lycanthrope) {
@@ -49,6 +58,10 @@ public class Pack {
     public boolean remove(Lycanthrope lycanthrope) {
         if (!members.remove(lycanthrope)) {
             return false;
+        }
+        if (alphaCouple != null
+                && (alphaCouple.getMale() == lycanthrope || alphaCouple.getFemale() == lycanthrope)) {
+            alphaCouple = null;
         }
         lycanthrope.setPack(null);
         return true;

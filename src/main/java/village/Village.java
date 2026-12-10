@@ -4,6 +4,9 @@ import batiments.Batiment;
 import personnages.Creature;
 import personnages.Humanoide;
 import personnages.Personnage;
+import personnages.creatures.AlphaCouple;
+import personnages.creatures.Lycanthrope;
+import personnages.creatures.Pack;
 import personnages.humanoides.EnfantVisiteur;
 
 import java.util.ArrayList;
@@ -23,6 +26,9 @@ public class Village {
     private final int defeatThreshold;
     private final int maxTurns;
     private final Random random;
+    private static final int YEAR_LENGTH = 12;
+    private static final int MATING_START = 3;
+    private static final int MATING_DURATION = 3;
 
     public Village(String name, double maxArea, int maxCapacity, int victoryThreshold, int defeatThreshold) {
         this(name, maxArea, maxCapacity, victoryThreshold, defeatThreshold, DEFAULT_MAX_TURNS);
@@ -158,6 +164,33 @@ public class Village {
         return isVictory() || isDefeat();
     }
 
+    static boolean isMatingSeason(int turn) {
+        int position = turn % YEAR_LENGTH;
+        return position >= MATING_START && position < MATING_START + MATING_DURATION;
+    }
+
+    private void reproducePacks() {
+        List<Pack> packs = new ArrayList<>();
+        for (Batiment building : buildings) {
+            for (Personnage character : building.getPersonnages()) {
+                if (character instanceof Lycanthrope lycanthrope && lycanthrope.getPack() != null) {
+                    Pack pack = lycanthrope.getPack();
+                    if (!packs.contains(pack)) {
+                        packs.add(pack);
+                    }
+                }
+            }
+        }
+        for (Pack pack : packs) {
+            AlphaCouple alphaCouple = pack.getAlphaCouple();
+            if (alphaCouple != null) {
+                List<Lycanthrope> litter = alphaCouple.reproduce();
+                System.out.println("[Birth] " + litter.size() + " young lycanthrope(s) in pack "
+                    + pack.getName() + ".");
+            }
+        }
+    }
+
     public void runRandomEvents() {
         for (Batiment b : buildings) {
             b.tourDeSimulation();
@@ -231,6 +264,9 @@ public class Village {
 
         while (!isGameOver() && turn <= maxTurns) {
             System.out.println("\n=== Tour " + turn + "/" + maxTurns + " ===");
+            if (turn % YEAR_LENGTH == MATING_START) {
+                reproducePacks();
+            }
             runRandomEvents();
 
             if (isGameOver()) {

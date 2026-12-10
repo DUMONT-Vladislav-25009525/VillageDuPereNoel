@@ -16,6 +16,16 @@ import static org.junit.jupiter.api.Assertions.*;
 class VillageTest {
 
     @Test
+    void matingSeasonLastsThreeTurnsPerYear() {
+        assertFalse(Village.isMatingSeason(2));
+        assertTrue(Village.isMatingSeason(3));
+        assertTrue(Village.isMatingSeason(4));
+        assertTrue(Village.isMatingSeason(5));
+        assertFalse(Village.isMatingSeason(6));
+        assertTrue(Village.isMatingSeason(15));
+    }
+
+    @Test
     void constructorRejectsInvalidParameters() {
         assertThrows(IllegalArgumentException.class, () -> new Village("", 1000, 50, 100, 0));
         assertThrows(IllegalArgumentException.class, () -> new Village("Village", 0, 50, 100, 0));
