@@ -12,7 +12,7 @@
 - **characters.creatures.werewolves** : `AgeCategory` (enum), `AgeCategoryTest` (class), `AlphaCouple` (class), `AlphaCoupleTest` (class), `Couple` (class), `Howl` (class), `HowlTest` (class), `HowlType` (enum), `HowlTypeTest` (class), `Pack` (class), `PackHierarchyTest` (class), `PackTest` (class), `Rank` (enum), `RankTest` (class), `Werewolf` (class), `WerewolfTest` (class)
 - **characters.humanoids** : `ChristmasFairy` (class), `Elf` (class), `Human` (class), `PostmanElf` (class), `Prank` (enum), `VisitingChild` (class)
 - **characters.interfaces** : `Entertainable` (interface), `FantasticBeing` (interface), `Worker` (interface)
-- **village** : `AutoPlayStrategy` (interface), `AutoPlayTest` (class), `BalancedAutoStrategy` (class), `DesignPatternsTest` (class), `GradingCriteriaTest` (class), `MaintainCommand` (class), `Santa` (class), `SantaCommand` (interface), `SantaMenu` (class), `SantaMenuTest` (class), `SantaTest` (class), `SimulationException` (class), `SimulationIntegrationTest` (class), `SpeedrunAutoStrategy` (class), `TransferCommand` (class), `Village` (class), `VillageClockThread` (class), `VillageFrame` (class), `VillageObserver` (interface), `VillageTest` (class), `WerewolfColonyTest` (class)
+- **village** : `AutoPlayStrategy` (interface), `AutoPlayTest` (class), `BalancedAutoStrategy` (class), `DesignPatternsTest` (class), `GradingCriteriaTest` (class), `MaintainCommand` (class), `Santa` (class), `SantaCommand` (interface), `SantaMenu` (class), `SantaMenuTest` (class), `SantaTest` (class), `SimulationException` (class), `SimulationIntegrationTest` (class), `SmartAutoStrategy` (class), `SpeedrunAutoStrategy` (class), `TransferCommand` (class), `Village` (class), `VillageClockThread` (class), `VillageFrame` (class), `VillageObserver` (interface), `VillageTest` (class), `WerewolfColonyTest` (class)
 
 ## Diagramme de classes actuel
 
@@ -66,6 +66,7 @@ classDiagram
         #Building(double area, int capacity, List~Activity~ activities, List~AdmissionRule~ rules)
         -isAdmitted(Npc p) boolean
         -executeActivities(Npc p) void
+        +canWelcome(Npc p) boolean
         +welcome(Npc p) boolean
         +transfer(Npc p, Building destination) boolean
         +simulationTurn() void
@@ -686,11 +687,12 @@ classDiagram
         ~maintainCommandRejectsNullArguments() void
         ~balancedStrategyPrioritizesCleaningEmptyBadBuildingBeforeWork() void
         ~speedrunStrategyMovesElfToWorkshopAndReachesVictory() void
+        ~smartStrategyWinsMainVillageScenario() void
     }
     class BalancedAutoStrategy {
         +getName() String
         +chooseNextAction(Village village, Santa santa) SantaCommand
-        -findBuilding(Village village, Class~? extends Building~ type) Building
+        -findBuilding(Village village, Class~? extends Building~ type, Npc candidate) Building
         -findRestBuilding(Village village, Npc p, Building origin) Building
     }
     class DesignPatternsTest {
@@ -759,6 +761,13 @@ classDiagram
         ~mortParFaimDansUnBatimentEvinceLePersonnageEtPermetLEntretien() void
         ~entreeEnChaletAvecFaimCritiqueTueSansPlanterLaSuiteDesActivites() void
         ~runRandomEventsSupporteLaMortParFaimOuFatigue() void
+    }
+    class SmartAutoStrategy {
+        +getName() String
+        +chooseNextAction(Village village, Santa santa) SantaCommand
+        -findBestMagicBuilding(Village village, Building origin, Npc p) Building
+        -findBestTarget(Village village, Class~? extends Building~ type, Building origin, Npc p) Building
+        -findBestRestTarget(Village village, Building origin, Npc p) Building
     }
     class SpeedrunAutoStrategy {
         +getName() String
@@ -936,6 +945,7 @@ classDiagram
     AdmissionRule <|.. SameSpeciesRule
     AndRule o-- AdmissionRule
     AutoPlayStrategy <|.. BalancedAutoStrategy
+    AutoPlayStrategy <|.. SmartAutoStrategy
     AutoPlayStrategy <|.. SpeedrunAutoStrategy
     Building --> Cleanliness
     Building <|-- CandyShop
