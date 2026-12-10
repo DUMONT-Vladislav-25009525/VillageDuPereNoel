@@ -6,7 +6,8 @@ import personnages.Humanoide;
 import personnages.Personnage;
 
 import java.util.Iterator;
-import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -43,17 +44,16 @@ class GradingCriteriaTest {
 
     @Test
     void villageClockThreadTicksAndStopsCleanly() throws InterruptedException {
-        AtomicInteger ticks = new AtomicInteger(0);
-        VillageClockThread clock = new VillageClockThread(15, ticks::incrementAndGet);
+        CountDownLatch latch = new CountDownLatch(1);
+        VillageClockThread clock = new VillageClockThread(15, latch::countDown);
         assertTrue(clock.isDaemon());
 
         clock.start();
-        Thread.sleep(65);
+        assertTrue(latch.await(1, TimeUnit.SECONDS));
         clock.stopClock();
         clock.join(500);
 
         assertFalse(clock.isRunning());
-        assertTrue(ticks.get() >= 1);
         assertThrows(SimulationException.class, () -> new VillageClockThread(0, () -> {}));
     }
 }

@@ -21,18 +21,21 @@ public class VillageClockThread extends Thread {
     @Override
     public void run() {
         running = true;
-        while (running && !isInterrupted()) {
-            try {
-                Thread.sleep(intervalMs);
-                if (running) {
-                    onTick.run();
+        try {
+            while (running && !isInterrupted()) {
+                try {
+                    Thread.sleep(intervalMs);
+                    if (running) {
+                        onTick.run();
+                    }
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    break;
                 }
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-                break;
             }
+        } finally {
+            running = false;
         }
-        running = false;
     }
 
     public void stopClock() {

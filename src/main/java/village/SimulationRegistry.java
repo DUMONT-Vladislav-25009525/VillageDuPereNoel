@@ -1,5 +1,6 @@
 package village;
 
+import java.util.Collections;
 import java.util.Iterator;
 import java.util.LinkedHashSet;
 import java.util.Set;
@@ -53,6 +54,6 @@ public class SimulationRegistry<T> implements Iterable<T> {
 
     @Override
     public Iterator<T> iterator() {
-        return elements.iterator();
+        return Collections.unmodifiableSet(elements).iterator();
     }
 }
