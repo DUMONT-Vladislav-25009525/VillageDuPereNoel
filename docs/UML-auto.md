@@ -4,15 +4,15 @@
 
 ## Vue d'ensemble par package (actuel)
 - **(default)** : `Main` (class)
-- **batiments** : `Activite` (enum), `ActiviteTest` (class), `AdmissionTest` (class), `Batiment` (class), `BatimentTest` (class), `EnclosPackTest` (class), `Proprete` (enum), `ReserveTest` (class)
-- **batiments.regles** : `RegleAdmission` (interface), `RegleCreature` (class), `RegleDivertissant` (class), `RegleElfePostier` (class), `RegleEt` (class), `RegleFantastique` (class), `RegleHumanoide` (class), `RegleMemeEspece` (class), `RegleMemeSexe` (class), `RegleOu` (class), `RegleTous` (class)
-- **batiments.types** : `AireDeJeux` (class), `Atelier` (class), `Boutique` (class), `BureauPoste` (class), `Chalet` (class), `Confiserie` (class), `EcoleMagie` (class), `Enclos` (class), `MaisonPereNoel` (class), `Reserve` (class), `TourHorloge` (class)
-- **personnages** : `Bruyance` (enum), `BruyanceTest` (class), `Creature` (class), `CreatureDevorerTest` (class), `Humanoide` (class), `LutinFarceurTest` (class), `Nourriture` (enum), `PersonnageTest` (class), `RencontreFunebre` (class), `RencontreFunebreTest` (class), `Sexe` (enum), `SousClassesPersonnageTest` (class)
-- **personnages.creatures** : `BonhommeDeNeige` (class), `EspritDuNord` (class), `Renne` (class)
-- **personnages.creatures.lycanthropes** : `AgeCategory` (enum), `AgeCategoryTest` (class), `AlphaCouple` (class), `AlphaCoupleTest` (class), `Couple` (class), `Howl` (class), `HowlTest` (class), `HowlType` (enum), `HowlTypeTest` (class), `Lycanthrope` (class), `LycanthropeTest` (class), `Pack` (class), `PackHierarchyTest` (class), `PackTest` (class), `Rank` (enum), `RankTest` (class)
-- **personnages.humanoides** : `ElfePostier` (class), `EnfantVisiteur` (class), `Farce` (enum), `FeeDeNoel` (class), `Human` (class), `Lutin` (class)
-- **personnages.interfaces** : `Divertissable` (interface), `EtreFantastique` (interface), `Travailleur` (interface)
-- **village** : `AutoPlayStrategy` (interface), `BalancedAutoStrategy` (class), `DesignPatternsTest` (class), `GradingCriteriaTest` (class), `LycanthropeColonyTest` (class), `MenuPereNoel` (class), `MenuPereNoelTest` (class), `PereNoel` (class), `PereNoelTest` (class), `SantaCommand` (interface), `SimulationException` (class), `SimulationIntegrationTest` (class), `SpeedrunAutoStrategy` (class), `TransferCommand` (class), `Village` (class), `VillageClockThread` (class), `VillageFrame` (class), `VillageObserver` (interface), `VillageTest` (class)
+- **buildings** : `Activity` (enum), `ActivityTest` (class), `AdmissionTest` (class), `Building` (class), `BuildingTest` (class), `Cleanliness` (enum), `EnclosurePackTest` (class), `StorageTest` (class)
+- **buildings.rules** : `AdmissionRule` (interface), `AllRule` (class), `AndRule` (class), `CreatureRule` (class), `EntertainingRule` (class), `FantasticRule` (class), `HumanoidRule` (class), `OrRule` (class), `PostmanElfRule` (class), `SameGenderRule` (class), `SameSpeciesRule` (class)
+- **buildings.types** : `CandyShop` (class), `Chalet` (class), `ClockTower` (class), `Enclosure` (class), `MagicSchool` (class), `Playground` (class), `PostOffice` (class), `SantaHouse` (class), `Shop` (class), `Storage` (class), `Workshop` (class)
+- **characters** : `Creature` (class), `CreatureDevourTest` (class), `DeadlyEncounter` (class), `DeadlyEncounterTest` (class), `Food` (enum), `Gender` (enum), `Humanoid` (class), `NoiseLevel` (enum), `NoiseLevelTest` (class), `NpcSubclassesTest` (class), `NpcTest` (class), `PranksterElfTest` (class)
+- **characters.creatures** : `NorthSpirit` (class), `Reindeer` (class), `Snowman` (class)
+- **characters.creatures.werewolves** : `AgeCategory` (enum), `AgeCategoryTest` (class), `AlphaCouple` (class), `AlphaCoupleTest` (class), `Couple` (class), `Howl` (class), `HowlTest` (class), `HowlType` (enum), `HowlTypeTest` (class), `Pack` (class), `PackHierarchyTest` (class), `PackTest` (class), `Rank` (enum), `RankTest` (class), `Werewolf` (class), `WerewolfTest` (class)
+- **characters.humanoids** : `ChristmasFairy` (class), `Elf` (class), `Human` (class), `PostmanElf` (class), `Prank` (enum), `VisitingChild` (class)
+- **characters.interfaces** : `Entertainable` (interface), `FantasticBeing` (interface), `Worker` (interface)
+- **village** : `AutoPlayStrategy` (interface), `AutoPlayTest` (class), `BalancedAutoStrategy` (class), `DesignPatternsTest` (class), `GradingCriteriaTest` (class), `MaintainCommand` (class), `Santa` (class), `SantaCommand` (interface), `SantaMenu` (class), `SantaMenuTest` (class), `SantaTest` (class), `SimulationException` (class), `SimulationIntegrationTest` (class), `SpeedrunAutoStrategy` (class), `TransferCommand` (class), `Village` (class), `VillageClockThread` (class), `VillageFrame` (class), `VillageObserver` (interface), `VillageTest` (class), `WerewolfColonyTest` (class)
 
 ## Diagramme de classes actuel
 
@@ -21,23 +21,23 @@ classDiagram
     class Main {
         +main(String[] args)$ void
     }
-    class Activite {
+    class Activity {
         <<enumeration>>
-        SE_REPOSER
-        SE_RESTAURER
-        TRAVAILLER
-        SE_DIVERTIR
-        COMPORTEMENT_FANTASTIQUE
-        +executer(Personnage p) void
+        REST
+        EAT
+        WORK
+        ENTERTAIN
+        FANTASTIC_BEHAVIOR
+        +execute(Npc p) void
     }
-    class ActiviteTest {
+    class ActivityTest {
         ~lesActivitesProfessionnellesEtFantastiquesSortentDuReposEtAugmententLaMagie() void
         ~unEnfantSeDivertitDansUneConfiserieEtPendantChaqueTour() void
         ~unEnfantSeDivertitPuisSeReposeDansUnChalet() void
     }
     class AdmissionTest {
-        -personnageLutin(String nom, Sexe sexe)$ Lutin
-        -renne(String nom)$ Renne
+        -personnageLutin(String name, Gender gender)$ Elf
+        -renne(String name)$ Reindeer
         ~chaletAdmetMemeSexeHumanoidesSeulement() void
         ~enclosAdmetMemeClasseCreaturesSeulement() void
         ~bureauPosteAdmetElfesPostiersSeulement() void
@@ -52,189 +52,247 @@ classDiagram
         ~reserveNeSeDegradePas() void
         ~reserveNePeutAccueillirAucunPersonnage() void
     }
-    class Batiment {
+    class Building {
         <<abstract>>
-        -double superficie
-        -int capaciteAccueil
-        -Proprete proprete
-        -List~Personnage~ personnages
-        -List~RegleAdmission~ regles
-        -List~Activite~ activites
+        -double area
+        -int capacity
+        -Cleanliness cleanliness
+        -List~Npc~ characters
+        -List~AdmissionRule~ rules
+        -List~Activity~ activities
         -int visites
-        -boolean ouvert
-        #Batiment(double superficie, int capaciteAccueil, List~Activite~ activites, List~RegleAdmission~ regles, boolean ouvert)
-        #Batiment(double superficie, int capaciteAccueil, List~Activite~ activites, List~RegleAdmission~ regles)
-        -estAdmis(Personnage p) boolean
-        -executerActivites(Personnage p) void
-        +accueillir(Personnage p) boolean
-        +transferer(Personnage p, Batiment destination) boolean
-        +tourDeSimulation() void
-        +quitter(Personnage p) boolean
-        +retirer(Personnage p) boolean
-        +degraderProprete() void
-        +estReserve() boolean
-        +reapprovisionner(Nourriture nourriture, int quantite) boolean
-        #degradation() void
-        +salir() void
-        +peutEtreEntretenu() boolean
-        +entretenir() boolean
-        +getNbPersonnages() int
-        +getPersonnages() List~Personnage~
-        +getSuperficie() double
-        +getCapaciteAccueil() int
-        +getNom() String
-        +getProprete() Proprete
-        +estOuvert() boolean
-        +ouvrir() void
-        +fermer() void
-        +afficherCaracteristiques() String
-        +afficher() void
+        -boolean open
+        #Building(double area, int capacity, List~Activity~ activities, List~AdmissionRule~ rules, boolean open)
+        #Building(double area, int capacity, List~Activity~ activities, List~AdmissionRule~ rules)
+        -isAdmitted(Npc p) boolean
+        -executeActivities(Npc p) void
+        +welcome(Npc p) boolean
+        +transfer(Npc p, Building destination) boolean
+        +simulationTurn() void
+        +leave(Npc p) boolean
+        +removeCharacter(Npc p) boolean
+        +degradeCleanliness() void
+        +isStorage() boolean
+        +restock(Food nourriture, int quantite) boolean
+        #degrade() void
+        +dirty() void
+        +canBeMaintained() boolean
+        +maintain() boolean
+        +getCharacterCount() int
+        +getCharacters() List~Npc~
+        +getArea() double
+        +getCapacity() int
+        +getName() String
+        +getCleanliness() Cleanliness
+        +isOpen() boolean
+        +open() void
+        +close() void
+        +displayCharacteristics() String
+        +display() void
     }
-    class BatimentTest {
-        -personnage(String nom)$ Personnage
+    class BuildingTest {
+        -personnage(String name)$ Npc
         ~accueillirNecessiteBatimentOuvertEtEnregistrePersonnage() void
         ~accueilRespecteLaCapaciteMaximale() void
         ~affichageContientLesCaracteristiquesDuBatimentEtDeSesOccupants() void
         ~transfertRestaurePersonnageSiDestinationRefuse() void
         ~entretienReussitSeulementSiBatimentEstSaleEtVide() void
     }
-    class EnclosPackTest {
+    class Cleanliness {
+        <<enumeration>>
+    }
+    class EnclosurePackTest {
         ~enclosAcceptsOnePackAndRefusesSecondPack() void
         ~enclosRefusesLycanthropeFromAnotherPackAndSyncsOnAddAndRemove() void
         ~enclosSyncsTransferAndProtectsAlphaCouple() void
         ~enclosWithNonLycanthropeRefusesPackAttachmentAndDisplaysDetails() void
         ~samePackCannotBeAttachedToTwoEnclosuresAndTransferBetweenPacksWorks() void
     }
-    class Proprete {
-        <<enumeration>>
-    }
-    class ReserveTest {
+    class StorageTest {
         ~stockEstTypeLimiteEtPeutEtreRetire() void
     }
-    class RegleAdmission {
+    class AdmissionRule {
         <<interface>>
-        +autorise(Batiment b, Personnage p)* boolean
+        +allows(Building b, Npc p)* boolean
     }
-    class RegleCreature {
-        +autorise(Batiment b, Personnage p) boolean
+    class AllRule {
+        +allows(Building b, Npc p) boolean
     }
-    class RegleDivertissant {
-        +autorise(Batiment b, Personnage p) boolean
+    class AndRule {
+        -List~AdmissionRule~ rules
+        +AndRule(AdmissionRule... rules)
+        +allows(Building batiment, Npc personnage) boolean
     }
-    class RegleElfePostier {
-        +autorise(Batiment b, Personnage p) boolean
+    class CreatureRule {
+        +allows(Building b, Npc p) boolean
     }
-    class RegleEt {
-        -List~RegleAdmission~ regles
-        +RegleEt(RegleAdmission... regles)
-        +autorise(Batiment batiment, Personnage personnage) boolean
+    class EntertainingRule {
+        +allows(Building b, Npc p) boolean
     }
-    class RegleFantastique {
-        +autorise(Batiment b, Personnage p) boolean
+    class FantasticRule {
+        +allows(Building b, Npc p) boolean
     }
-    class RegleHumanoide {
-        +autorise(Batiment b, Personnage p) boolean
+    class HumanoidRule {
+        +allows(Building b, Npc p) boolean
     }
-    class RegleMemeEspece {
-        +autorise(Batiment b, Personnage p) boolean
+    class OrRule {
+        -List~AdmissionRule~ rules
+        +OrRule(AdmissionRule... rules)
+        +allows(Building batiment, Npc personnage) boolean
     }
-    class RegleMemeSexe {
-        +autorise(Batiment b, Personnage p) boolean
+    class PostmanElfRule {
+        +allows(Building b, Npc p) boolean
     }
-    class RegleOu {
-        -List~RegleAdmission~ regles
-        +RegleOu(RegleAdmission... regles)
-        +autorise(Batiment batiment, Personnage personnage) boolean
+    class SameGenderRule {
+        +allows(Building b, Npc p) boolean
     }
-    class RegleTous {
-        +autorise(Batiment b, Personnage p) boolean
+    class SameSpeciesRule {
+        +allows(Building b, Npc p) boolean
     }
-    class AireDeJeux {
+    class CandyShop {
         -double SUPERFICIE$
         -int CAPACITE$
-        -boolean OUVERT$
-        +AireDeJeux()
-        #degradation() void
-    }
-    class Atelier {
-        -double SUPERFICIE$
-        -int CAPACITE$
-        +Atelier()
-    }
-    class Boutique {
-        -double SUPERFICIE$
-        -int CAPACITE$
-        +Boutique()
-    }
-    class BureauPoste {
-        -double SUPERFICIE$
-        -int CAPACITE$
-        +BureauPoste()
+        +CandyShop()
     }
     class Chalet {
         -double SUPERFICIE$
         -int CAPACITE$
         +Chalet()
     }
-    class Confiserie {
+    class ClockTower {
+        -ClockTower INSTANCE$
         -double SUPERFICIE$
-        -int CAPACITE$
-        +Confiserie()
+        -ClockTower()
+        +getInstance()$ ClockTower
+        +displayTotalMagic(int magieTotale) void
+        +tellTime() void
     }
-    class EcoleMagie {
-        -double SUPERFICIE$
-        -int CAPACITE$
-        +EcoleMagie()
-    }
-    class Enclos {
+    class Enclosure {
         -double SUPERFICIE$
         -int CAPACITE$
         -Set~Pack~ ATTACHED_PACKS$
         -Pack pack
-        +Enclos()
-        +Enclos(boolean ouvert)
-        -createAdmissionRule()$ RegleAdmission
-        -allowsPackAdmission(Personnage personnage) boolean
+        +Enclosure()
+        +Enclosure(boolean open)
+        -createAdmissionRule()$ AdmissionRule
+        -allowsPackAdmission(Npc personnage) boolean
         +getPack() Pack
         -detachIfDissolved() void
-        +attacherMeute(Pack newPack) boolean
+        +attachPack(Pack newPack) boolean
         -hasMemberInOtherBuilding(Pack candidatePack) boolean
-        #degradation() void
-        +quitter(Personnage p) boolean
-        +transferer(Personnage p, Batiment destination) boolean
-        +afficherCaracteristiques() String
+        #degrade() void
+        +leave(Npc p) boolean
+        +transfer(Npc p, Building destination) boolean
+        +displayCharacteristics() String
     }
-    class MaisonPereNoel {
+    class MagicSchool {
         -double SUPERFICIE$
-        -MaisonPereNoel INSTANCE$
-        -MaisonPereNoel()
-        +getInstance()$ MaisonPereNoel
+        -int CAPACITE$
+        +MagicSchool()
     }
-    class Reserve {
+    class Playground {
+        -double SUPERFICIE$
+        -int CAPACITE$
+        -boolean OUVERT$
+        +Playground()
+        #degrade() void
+    }
+    class PostOffice {
+        -double SUPERFICIE$
+        -int CAPACITE$
+        +PostOffice()
+    }
+    class SantaHouse {
+        -double SUPERFICIE$
+        -SantaHouse INSTANCE$
+        -SantaHouse()
+        +getInstance()$ SantaHouse
+    }
+    class Shop {
+        -double SUPERFICIE$
+        -int CAPACITE$
+        +Shop()
+    }
+    class Storage {
         -double SUPERFICIE$
         -int CAPACITE$
         -int CAPACITE_STOCK$
-        -Map~Nourriture, Integer~ stockNourriture
-        +Reserve()
-        #degradation() void
-        +salir() void
-        +reapprovisionner(Nourriture nourriture, int quantite) boolean
-        +estReserve() boolean
-        +retirerNourriture(Nourriture nourriture, int quantite) boolean
-        +afficherStock() void
+        -Map~Food, Integer~ stockNourriture
+        +Storage()
+        #degrade() void
+        +dirty() void
+        +restock(Food nourriture, int quantite) boolean
+        +isStorage() boolean
+        +consumeFood(Food nourriture, int quantite) boolean
+        +displayStock() void
     }
-    class TourHorloge {
-        -TourHorloge INSTANCE$
+    class Workshop {
         -double SUPERFICIE$
-        -TourHorloge()
-        +getInstance()$ TourHorloge
-        +afficherMagieTotale(int magieTotale) void
-        +donnerHeure() void
+        -int CAPACITE$
+        +Workshop()
     }
-    class Bruyance {
+    class Creature {
+        <<abstract>>
+        +Creature(String name, Gender gender, int age, int hunger, int fatigue, int magic, boolean resting)
+        +devour(Humanoid h) void
+    }
+    class CreatureDevourTest {
+        ~devorerReussitALExterieurEtTueLaVictime() void
+        ~devorerReussitDansUnMemeBatimentEtEvinceLaVictime() void
+        ~devorerPeutMangerUnHumanoideEnReposAuMemeEndroit() void
+        ~devorerLeveExceptionSiCreatureEnReposOuDecedee() void
+        ~devorerLeveExceptionSiHumanoideNullOuDejaDecede() void
+        ~devorerLeveExceptionSiLesPersonnagesNeSontPasAuMemeEndroit() void
+    }
+    class DeadlyEncounter {
+        -double PROBA_BASE$
+        -double BONUS_REPOS$
+        -double BONUS_BRUIT$
+        -double BONUS_LYCANTHROPE$
+        -int PEUR$
+        -Random random
+        +DeadlyEncounter()
+        +DeadlyEncounter(Random random)
+        -computeProbability(Humanoid h, Creature c)$ double
+        +occur(Humanoid h, Creature c) void
+    }
+    class DeadlyEncounterTest {
+        -randomFixe(double valeur)$ Random
+        ~constructeurParDefautEstUtilisable() void
+        ~seDeroulerValideLesPreconditions() void
+        ~probabiliteDeBasePourCreatureNonLycanthropeEtHumanoideCalmeEveillé() void
+        ~probabiliteAugmenteSiHumanoideEstBruyant() void
+        ~probabiliteAugmenteSiHumanoideEstEnReposSansCumulerLeBruit() void
+        ~probabiliteCumuleBonusLycanthropeAvecCalmeBruitOuRepos() void
+        ~devorationDansUnBatimentEffraieUniquementLesAutresHumanoidesDuMemeBatiment() void
+        ~rencontreALExterieurSansEchecOuSansDevorationNeReduitPasLaMagie() void
+    }
+    class Food {
+        <<enumeration>>
+        COOKIES
+        HOT_CHOCOLATE
+        MARSHMALLOWS
+        OATMEAL
+        CANDIES
+        CANDY_CANE
+        -String name
+        -int nutritionalValue
+        ~Food(String name, int nutritionalValue)
+        +getNutritionalValue() int
+        +getName() String
+        +toString() String
+    }
+    class Gender {
         <<enumeration>>
     }
-    class BruyanceTest {
+    class Humanoid {
+        <<abstract>>
+        +Humanoid(String name, Gender gender, int age, int hunger, int fatigue, int magic, boolean resting)
+    }
+    class NoiseLevel {
+        <<enumeration>>
+    }
+    class NoiseLevelTest {
         ~enumExposeCalmeEtBruyant() void
         ~personnageEstCalmeParDefaut() void
         ~etreBruyantRendBruyantHorsReposEtRejetteReposOuDeces() void
@@ -243,52 +301,21 @@ classDiagram
         ~bonhommeDeNeigeGereSaBruyanceEntreActiviteEtRepos() void
         ~mourirEtSetBruyanceMettentAJourBruyance() void
     }
-    class Creature {
-        <<abstract>>
-        +Creature(String nom, Sexe sexe, int age, int indicateurFaim, int indicateurFatigue, int indicateurMagie, boolean enRepos)
-        +devorer(Humanoide h) void
+    class NpcSubclassesTest {
+        ~lutinEmetSonEtExecuteSesActionsAvecBornageEtVerificationRepos() void
+        ~feeDeNoelEmetSonEtExecuteSesActions() void
+        ~elfePostierEmetSonEtTravaille() void
+        ~enfantVisiteurEmetSonEtSeDivertit() void
+        ~creaturesEmettentLeurSonEtRespectentRepos() void
+        ~nourritureExposeNomValeurNutritiveEtToString() void
+        ~sousClassesDecedeesRejettentLeursActions() void
+        ~bonhommeDeNeigeFondCompletementEnInterieurParActionSansException() void
+        ~bonhommeDeNeigeFondCompletementEnInterieurParReposSansException() void
+        ~bonhommeDeNeigeRecupereSaFraicheurEnExterieurAvecPlafondADix() void
+        ~actionsDesSousClassesTuentSansExceptionQuandFaimOuFatigueAtteintCent() void
     }
-    class CreatureDevorerTest {
-        ~devorerReussitALExterieurEtTueLaVictime() void
-        ~devorerReussitDansUnMemeBatimentEtEvinceLaVictime() void
-        ~devorerPeutMangerUnHumanoideEnReposAuMemeEndroit() void
-        ~devorerLeveExceptionSiCreatureEnReposOuDecedee() void
-        ~devorerLeveExceptionSiHumanoideNullOuDejaDecede() void
-        ~devorerLeveExceptionSiLesPersonnagesNeSontPasAuMemeEndroit() void
-    }
-    class Humanoide {
-        <<abstract>>
-        +Humanoide(String nom, Sexe sexe, int age, int indicateurFaim, int indicateurFatigue, int indicateurMagie, boolean enRepos)
-    }
-    class LutinFarceurTest {
-        ~lutinEstNormalParDefautEtChangeEtatEtSonEnDevenantFarceur() void
-        ~faireUneFarceLeveIllegalStateExceptionSiLutinNestPasFarceur() void
-        ~faireUneFarceALExterieurNeModifieAucunPersonnage() void
-        ~faireUneFarceAugmenteMagieDesAutresHumanoidesEtBaisseCelleDesCreaturesDuMemeBatiment() void
-        ~faireUneFarceBorneLaMagieEntreZeroEtCent() void
-        ~faireUneFarceAvecFarceNulleDansUnBatimentLeveIllegalArgumentException() void
-        ~faireUneFarceEnReposLeveIllegalStateException() void
-        ~faireUneFarceEnLieuDeTravailNAugmentePasLaMagieDesHumanoides() void
-        ~farceExposeLesNiveauxAttendus() void
-        ~faireUneFarceRendLeLutinBruyant() void
-    }
-    class Nourriture {
-        <<enumeration>>
-        BISCUITS
-        CHOCOLAT_CHAUD
-        GUIMAUVES
-        GRUAU_D_AVOINE
-        BONBONS
-        SUCRE_D_ORGE
-        -String nom
-        -int valeurNutritive
-        ~Nourriture(String nom, int valeurNutritive)
-        +getValeurNutritive() int
-        +getNom() String
-        +toString() String
-    }
-    class PersonnageTest {
-        -creerPersonnage(int age, int faim, int fatigue, int magie, boolean enRepos)$ Personnage
+    class NpcTest {
+        -creerPersonnage(int age, int faim, int fatigue, int magie, boolean resting)$ Npc
         ~constructeurEtSettersBornentLAgeEtLesIndicateurs() void
         ~setAgeAccepteZeroEtBorneLesValeursNegativesAZero() void
         ~indicateursRestentBornesEntreZeroEtCentLorsDesVariations() void
@@ -316,66 +343,39 @@ classDiagram
         ~atteindreCentDeFatigueTueLePersonnageEtLeFaitQuitterSonBatiment() void
         ~setIndicateurFaimEtFatigueACentTuentLePersonnage() void
     }
-    class RencontreFunebre {
-        -double PROBA_BASE$
-        -double BONUS_REPOS$
-        -double BONUS_BRUIT$
-        -double BONUS_LYCANTHROPE$
-        -int PEUR$
-        -Random random
-        +RencontreFunebre()
-        +RencontreFunebre(Random random)
-        -calculerProbabilite(Humanoide h, Creature c)$ double
-        +seDerouler(Humanoide h, Creature c) void
+    class PranksterElfTest {
+        ~lutinEstNormalParDefautEtChangeEtatEtSonEnDevenantFarceur() void
+        ~faireUneFarceLeveIllegalStateExceptionSiLutinNestPasFarceur() void
+        ~faireUneFarceALExterieurNeModifieAucunPersonnage() void
+        ~faireUneFarceAugmenteMagieDesAutresHumanoidesEtBaisseCelleDesCreaturesDuMemeBatiment() void
+        ~faireUneFarceBorneLaMagieEntreZeroEtCent() void
+        ~faireUneFarceAvecFarceNulleDansUnBatimentLeveIllegalArgumentException() void
+        ~faireUneFarceEnReposLeveIllegalStateException() void
+        ~faireUneFarceEnLieuDeTravailNAugmentePasLaMagieDesHumanoides() void
+        ~farceExposeLesNiveauxAttendus() void
+        ~faireUneFarceRendLeLutinBruyant() void
     }
-    class RencontreFunebreTest {
-        -randomFixe(double valeur)$ Random
-        ~constructeurParDefautEstUtilisable() void
-        ~seDeroulerValideLesPreconditions() void
-        ~probabiliteDeBasePourCreatureNonLycanthropeEtHumanoideCalmeEveillé() void
-        ~probabiliteAugmenteSiHumanoideEstBruyant() void
-        ~probabiliteAugmenteSiHumanoideEstEnReposSansCumulerLeBruit() void
-        ~probabiliteCumuleBonusLycanthropeAvecCalmeBruitOuRepos() void
-        ~devorationDansUnBatimentEffraieUniquementLesAutresHumanoidesDuMemeBatiment() void
-        ~rencontreALExterieurSansEchecOuSansDevorationNeReduitPasLaMagie() void
+    class NorthSpirit {
+        +NorthSpirit(String name, Gender gender, int age, int hunger, int fatigue, int magic, boolean resting)
+        #produceSound() String
+        +actAsFantasticBeing() void
     }
-    class Sexe {
-        <<enumeration>>
+    class Reindeer {
+        +Reindeer(String name, Gender gender, int age, int hunger, int fatigue, int magic, boolean resting)
+        #produceSound() String
     }
-    class SousClassesPersonnageTest {
-        ~lutinEmetSonEtExecuteSesActionsAvecBornageEtVerificationRepos() void
-        ~feeDeNoelEmetSonEtExecuteSesActions() void
-        ~elfePostierEmetSonEtTravaille() void
-        ~enfantVisiteurEmetSonEtSeDivertit() void
-        ~creaturesEmettentLeurSonEtRespectentRepos() void
-        ~nourritureExposeNomValeurNutritiveEtToString() void
-        ~sousClassesDecedeesRejettentLeursActions() void
-        ~bonhommeDeNeigeFondCompletementEnInterieurParActionSansException() void
-        ~bonhommeDeNeigeFondCompletementEnInterieurParReposSansException() void
-        ~bonhommeDeNeigeRecupereSaFraicheurEnExterieurAvecPlafondADix() void
-        ~actionsDesSousClassesTuentSansExceptionQuandFaimOuFatigueAtteintCent() void
-    }
-    class BonhommeDeNeige {
-        -int fraicheur
-        +BonhommeDeNeige(String nom, Sexe sexe, int age, int indicateurFaim, int indicateurFatigue, int indicateurMagie, boolean enRepos)
-        +getFraicheur() int
-        +augmenterFraicheur() void
-        +baisserFraicheur() void
-        -mettreAJourFraicheur() void
-        +estEnInterieur() boolean
-        #produireSon() String
-        +agirEnEtreFantastique() void
-        +seReposer() void
-        +seMettreEnActivite() void
-    }
-    class EspritDuNord {
-        +EspritDuNord(String nom, Sexe sexe, int age, int indicateurFaim, int indicateurFatigue, int indicateurMagie, boolean enRepos)
-        #produireSon() String
-        +agirEnEtreFantastique() void
-    }
-    class Renne {
-        +Renne(String nom, Sexe sexe, int age, int indicateurFaim, int indicateurFatigue, int indicateurMagie, boolean enRepos)
-        #produireSon() String
+    class Snowman {
+        -int freshness
+        +Snowman(String name, Gender gender, int age, int hunger, int fatigue, int magic, boolean resting)
+        +getFreshness() int
+        +increaseFreshness() void
+        +decreaseFreshness() void
+        -updateFreshness() void
+        +isIndoors() boolean
+        #produceSound() String
+        +actAsFantasticBeing() void
+        +rest() void
+        +startActivity() void
     }
     class AgeCategory {
         <<enumeration>>
@@ -396,24 +396,24 @@ classDiagram
     class AlphaCouple {
         -List~String~ OFFSPRING_NAMES$
         -List~String~ OFFSPRING_NAMES_SUFFIXES$
-        +AlphaCouple(Lycanthrope male, Lycanthrope female)
-        -AlphaCouple(Lycanthrope male, Lycanthrope female, boolean validateStrengthOrder)
+        +AlphaCouple(Werewolf male, Werewolf female)
+        -AlphaCouple(Werewolf male, Werewolf female, boolean validateStrengthOrder)
         +form(Pack pack)$ AlphaCouple
-        +form(Lycanthrope male)$ AlphaCouple
-        +reconstituteAfterDominance(Lycanthrope newAlpha) AlphaCouple
+        +form(Werewolf male)$ AlphaCouple
+        +reconstituteAfterDominance(Werewolf newAlpha) AlphaCouple
         +reformAfterMaleLeft() AlphaCouple
         +reformAfterFemaleLeft() AlphaCouple
-        +getMale() Lycanthrope
-        +getFemale() Lycanthrope
+        +getMale() Werewolf
+        +getFemale() Werewolf
         -resolvePack() Pack
-        -strongestAdultByStrength(Pack pack, Sexe sexe)$ Lycanthrope
-        -strongestAdultFemaleExcluding(Pack pack, Lycanthrope excluded)$ Lycanthrope
-        -strongestAdultByLevel(Pack pack, Sexe sexe)$ Lycanthrope
-        -isAdultAndAlive(Lycanthrope lycanthrope)$ boolean
-        +reproduce() List~Lycanthrope~
+        -strongestAdultByStrength(Pack pack, Gender gender)$ Werewolf
+        -strongestAdultFemaleExcluding(Pack pack, Werewolf excluded)$ Werewolf
+        -strongestAdultByLevel(Pack pack, Gender gender)$ Werewolf
+        -isAdultAndAlive(Werewolf lycanthrope)$ boolean
+        +reproduce() List~Werewolf~
     }
     class AlphaCoupleTest {
-        -createLycanthrope(String name, Sexe sexe, int age, int strength) Lycanthrope
+        -createLycanthrope(String name, Gender gender, int age, int strength) Werewolf
         ~formsWithTheStrongestAdultMaleAndFemale() void
         ~requiresTheMaleButNotTheFemaleToHaveAlphaRank() void
         ~constructorRejectsSameSexPairs() void
@@ -428,25 +428,25 @@ classDiagram
         ~leavingAlphaFemaleReformsAlphaCoupleWithStrongestFemale() void
     }
     class Couple {
-        -Lycanthrope firstLycanthrope
-        -Lycanthrope secondLycanthrope
-        +Couple(Lycanthrope firstLycanthrope, Lycanthrope secondLycanthrope)
-        +getFirstLycanthrope() Lycanthrope
-        +getSecondLycanthrope() Lycanthrope
+        -Werewolf firstWerewolf
+        -Werewolf secondWerewolf
+        +Couple(Werewolf firstWerewolf, Werewolf secondWerewolf)
+        +getFirstWerewolf() Werewolf
+        +getSecondWerewolf() Werewolf
         +toString() String
     }
     class Howl {
         -HowlType type
-        -Lycanthrope sender
+        -Werewolf sender
         -boolean response
-        +Howl(HowlType type, Lycanthrope sender, boolean response)
-        +Howl(HowlType type, Lycanthrope sender)
+        +Howl(HowlType type, Werewolf sender, boolean response)
+        +Howl(HowlType type, Werewolf sender)
         +getType() HowlType
-        +getSender() Lycanthrope
+        +getSender() Werewolf
         +isResponse() boolean
     }
     class HowlTest {
-        -createLycanthrope() Lycanthrope
+        -createLycanthrope() Werewolf
         ~storesItsTypeAndSender() void
         ~requiresBothTypeAndSender() void
         ~rejectsADeadSender() void
@@ -467,99 +467,39 @@ classDiagram
     class HowlTypeTest {
         ~howlTypesUseEnglishNamesAndFrenchDisplayLabels() void
     }
-    class Lycanthrope {
-        -int MIN_STRENGTH$
-        -int MAX_STRENGTH$
-        -double MIN_IMPETUOSITY_FACTOR$
-        -double MAX_IMPETUOSITY_FACTOR$
-        ~double MAX_TRANSFORMATION_LEVEL$
-        -int strength
-        -int dominationsExercised
-        -int dominationsSuffered
-        -Rank rank
-        -double impetuosityFactor
-        -Pack pack
-        -Howl lastHeardHowl
-        -Random random
-        +Lycanthrope(String nom, Sexe sexe, int age, int indicateurFaim, int indicateurFatigue, int indicateurMagie, boolean enRepos)
-        +Lycanthrope(String nom, Sexe sexe, int age, int indicateurFaim, int indicateurFatigue, int indicateurMagie, boolean enRepos, int strength, double impetuosityFactor)
-        -validateSexe(Sexe sexe)$ Sexe
-        +setSexe(Sexe sexe) void
-        #produireSon() String
-        +agirEnEtreFantastique() void
-        +getAgeCategory() AgeCategory
-        +getStrength() int
-        +setStrength(int strength) void
-        +getDominationFactor() int
-        ~registerDominationExercised() void
-        ~registerDominationSuffered() void
-        +getRank() Rank
-        ~setRank(Rank rank) void
-        +computeLevel() int
-        +getImpetuosityFactor() double
-        +setImpetuosityFactor(double impetuosityFactor) void
-        +getPack() Pack
-        ~setPack(Pack pack) void
-        +getLastHeardHowl() Howl
-        +display() void
-        +getCharacteristics() String
-        +howl(HowlType type) void
-        +hear(Howl howl) void
-        +leavePack() void
-        -getTransformationProbability() double
-        +transform() Optional~Human~
-        ~transform(Random rng) Optional~Human~
-        +transformIntoHuman() Human
-    }
-    class LycanthropeTest {
-        -createLycanthrope(String name) Lycanthrope
-        ~levelUsesAgeStrengthDominationFactorAndRank() void
-        ~ageCategoryIsDerivedFromTheInheritedAge() void
-        ~otherSexIsRejected() void
-        ~solitaryLycanthropeHasNoRankOrPack() void
-        ~strengthAndImpetuosityMustStayWithinTheirRanges() void
-        ~fantasticalActivityUsesTheLycanthropeBehavior() void
-        ~leavingPackRemovesLycanthropeFromBothSides() void
-        ~howlIsDeliveredToEveryPackMemberIncludingSender() void
-        ~transformationCreatesHumanWithInheritedCharacteristics() void
-        ~transformationRemovesLycanthropeFromPack() void
-        ~transformIntoHumanThrowsWhenDead() void
-        ~transformReturnsEmptyWhenDead() void
-        ~transformRespectsProbabilityWithRandom() void
-    }
     class Pack {
         +int DOMINATION_LOSS_THRESHOLD$
         +double OMEGA_STRENGTH_RATIO$
         -String name
-        -List~Lycanthrope~ members
+        -List~Werewolf~ members
         -AlphaCouple alphaCouple
         -boolean dissolved
         +Pack(String name)
         +getName() String
-        +getMembers() List~Lycanthrope~
+        +getMembers() List~Werewolf~
         +getAlphaCouple() AlphaCouple
         ~setAlphaCouple(AlphaCouple alphaCouple) void
         +isDissolved() boolean
         +hasBothSexesAlive() boolean
         +dissolve() void
-        +add(Lycanthrope lycanthrope) boolean
-        +assignRank(Lycanthrope lycanthrope, Rank rank) void
-        +isInAlphaCouple(Lycanthrope lycanthrope) boolean
+        +add(Werewolf lycanthrope) boolean
+        +assignRank(Werewolf lycanthrope, Rank rank) void
+        +isInAlphaCouple(Werewolf lycanthrope) boolean
         +clearAlphaCouple() void
-        +remove(Lycanthrope lycanthrope) boolean
-        +afficherCaracteristiques() String
-        +afficher() void
+        +remove(Werewolf lycanthrope) boolean
+        +displayCharacteristics() String
+        +display() void
         ~broadcast(Howl howl) void
-        +createHierarchy(Collection~Lycanthrope~ lycanthropes) void
-        +formAlphaCouple(Lycanthrope alphaMale) AlphaCouple
-        +attemptDomination(Lycanthrope aggressor, Lycanthrope target) boolean
+        +createHierarchy(Collection~Werewolf~ werewolves) void
+        +formAlphaCouple(Werewolf alphaMale) AlphaCouple
+        +attemptDomination(Werewolf aggressor, Werewolf target) boolean
         +decreaseRanks() void
         +declareOmegas() void
-        -findStrongestAdult(Sexe sexe) Lycanthrope
-        -countBySexAndRank(Sexe sexe, Rank rank) int
+        -findStrongestAdult(Gender gender) Werewolf
+        -countBySexAndRank(Gender gender, Rank rank) int
     }
     class PackHierarchyTest {
-        -wolf(String name, Sexe sexe, int age, int strength, double impetuosity) Lycanthrope
+        -wolf(String name, Gender gender, int age, int strength, double impetuosity) Werewolf
         ~createHierarchyElectsAlphaCoupleAndRanksByLevel() void
         ~dominationRefusedAgainstAlphaFemaleOrTooStrongTarget() void
         ~successfulDominationSwapsRanksUpdatesFactorsAndDoesNotKill() void
@@ -570,7 +510,7 @@ classDiagram
         ~higherRankedDominatingOmegaKeepsHigherRankAndNonAdultCannotChallengeAlpha() void
     }
     class PackTest {
-        -createLycanthrope(String name) Lycanthrope
+        -createLycanthrope(String name) Werewolf
         ~requiresANonBlankName() void
         ~addAndRemoveKeepMembershipInSync() void
         ~duplicateAddIsRejectedAndAddingToAnotherPackMovesMember() void
@@ -621,71 +561,137 @@ classDiagram
         ~ranksCompareByTheirMeaningInTheDominanceHierarchy() void
         ~everyRankHasItsGreekSymbolAndDisplaysIt() void
     }
-    class ElfePostier {
-        +ElfePostier(String nom, Sexe sexe, int age, int indicateurFaim, int indicateurFatigue, int indicateurMagie, boolean enRepos)
-        #produireSon() String
-        +travailler() void
+    class Werewolf {
+        -int MIN_STRENGTH$
+        -int MAX_STRENGTH$
+        -double MIN_IMPETUOSITY_FACTOR$
+        -double MAX_IMPETUOSITY_FACTOR$
+        ~double MAX_TRANSFORMATION_LEVEL$
+        -int strength
+        -int dominationsExercised
+        -int dominationsSuffered
+        -Rank rank
+        -double impetuosityFactor
+        -Pack pack
+        -Howl lastHeardHowl
+        -Random random
+        +Werewolf(String name, Gender gender, int age, int hunger, int fatigue, int magic, boolean resting)
+        +Werewolf(String name, Gender gender, int age, int hunger, int fatigue, int magic, boolean resting, int strength, double impetuosityFactor)
+        -validateGender(Gender gender)$ Gender
+        +setGender(Gender gender) void
+        #produceSound() String
+        +actAsFantasticBeing() void
+        +getAgeCategory() AgeCategory
+        +getStrength() int
+        +setStrength(int strength) void
+        +getDominationFactor() int
+        ~registerDominationExercised() void
+        ~registerDominationSuffered() void
+        +getRank() Rank
+        ~setRank(Rank rank) void
+        +computeLevel() int
+        +getImpetuosityFactor() double
+        +setImpetuosityFactor(double impetuosityFactor) void
+        +getPack() Pack
+        ~setPack(Pack pack) void
+        +getLastHeardHowl() Howl
+        +display() void
+        +getCharacteristics() String
+        +howl(HowlType type) void
+        +hear(Howl howl) void
+        +leavePack() void
+        -getTransformationProbability() double
+        +transform() Optional~Human~
+        ~transform(Random rng) Optional~Human~
+        +transformIntoHuman() Human
     }
-    class EnfantVisiteur {
-        +EnfantVisiteur(String nom, Sexe sexe, int age, int indicateurFaim, int indicateurFatigue, int indicateurMagie, boolean enRepos)
-        #produireSon() String
-        +seDivertir() void
+    class WerewolfTest {
+        -createLycanthrope(String name) Werewolf
+        ~levelUsesAgeStrengthDominationFactorAndRank() void
+        ~ageCategoryIsDerivedFromTheInheritedAge() void
+        ~otherSexIsRejected() void
+        ~solitaryLycanthropeHasNoRankOrPack() void
+        ~strengthAndImpetuosityMustStayWithinTheirRanges() void
+        ~fantasticalActivityUsesTheLycanthropeBehavior() void
+        ~leavingPackRemovesLycanthropeFromBothSides() void
+        ~howlIsDeliveredToEveryPackMemberIncludingSender() void
+        ~transformationCreatesHumanWithInheritedCharacteristics() void
+        ~transformationRemovesLycanthropeFromPack() void
+        ~transformIntoHumanThrowsWhenDead() void
+        ~transformReturnsEmptyWhenDead() void
+        ~transformRespectsProbabilityWithRandom() void
     }
-    class Farce {
-        <<enumeration>>
-        LAIT_MAGIQUE
-        SOUPE_AU_BAS
-        PAPIER_TOILETTE_ROULE
-        YEUX_REMUANTS
-        TYROLIENNE
-        -int niveau
-        ~Farce(int niveau)
-        +getNiveau() int
+    class ChristmasFairy {
+        +ChristmasFairy(String name, Gender gender, int age, int hunger, int fatigue, int magic, boolean resting)
+        #produceSound() String
+        +actAsFantasticBeing() void
+        +work() void
     }
-    class FeeDeNoel {
-        +FeeDeNoel(String nom, Sexe sexe, int age, int indicateurFaim, int indicateurFatigue, int indicateurMagie, boolean enRepos)
-        #produireSon() String
-        +agirEnEtreFantastique() void
-        +travailler() void
+    class Elf {
+        -boolean prankster
+        +Elf(String name, Gender gender, int age, int hunger, int fatigue, int magic, boolean resting)
+        #produceSound() String
+        +isPrankster() boolean
+        +becomePrankster() void
+        +becomeNormal() void
+        +playPrank(Prank farce) void
+        +entertain() void
+        +actAsFantasticBeing() void
+        +work() void
     }
     class Human {
-        +Human(String nom, Sexe sexe, int age, int indicateurFaim, int indicateurFatigue, int indicateurMagie, boolean enRepos)
-        #produireSon() String
+        +Human(String name, Gender gender, int age, int hunger, int fatigue, int magic, boolean resting)
+        #produceSound() String
     }
-    class Lutin {
-        -boolean farceur
-        +Lutin(String nom, Sexe sexe, int age, int indicateurFaim, int indicateurFatigue, int indicateurMagie, boolean enRepos)
-        #produireSon() String
-        +isFarceur() boolean
-        +devenirFarceur() void
-        +redevenirNormal() void
-        +faireUneFarce(Farce farce) void
-        +seDivertir() void
-        +agirEnEtreFantastique() void
-        +travailler() void
+    class PostmanElf {
+        +PostmanElf(String name, Gender gender, int age, int hunger, int fatigue, int magic, boolean resting)
+        #produceSound() String
+        +work() void
     }
-    class Divertissable {
+    class Prank {
+        <<enumeration>>
+        MAGIC_MILK
+        SOCK_SOUP
+        TOILET_PAPER_ROLL
+        GOOGLY_EYES
+        ZIPLINE
+        -int niveau
+        ~Prank(int niveau)
+        +getLevel() int
+    }
+    class VisitingChild {
+        +VisitingChild(String name, Gender gender, int age, int hunger, int fatigue, int magic, boolean resting)
+        #produceSound() String
+        +entertain() void
+    }
+    class Entertainable {
         <<interface>>
-        +seDivertir()* void
+        +entertain()* void
     }
-    class EtreFantastique {
+    class FantasticBeing {
         <<interface>>
-        +agirEnEtreFantastique()* void
+        +actAsFantasticBeing()* void
     }
-    class Travailleur {
+    class Worker {
         <<interface>>
-        +travailler()* void
+        +work()* void
     }
     class AutoPlayStrategy {
         <<interface>>
-        +chooseNextAction(Village village, PereNoel santa)* SantaCommand
+        +chooseNextAction(Village village, Santa santa)* SantaCommand
         +getName()* String
+    }
+    class AutoPlayTest {
+        ~maintainCommandCleansDirtyEmptyBuildingAndSupportsUndo() void
+        ~maintainCommandRejectsNullArguments() void
+        ~balancedStrategyPrioritizesCleaningEmptyBadBuildingBeforeWork() void
+        ~speedrunStrategyMovesElfToWorkshopAndReachesVictory() void
     }
     class BalancedAutoStrategy {
         +getName() String
-        +chooseNextAction(Village village, PereNoel santa) SantaCommand
-        -findBuilding(Village village, Class~? extends Batiment~ type) Batiment
-        -findRestBuilding(Village village, Personnage p, Batiment origin) Batiment
+        +chooseNextAction(Village village, Santa santa) SantaCommand
+        -findBuilding(Village village, Class~? extends Building~ type) Building
+        -findRestBuilding(Village village, Npc p, Building origin) Building
     }
     class DesignPatternsTest {
         ~observerIsNotifiedWhenRandomEventsRun() void
@@ -698,47 +704,50 @@ classDiagram
         ~genericRegistryUsesLinkedHashSetAndExplicitIteratorRemoval() void
         ~villageClockThreadTicksAndStopsCleanly() void
     }
-    class LycanthropeColonyTest {
-        ~foundPackIfReadyRequiresAdultMaleAndFemaleSolitairesAndNoExistingPack() void
-        ~updateLycanthropeColonyRunsFullLifecycleAcrossMultipleTurns() void
-        ~displayAllPacksHandlesEmptyAndPopulatedVillage() void
-        ~simulationStopsEarlyWhenAllLycanthropesDisappearDuringTurn() void
-        -captureOutput(Runnable action) String
+    class MaintainCommand {
+        -Santa santa
+        -Village village
+        -Building building
+        -boolean executed
+        +MaintainCommand(Santa santa, Village village, Building building)
+        +execute() boolean
+        +undo() void
+        +getDescription() String
     }
-    class MenuPereNoel {
-        -Scanner scanner
-        -int maxActionsPerTurn
-        +MenuPereNoel(Scanner scanner, int maxActionsPerTurn)
-        +getMaxActionsPerTurn() int
-        +playTurn(Village village) void
-        -chooseBuilding(Village village, String message) Batiment
-        -chooseCharacter(Village village, Batiment building) Personnage
-        -readInt() int
-    }
-    class MenuPereNoelTest {
-        ~playTurnSupportsExamineMaintainTransferDisplayAndInvalidInput() void
-    }
-    class PereNoel {
-        -PereNoel INSTANCE$
-        -PereNoel()
-        +getInstance()$ PereNoel
-        +examineBuilding(Batiment building) void
-        +requestMaintenance(Batiment building) boolean
-        +transferCharacter(Personnage character, Batiment origin, Batiment destination) boolean
-    }
-    class PereNoelTest {
-        ~pereNoelIsSingleton() void
-        ~requestMaintenanceOnlyWorksWhenDirtyAndEmpty() void
-        ~transferCharacterMovesCharacter() void
-        ~refusedTransferKeepsCharacterInOrigin() void
-        ~nullBuildingThrowsException() void
-        ~nullTransferArgumentsThrowException() void
+    class Santa {
+        -Santa INSTANCE$
+        -Santa()
+        +getInstance()$ Santa
+        +examineBuilding(Building building) void
+        +requestMaintenance(Building building) boolean
+        +transferCharacter(Npc character, Building origin, Building destination) boolean
     }
     class SantaCommand {
         <<interface>>
         +execute()* boolean
         +undo()* void
         +getDescription()* String
+    }
+    class SantaMenu {
+        -Scanner scanner
+        -int maxActionsPerTurn
+        +SantaMenu(Scanner scanner, int maxActionsPerTurn)
+        +getMaxActionsPerTurn() int
+        +playTurn(Village village) void
+        -chooseBuilding(Village village, String message) Building
+        -chooseCharacter(Village village, Building building) Npc
+        -readInt() int
+    }
+    class SantaMenuTest {
+        ~playTurnSupportsExamineMaintainTransferDisplayAndInvalidInput() void
+    }
+    class SantaTest {
+        ~pereNoelIsSingleton() void
+        ~requestMaintenanceOnlyWorksWhenDirtyAndEmpty() void
+        ~transferCharacterMovesCharacter() void
+        ~refusedTransferKeepsCharacterInOrigin() void
+        ~nullBuildingThrowsException() void
+        ~nullTransferArgumentsThrowException() void
     }
     class SimulationException {
         +SimulationException(String message)
@@ -753,17 +762,17 @@ classDiagram
     }
     class SpeedrunAutoStrategy {
         +getName() String
-        +chooseNextAction(Village village, PereNoel santa) SantaCommand
-        -findOpenBuilding(Village village, Class~? extends Batiment~ type) Batiment
+        +chooseNextAction(Village village, Santa santa) SantaCommand
+        -findOpenBuilding(Village village, Class~? extends Building~ type) Building
     }
     class TransferCommand {
-        -PereNoel santa
+        -Santa santa
         -Village village
-        -Personnage character
-        -Batiment origin
-        -Batiment destination
+        -Npc character
+        -Building origin
+        -Building destination
         -boolean executed
-        +TransferCommand(PereNoel santa, Village village, Personnage character, Batiment origin, Batiment destination)
+        +TransferCommand(Santa santa, Village village, Npc character, Building origin, Building destination)
         +execute() boolean
         +undo() void
         +getDescription() String
@@ -771,11 +780,11 @@ classDiagram
     class Village {
         -int DEFAULT_MAX_TURNS$
         -String name
-        -PereNoel pereNoel
+        -Santa santa
         -double maxArea
         -int maxCapacity
-        -List~Batiment~ buildings
-        -Map~Batiment, String~ buildingNames
+        -List~Building~ buildings
+        -Map~Building, String~ buildingNames
         -int victoryThreshold
         -int defeatThreshold
         -int maxTurns
@@ -792,19 +801,19 @@ classDiagram
         +Village(String name, double maxArea, int maxCapacity, int victoryThreshold, int defeatThreshold)
         +Village(String name, double maxArea, int maxCapacity, int victoryThreshold, int defeatThreshold, int maxTurns)
         +getName() String
-        +getPereNoel() PereNoel
+        +getSanta() Santa
         +getMaxArea() double
         +getMaxCapacity() int
         +getVictoryThreshold() int
         +getDefeatThreshold() int
         +getMaxTurns() int
-        +getBuildings() List~Batiment~
+        +getBuildings() List~Building~
         +addObserver(VillageObserver observer) void
         +removeObserver(VillageObserver observer) void
         +notifyObservers() void
-        +addBuilding(Batiment building) boolean
-        +addBuilding(Batiment building, String displayName) boolean
-        +getBuildingName(Batiment building) String
+        +addBuilding(Building building) boolean
+        +addBuilding(Building building, String displayName) boolean
+        +getBuildingName(Building building) String
         +getCharacterCount() int
         +displayCharacterCount() void
         +displayAllBuildingCharacters() void
@@ -816,15 +825,15 @@ classDiagram
         +isMatingSeason(int turn)$ boolean
         +isMatingSeasonStart(int turn)$ boolean
         +reproducePacks() void
-        -reproduceWithRoom(Pack pack, AlphaCouple alphaCouple, Batiment host) List~Lycanthrope~
-        -compareByRankThenStrength(Lycanthrope first, Lycanthrope second)$ int
+        -reproduceWithRoom(Pack pack, AlphaCouple alphaCouple, Building host) List~Werewolf~
+        -compareByRankThenStrength(Werewolf first, Werewolf second)$ int
         +runRandomEvents() void
-        -grimEncounter(Batiment building) void
+        -grimEncounter(Building building) void
         -displayAlerts() void
-        +startSimulation(MenuPereNoel menu) void
-        +hasLivingLycanthropes() boolean
-        +foundPackIfReady(Enclos enclos) Pack
-        +updateLycanthropeColony(int turn) void
+        +startSimulation(SantaMenu menu) void
+        +hasLivingWerewolves() boolean
+        +foundPackIfReady(Enclosure enclos) Pack
+        +updateWerewolfColony(int turn) void
         +displayAllPacks() void
         -collectActivePacks() List~Pack~
         -welcomeTransformedHuman(Human human) void
@@ -840,7 +849,7 @@ classDiagram
     }
     class VillageFrame {
         -Village village
-        -PereNoel santa
+        -Santa santa
         -int maxActionsPerTurn
         -Deque~SantaCommand~ undoStack
         -AutoPlayStrategy autoStrategy
@@ -848,13 +857,20 @@ classDiagram
         -int remainingActions
         -JLabel turnLabel
         -JLabel actionsLabel
+        -JLabel clockLabel
         -JProgressBar magicBar
         -JLabel advisorLabel
         -JPanel buildingsGrid
         -JTextArea logArea
         -JButton undoButton
         -JButton autoActionButton
+        -JButton autoPlayButton
+        -JButton speedButton
         -JButton nextTurnButton
+        -Timer autoPlayTimer
+        -VillageClockThread clockThread
+        -int elapsedSeconds
+        -int speedMultiplier
         +VillageFrame(Village village, int maxActionsPerTurn)
         -createHeaderPanel() JPanel
         -createAdvisorBanner() JPanel
@@ -863,17 +879,22 @@ classDiagram
         -refreshUI() void
         +onVillageUpdated(Village updatedVillage) void
         -computeAdvice() String
-        -createBuildingCard(Batiment building) JPanel
-        -formatCharacterLine(Personnage p, Batiment building) String
-        -getBuildingRole(Batiment building) String
-        -getCardHighlightColor(Batiment building) Color
-        -colorForCleanliness(Proprete proprete) Color
+        -createBuildingCard(Building building) JPanel
+        -formatCharacterLine(Npc p, Building building) String
+        -getBuildingRole(Building building) String
+        -getCardHighlightColor(Building building) Color
+        -colorForCleanliness(Cleanliness cleanliness) Color
         -showHelpDialog() void
-        -handleExamine(Batiment building) void
-        -handleClean(Batiment building) void
-        -handleTransfer(Batiment origin) void
+        -handleExamine(Building building) void
+        -handleClean(Building building) void
+        -handleTransfer(Building origin) void
         -handleUndo() void
         -handleAutoAction() void
+        -toggleAutoPlay() void
+        -toggleSpeed() void
+        -stopAutoPlay() void
+        -performAutoPlayTick() void
+        +dispose() void
         -advanceTurn() void
         -captureConsole(Runnable action) String
         -log(String message) void
@@ -895,90 +916,130 @@ classDiagram
         ~addBuildingWithCustomNameUsesDisplayNameAndFallsBackToClassName() void
         ~runRandomEventsHandlesGrimEncounterAndAlerts() void
     }
+    class WerewolfColonyTest {
+        ~foundPackIfReadyRequiresAdultMaleAndFemaleSolitairesAndNoExistingPack() void
+        ~updateLycanthropeColonyRunsFullLifecycleAcrossMultipleTurns() void
+        ~displayAllPacksHandlesEmptyAndPopulatedVillage() void
+        ~simulationStopsEarlyWhenAllLycanthropesDisappearDuringTurn() void
+        -captureOutput(Runnable action) String
+    }
 
+    AdmissionRule <|.. AllRule
+    AdmissionRule <|.. AndRule
+    AdmissionRule <|.. CreatureRule
+    AdmissionRule <|.. EntertainingRule
+    AdmissionRule <|.. FantasticRule
+    AdmissionRule <|.. HumanoidRule
+    AdmissionRule <|.. OrRule
+    AdmissionRule <|.. PostmanElfRule
+    AdmissionRule <|.. SameGenderRule
+    AdmissionRule <|.. SameSpeciesRule
+    AndRule o-- AdmissionRule
     AutoPlayStrategy <|.. BalancedAutoStrategy
     AutoPlayStrategy <|.. SpeedrunAutoStrategy
-    Batiment --> Proprete
-    Batiment <|-- AireDeJeux
-    Batiment <|-- Atelier
-    Batiment <|-- Boutique
-    Batiment <|-- BureauPoste
-    Batiment <|-- Chalet
-    Batiment <|-- Confiserie
-    Batiment <|-- EcoleMagie
-    Batiment <|-- Enclos
-    Batiment <|-- MaisonPereNoel
-    Batiment <|-- Reserve
-    Batiment <|-- TourHorloge
-    Batiment o-- Activite
-    Batiment o-- RegleAdmission
-    Couple --> Lycanthrope
+    Building --> Cleanliness
+    Building <|-- CandyShop
+    Building <|-- Chalet
+    Building <|-- ClockTower
+    Building <|-- Enclosure
+    Building <|-- MagicSchool
+    Building <|-- Playground
+    Building <|-- PostOffice
+    Building <|-- SantaHouse
+    Building <|-- Shop
+    Building <|-- Storage
+    Building <|-- Workshop
+    Building o-- Activity
+    Building o-- AdmissionRule
+    Couple --> Werewolf
     Couple <|-- AlphaCouple
-    Creature <|-- BonhommeDeNeige
-    Creature <|-- EspritDuNord
-    Creature <|-- Lycanthrope
-    Creature <|-- Renne
-    Divertissable <|.. EnfantVisiteur
-    Divertissable <|.. Lutin
-    Enclos --> Pack
-    Enclos o-- Pack
-    EtreFantastique <|.. BonhommeDeNeige
-    EtreFantastique <|.. EspritDuNord
-    EtreFantastique <|.. FeeDeNoel
-    EtreFantastique <|.. Lutin
-    EtreFantastique <|.. Lycanthrope
+    Creature <|-- NorthSpirit
+    Creature <|-- Reindeer
+    Creature <|-- Snowman
+    Creature <|-- Werewolf
+    Enclosure --> Pack
+    Enclosure o-- Pack
+    Entertainable <|.. Elf
+    Entertainable <|.. VisitingChild
+    FantasticBeing <|.. ChristmasFairy
+    FantasticBeing <|.. Elf
+    FantasticBeing <|.. NorthSpirit
+    FantasticBeing <|.. Snowman
+    FantasticBeing <|.. Werewolf
     Howl --> HowlType
-    Howl --> Lycanthrope
-    Humanoide <|-- ElfePostier
-    Humanoide <|-- EnfantVisiteur
-    Humanoide <|-- FeeDeNoel
-    Humanoide <|-- Human
-    Humanoide <|-- Lutin
-    Lycanthrope --> Howl
-    Lycanthrope --> Pack
-    Lycanthrope --> Rank
+    Howl --> Werewolf
+    Humanoid <|-- ChristmasFairy
+    Humanoid <|-- Elf
+    Humanoid <|-- Human
+    Humanoid <|-- PostmanElf
+    Humanoid <|-- VisitingChild
+    MaintainCommand --> Building
+    MaintainCommand --> Santa
+    MaintainCommand --> Village
+    OrRule o-- AdmissionRule
     Pack --> AlphaCouple
-    Pack o-- Lycanthrope
-    RegleAdmission <|.. RegleCreature
-    RegleAdmission <|.. RegleDivertissant
-    RegleAdmission <|.. RegleElfePostier
-    RegleAdmission <|.. RegleEt
-    RegleAdmission <|.. RegleFantastique
-    RegleAdmission <|.. RegleHumanoide
-    RegleAdmission <|.. RegleMemeEspece
-    RegleAdmission <|.. RegleMemeSexe
-    RegleAdmission <|.. RegleOu
-    RegleAdmission <|.. RegleTous
-    RegleEt o-- RegleAdmission
-    RegleOu o-- RegleAdmission
-    Reserve o-- Nourriture
+    Pack o-- Werewolf
+    SantaCommand <|.. MaintainCommand
     SantaCommand <|.. TransferCommand
-    TransferCommand --> Batiment
-    TransferCommand --> PereNoel
+    Storage o-- Food
+    TransferCommand --> Building
+    TransferCommand --> Santa
     TransferCommand --> Village
-    Travailleur <|.. ElfePostier
-    Travailleur <|.. FeeDeNoel
-    Travailleur <|.. Lutin
-    Village --> PereNoel
-    Village o-- Batiment
+    Village --> Santa
+    Village o-- Building
     Village o-- VillageObserver
     VillageFrame --> AutoPlayStrategy
-    VillageFrame --> PereNoel
+    VillageFrame --> Santa
     VillageFrame --> SantaCommand
     VillageFrame --> Village
+    VillageFrame --> VillageClockThread
     VillageObserver <|.. VillageFrame
+    Werewolf --> Howl
+    Werewolf --> Pack
+    Werewolf --> Rank
+    Worker <|.. ChristmasFairy
+    Worker <|.. Elf
+    Worker <|.. PostmanElf
 ```
 
 ## Évolutions possibles selon le cahier des charges
 
-- **personnages** (15/16) — reste à implémenter : `Personnage`
-- **batiments** (5/13) — reste à implémenter : `DegreProprete`, `MaisonDuPereNoel`, `TourDeLHorloge`, `ChaletDortoir`, `AtelierFabrication`, `BureauDePoste`, `EcoleDeMagie`, `BoutiqueDeJouets`
-- **village** (3/3) — complet
+- **personnages** (1/16) — reste à implémenter : `Travailleur`, `Divertissable`, `EtreFantastique`, `Sexe`, `Nourriture`, `Personnage`, `Humanoide`, `Lutin`, `ElfePostier`, `FeeDeNoel`, `EnfantVisiteur`, `Renne`, `Lycanthrope`, `BonhommeDeNeige`, `EspritDuNord`
+- **batiments** (0/13) — reste à implémenter : `DegreProprete`, `Batiment`, `MaisonDuPereNoel`, `TourDeLHorloge`, `ChaletDortoir`, `Enclos`, `Confiserie`, `AtelierFabrication`, `BureauDePoste`, `EcoleDeMagie`, `BoutiqueDeJouets`, `AireDeJeux`, `Reserve`
+- **village** (1/3) — reste à implémenter : `PereNoel`, `MenuPereNoel`
 
 ### Diagramme des prochains ajouts recommandés
 
 ```mermaid
 classDiagram
+    class Travailleur {
+        <<interface>>
+        +travailler() void
+    }
+    class Divertissable {
+        <<interface>>
+        +seDivertir() void
+    }
+    class EtreFantastique {
+        <<interface>>
+        +agirEnEtreFantastique() void
+    }
+    class Sexe {
+        <<enumeration>>
+        HOMME
+        FEMME
+        AUTRE
+    }
+    class Nourriture {
+        <<enumeration>>
+        BISCUITS
+        CHOCOLAT_CHAUD
+        GUIMAUVES
+        GRUAU_D_AVOINE
+        BONBONS
+        SUCRE_D_ORGE
+        +getValeurNutritive() int
+    }
     class Personnage {
         <<abstract>>
         -final String nom
@@ -987,11 +1048,57 @@ classDiagram
         +estEnRepos() boolean
         +getMagieEffective() int
     }
+    class Humanoide {
+        <<abstract>>
+    }
+    class Lutin {
+        -boolean farceur
+        +travailler() void
+        +seDivertir() void
+        +agirEnEtreFantastique() void
+        +faireFarce() String
+    }
+    class ElfePostier {
+        +travailler() void
+    }
+    class FeeDeNoel {
+        +travailler() void
+        +agirEnEtreFantastique() void
+    }
+    class EnfantVisiteur {
+        +seDivertir() void
+        +getMagieEffective() int
+    }
+    class Renne {
+    }
+    class Lycanthrope {
+        +agirEnEtreFantastique() void
+    }
+    class BonhommeDeNeige {
+        -int tempsEnInterieur
+        -boolean vivant
+        +agirEnEtreFantastique() void
+        +estVivant() boolean
+    }
+    class EspritDuNord {
+        +agirEnEtreFantastique() void
+    }
     class DegreProprete {
         <<enumeration>>
         MAUVAIS
         CORRECT
         BON
+    }
+    class Batiment {
+        <<abstract>>
+        -double superficie
+        -int capaciteAccueil
+        -DegreProprete proprete
+        -List~Personnage~ occupants
+        +accueillir(Personnage p) boolean
+        +retirer(Personnage p) boolean
+        +entretenir() boolean
+        +executerActivites() void
     }
     class MaisonDuPereNoel {
         <<Singleton>>
@@ -1004,6 +1111,11 @@ classDiagram
     class ChaletDortoir {
         -Sexe sexeAccepte
     }
+    class Enclos {
+        -boolean ouvert
+    }
+    class Confiserie {
+    }
     class AtelierFabrication {
     }
     class BureauDePoste {
@@ -1012,4 +1124,49 @@ classDiagram
     }
     class BoutiqueDeJouets {
     }
+    class AireDeJeux {
+    }
+    class Reserve {
+        -Map~Nourriture, Integer~ stock
+        +reapprovisionner(Nourriture n, int q) void
+    }
+    class PereNoel {
+        <<Singleton>>
+        -PereNoel instance$
+        +getInstance()$ PereNoel
+        +examinerBatiment(Batiment b) String
+        +demanderEntretien(Batiment b) boolean
+        +transfererPersonnage(Personnage p, Batiment o, Batiment d) boolean
+    }
+    class MenuPereNoel {
+        -Scanner scanner
+        -int actionsMaxParTour
+        +jouerTour(Village v) void
+    }
+
+    Travailleur <|.. Lutin
+    Travailleur <|.. ElfePostier
+    Travailleur <|.. FeeDeNoel
+    Divertissable <|.. Lutin
+    Divertissable <|.. EnfantVisiteur
+    EtreFantastique <|.. Lutin
+    EtreFantastique <|.. FeeDeNoel
+    EtreFantastique <|.. Lycanthrope
+    EtreFantastique <|.. BonhommeDeNeige
+    EtreFantastique <|.. EspritDuNord
+    Batiment <|-- MaisonDuPereNoel
+    Batiment <|-- TourDeLHorloge
+    Batiment <|-- ChaletDortoir
+    Batiment <|-- Enclos
+    Batiment <|-- Confiserie
+    Batiment <|-- AtelierFabrication
+    Batiment <|-- BureauDePoste
+    Batiment <|-- EcoleDeMagie
+    Batiment <|-- BoutiqueDeJouets
+    Batiment <|-- AireDeJeux
+    Batiment <|-- Reserve
+    Batiment --> DegreProprete
+    Batiment o-- Personnage
+    PereNoel ..> Batiment
+    PereNoel ..> Personnage
 ```
