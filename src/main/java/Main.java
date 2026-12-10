@@ -19,6 +19,22 @@ import java.util.Scanner;
 
 public class Main {
     public static void main(String[] args) {
+        if (GraphicsEnvironment.isHeadless()) {
+            System.out.println("Mode graphique indisponible (headless), bascule en mode console.");
+            try (Scanner scanner = new Scanner(System.in)) {
+                SantaMenu menu = new SantaMenu(scanner, 3);
+                createDefaultVillage().startSimulation(menu);
+            }
+        } else {
+            launchGui();
+        }
+    }
+
+    public static void launchGui() {
+        SwingUtilities.invokeLater(() -> new VillageFrame(createDefaultVillage(), 3, Main::launchGui).setVisible(true));
+    }
+
+    private static Village createDefaultVillage() {
         Village village = new Village("Village du Père Noël", 5000.0, 250, 280, 50, 24);
 
         SantaHouse house = SantaHouse.getInstance();
@@ -70,15 +86,6 @@ public class Main {
         wolfEnclosure.welcome(new Werewolf("Fenrir", Gender.MALE, 40, 15, 10, 10, false));
         playground.welcome(new Snowman("Olaf", Gender.OTHER, 3, 0, 5, 5, false));
         magicSchool.welcome(new NorthSpirit("Boréal", Gender.OTHER, 300, 5, 5, 10, false));
-
-        if (GraphicsEnvironment.isHeadless()) {
-            System.out.println("Mode graphique indisponible (headless), bascule en mode console.");
-            try (Scanner scanner = new Scanner(System.in)) {
-                SantaMenu menu = new SantaMenu(scanner, 3);
-                village.startSimulation(menu);
-            }
-        } else {
-            SwingUtilities.invokeLater(() -> new VillageFrame(village, 3).setVisible(true));
-        }
+        return village;
     }
 }

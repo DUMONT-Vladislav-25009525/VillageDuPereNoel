@@ -36,22 +36,29 @@ public class VillageFrame extends JFrame implements VillageObserver {
     private final JProgressBar magicBar = new JProgressBar();
     private final JLabel advisorLabel = new JLabel();
     private final JPanel buildingsGrid = new JPanel(new GridLayout(0, 4, 10, 10));
-    private final JTextArea logArea = new JTextArea(7, 40);
+    private final JTextArea logArea = new JTextArea(10, 40);
     private final JButton undoButton = new JButton("Annuler");
     private final JButton autoActionButton = new JButton("Auto-Action");
     private final JButton autoPlayButton = new JButton("▶ Play");
     private final JButton speedButton = new JButton("x1");
+    private final JButton restartButton = new JButton("↻ Rejouer");
     private final JButton nextTurnButton = new JButton("Tour suivant >>");
     private final Timer autoPlayTimer;
     private final VillageClockThread clockThread;
+    private final Runnable onRestart;
     private int elapsedSeconds = 0;
     private int speedMultiplier = 1;
 
     public VillageFrame(Village village, int maxActionsPerTurn) {
+        this(village, maxActionsPerTurn, null);
+    }
+
+    public VillageFrame(Village village, int maxActionsPerTurn, Runnable onRestart) {
         this.village = village;
         this.santa = village.getSanta();
         this.maxActionsPerTurn = maxActionsPerTurn;
         this.remainingActions = maxActionsPerTurn;
+        this.onRestart = onRestart;
         this.village.addObserver(this);
         this.autoPlayTimer = new Timer(1100, e -> performAutoPlayTick());
         this.clockThread = new VillageClockThread(1000, () -> SwingUtilities.invokeLater(() -> {
@@ -64,15 +71,21 @@ public class VillageFrame extends JFrame implements VillageObserver {
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setSize(1340, 820);
         setLocationRelativeTo(null);
+        setExtendedState(JFrame.MAXIMIZED_BOTH);
         setLayout(new BorderLayout(8, 8));
 
         JPanel topContainer = new JPanel(new BorderLayout());
         topContainer.add(createHeaderPanel(), BorderLayout.NORTH);
         topContainer.add(createAdvisorBanner(), BorderLayout.SOUTH);
 
+        JSplitPane mainSplit = new JSplitPane(JSplitPane.VERTICAL_SPLIT, createCenterPanel(), createLogPanel());
+        mainSplit.setResizeWeight(0.72);
+        mainSplit.setContinuousLayout(true);
+        mainSplit.setOneTouchExpandable(true);
+        mainSplit.setDividerSize(8);
+
         add(topContainer, BorderLayout.NORTH);
-        add(createCenterPanel(), BorderLayout.CENTER);
-        add(createLogPanel(), BorderLayout.SOUTH);
+        add(mainSplit, BorderLayout.CENTER);
 
         log("Bienvenue ! Objectif : atteindre " + village.getVictoryThreshold()
                 + " de magie en " + village.getMaxTurns() + " tours (défaite à " + village.getDefeatThreshold() + ").");
@@ -133,6 +146,10 @@ public class VillageFrame extends JFrame implements VillageObserver {
             };
         });
 
+        restartButton.setFocusPainted(false);
+        restartButton.setEnabled(onRestart != null);
+        restartButton.addActionListener(e -> restartGame());
+
         JButton helpButton = new JButton("? Règles");
         helpButton.setFocusPainted(false);
         helpButton.addActionListener(e -> showHelpDialog());
@@ -148,6 +165,7 @@ public class VillageFrame extends JFrame implements VillageObserver {
         rightButtons.add(autoActionButton);
         rightButtons.add(autoPlayButton);
         rightButtons.add(speedButton);
+        rightButtons.add(restartButton);
         rightButtons.add(helpButton);
         rightButtons.add(nextTurnButton);
 
@@ -188,6 +206,8 @@ public class VillageFrame extends JFrame implements VillageObserver {
         logArea.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 12));
         JScrollPane scroll = new JScrollPane(logArea);
 
+        panel.setPreferredSize(new Dimension(100, 190));
+        panel.setMinimumSize(new Dimension(100, 90));
         panel.add(title, BorderLayout.NORTH);
         panel.add(scroll, BorderLayout.CENTER);
         return panel;
@@ -576,19 +596,47 @@ public class VillageFrame extends JFrame implements VillageObserver {
 
         if (village.isVictory()) {
             stopAutoPlay();
-            JOptionPane.showMessageDialog(this,
+            showEndGameDialog("Victoire",
                     "VICTOIRE ! Magie : " + village.calculateTotalMagic() + "\nLa tournée du Père Noël est lancée !",
-                    "Victoire", JOptionPane.INFORMATION_MESSAGE);
+                    JOptionPane.INFORMATION_MESSAGE);
         } else if (village.isDefeat()) {
             stopAutoPlay();
-            JOptionPane.showMessageDialog(this,
+            showEndGameDialog("Défaite",
                     "DÉFAITE... La magie de Noël est tombée à " + village.calculateTotalMagic() + ".",
-                    "Défaite", JOptionPane.ERROR_MESSAGE);
+                    JOptionPane.ERROR_MESSAGE);
         } else if (currentTurn > village.getMaxTurns()) {
             stopAutoPlay();
-            JOptionPane.showMessageDialog(this,
+            showEndGameDialog("Fin du temps",
                     "TEMPS ÉCOULÉ ! La nuit de Noël est arrivée avec " + village.calculateTotalMagic() + " de magie.",
-                    "Fin du temps", JOptionPane.WARNING_MESSAGE);
+                    JOptionPane.WARNING_MESSAGE);
+        }
+    }
+
+    private void restartGame() {
+        if (onRestart != null) {
+            dispose();
+            onRestart.run();
+        }
+    }
+
+    private void showEndGameDialog(String title, String message, int messageType) {
+        if (onRestart == null) {
+            JOptionPane.showMessageDialog(this, message, title, messageType);
+            return;
+        }
+        Object[] options = {"↻ Rejouer", "Fermer"};
+        int choice = JOptionPane.showOptionDialog(
+                this,
+                message,
+                title,
+                JOptionPane.YES_NO_OPTION,
+                messageType,
+                null,
+                options,
+                options[0]
+        );
+        if (choice == JOptionPane.YES_OPTION) {
+            restartGame();
         }
     }
 
