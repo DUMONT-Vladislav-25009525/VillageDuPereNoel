@@ -5,6 +5,7 @@ import personnages.Sexe;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -116,5 +117,28 @@ class PackTest {
         assertNull(male.getPack());
         assertNull(female.getPack());
         assertThrows(IllegalStateException.class, () -> pack.add(male));
+    }
+
+    @Test
+    void alphaCoupleDisplaysDetailsAndRemovingLastMaleDissolvesPack() {
+        Pack pack = new Pack("North");
+        Lycanthrope male = new Lycanthrope("Fenrir", Sexe.HOMME, 30, 0, 0, 10, false);
+        Lycanthrope female = new Lycanthrope("Luna", Sexe.FEMME, 28, 0, 0, 10, false);
+        pack.add(male);
+        pack.add(female);
+
+        pack.assignRank(male, Rank.ALPHA);
+        AlphaCouple.form(pack);
+        assertNotNull(pack.getAlphaCouple());
+        assertEquals(Rank.ALPHA, male.getRank());
+        assertEquals(Rank.ALPHA, female.getRank());
+
+        String details = pack.afficherCaracteristiques();
+        assertTrue(details.contains("North"));
+        assertTrue(details.contains("Fenrir & Luna"));
+
+        assertTrue(pack.remove(male));
+        assertTrue(pack.isDissolved());
+        assertNull(pack.getAlphaCouple());
     }
 }

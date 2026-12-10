@@ -77,4 +77,16 @@ class PereNoelTest {
         assertThrows(IllegalArgumentException.class, () -> pereNoel.examineBuilding(null));
         assertThrows(IllegalArgumentException.class, () -> pereNoel.requestMaintenance(null));
     }
+
+    @Test
+    void nullTransferArgumentsThrowException() {
+        PereNoel pereNoel = PereNoel.getInstance();
+        Atelier workshop = new Atelier();
+        Boutique shop = new Boutique();
+        Lutin lutin = new Lutin("Alix", Sexe.FEMME, 25, 0, 0, 10, false);
+
+        assertThrows(IllegalArgumentException.class, () -> pereNoel.transferCharacter(null, workshop, shop));
+        assertThrows(IllegalArgumentException.class, () -> pereNoel.transferCharacter(lutin, null, shop));
+        assertThrows(IllegalArgumentException.class, () -> pereNoel.transferCharacter(lutin, workshop, null));
+    }
 }

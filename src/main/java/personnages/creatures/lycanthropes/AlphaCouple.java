@@ -119,7 +119,7 @@ public class AlphaCouple extends Couple {
         pack.assignRank(newMale, Rank.ALPHA);
 
         if (getFemale() != null && pack.getMembers().contains(getFemale()))
-            getFemale().setRank(Rank.BETA);
+            pack.assignRank(getFemale(), Rank.BETA);
         Lycanthrope newFemale = strongestAdultByStrength(pack, Sexe.FEMME);
         return new AlphaCouple(newMale, newFemale, true);
     }
