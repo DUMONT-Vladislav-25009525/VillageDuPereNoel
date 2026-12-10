@@ -1,4 +1,4 @@
-package personnages.creatures;
+package personnages.creatures.lycanthropes;
 
 public class Couple {
     private final Lycanthrope firstLycanthrope;

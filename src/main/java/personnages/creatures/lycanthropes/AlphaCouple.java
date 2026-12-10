@@ -1,4 +1,4 @@
-package personnages.creatures;
+package personnages.creatures.lycanthropes;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -142,7 +142,7 @@ public class AlphaCouple extends Couple {
             throw new IllegalStateException("Only the pack's current alpha couple can reproduce");
         }
         Rank offspringRank = pack.getMembers().stream()
-            .anyMatch(member -> member.isEnVie() && member.getRank() == Rank.GAMMA)
+            .anyMatch(member -> member.isEnVie() && member.getRank() == Rank.BETA)
                 ? Rank.GAMMA
                 : Rank.BETA;
         int litterSize = ThreadLocalRandom.current().nextInt(1, 8);

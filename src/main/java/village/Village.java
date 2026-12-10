@@ -4,10 +4,10 @@ import batiments.Batiment;
 import personnages.Creature;
 import personnages.Humanoide;
 import personnages.Personnage;
-import personnages.creatures.AlphaCouple;
-import personnages.creatures.Lycanthrope;
-import personnages.creatures.Pack;
-import personnages.creatures.Rank;
+import personnages.creatures.lycanthropes.AlphaCouple;
+import personnages.creatures.lycanthropes.Lycanthrope;
+import personnages.creatures.lycanthropes.Pack;
+import personnages.creatures.lycanthropes.Rank;
 import personnages.humanoides.EnfantVisiteur;
 
 import java.util.ArrayList;
