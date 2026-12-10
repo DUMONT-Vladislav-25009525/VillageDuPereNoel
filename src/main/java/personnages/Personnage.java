@@ -2,7 +2,7 @@ package personnages;
 
 import batiments.Batiment;
 
-public abstract class Personnage {
+public sealed abstract class Personnage permits Humanoide, Creature {
     private String nom;
     private Sexe sexe;
     private int age;
