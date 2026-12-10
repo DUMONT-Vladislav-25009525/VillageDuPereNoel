@@ -82,6 +82,15 @@ public class Pack {
         if (male.getAgeCategory() != AgeCategory.ADULT || female.getAgeCategory() != AgeCategory.ADULT) {
             throw new IllegalArgumentException("Alpha couple members must be adults");
         }
+        if (!male.isEnVie() || !female.isEnVie()) {
+            throw new IllegalArgumentException("Alpha couple members must be alive");
+        }
+        if (this.alphaMale != null && this.alphaMale != male && this.alphaMale.getRank() == Rank.ALPHA) {
+            this.alphaMale.setRank(Rank.BETA);
+        }
+        if (this.alphaFemale != null && this.alphaFemale != female && this.alphaFemale.getRank() == Rank.ALPHA) {
+            this.alphaFemale.setRank(Rank.BETA);
+        }
         this.alphaMale = male;
         this.alphaFemale = female;
         male.setRank(Rank.ALPHA);

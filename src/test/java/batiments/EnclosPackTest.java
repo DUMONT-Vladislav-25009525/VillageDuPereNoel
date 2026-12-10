@@ -82,4 +82,25 @@ class EnclosPackTest {
         assertFalse(enclos.attacherMeute(north));
         assertTrue(enclos.afficherCaracteristiques().contains("Meute : aucune"));
     }
+
+    @Test
+    void samePackCannotBeAttachedToTwoEnclosuresAndTransferBetweenPacksWorks() {
+        Enclos first = new Enclos(true);
+        Enclos second = new Enclos(true);
+        Pack north = new Pack("North");
+        Pack south = new Pack("South");
+
+        assertTrue(first.attacherMeute(north));
+        assertFalse(second.attacherMeute(north));
+        assertTrue(second.attacherMeute(south));
+
+        Lycanthrope beta = new Lycanthrope("Crocs", Sexe.HOMME, 25, 0, 0, 10, false);
+        assertTrue(first.accueillir(beta));
+        assertEquals(north, beta.getPack());
+
+        assertTrue(first.transferer(beta, second));
+        assertFalse(north.getMembers().contains(beta));
+        assertEquals(south, beta.getPack());
+        assertTrue(south.getMembers().contains(beta));
+    }
 }

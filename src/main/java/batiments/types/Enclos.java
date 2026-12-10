@@ -10,12 +10,16 @@ import personnages.Personnage;
 import personnages.creatures.lycanthropes.Lycanthrope;
 import personnages.creatures.lycanthropes.Pack;
 
+import java.util.Collections;
 import java.util.List;
+import java.util.Set;
+import java.util.WeakHashMap;
 
 public class Enclos extends Batiment {
 
     private static final double SUPERFICIE = 120.0;
     private static final int CAPACITE = 15;
+    private static final Set<Pack> ATTACHED_PACKS = Collections.newSetFromMap(new WeakHashMap<>());
 
     private Pack pack;
 
@@ -65,8 +69,13 @@ public class Enclos extends Batiment {
         if (newPack == null) {
             throw new IllegalArgumentException("Pack cannot be null");
         }
-        if (this.pack != null) {
+        if (this.pack != null || ATTACHED_PACKS.contains(newPack)) {
             return false;
+        }
+        for (Lycanthrope member : newPack.getMembers()) {
+            if (member.getLocalisation() != null && member.getLocalisation() != this) {
+                return false;
+            }
         }
         for (Personnage p : getPersonnages()) {
             if (!(p instanceof Lycanthrope l)) {
@@ -77,6 +86,7 @@ public class Enclos extends Batiment {
             }
         }
         this.pack = newPack;
+        ATTACHED_PACKS.add(newPack);
         for (Personnage p : getPersonnages()) {
             if (p instanceof Lycanthrope l && l.getPack() != newPack) {
                 newPack.add(l);
@@ -88,11 +98,19 @@ public class Enclos extends Batiment {
     @Override
     protected void degradation() {
         super.degradation();
-        for (Personnage p : getPersonnages()) {
-            if (p instanceof Lycanthrope l && l.isEnVie()) {
-                if (this.pack == null && l.getPack() != null) {
+        if (this.pack == null) {
+            for (Personnage p : getPersonnages()) {
+                if (p instanceof Lycanthrope l && l.isEnVie() && l.getPack() != null
+                        && !ATTACHED_PACKS.contains(l.getPack())) {
                     this.pack = l.getPack();
-                } else if (this.pack != null && l.getPack() != this.pack) {
+                    ATTACHED_PACKS.add(this.pack);
+                    break;
+                }
+            }
+        }
+        if (this.pack != null) {
+            for (Personnage p : getPersonnages()) {
+                if (p instanceof Lycanthrope l && l.isEnVie() && l.getPack() != this.pack) {
                     this.pack.add(l);
                 }
             }
@@ -109,14 +127,16 @@ public class Enclos extends Batiment {
 
     @Override
     public boolean transferer(Personnage p, Batiment destination) {
+        boolean removedFromPack = false;
         if (p instanceof Lycanthrope l && pack != null && pack.getMembers().contains(l)) {
             if (l.isEnVie() && pack.isInAlphaCouple(l)) {
                 throw new IllegalStateException("Cannot transfer an alpha couple member without reorganizing the pack");
             }
+            removedFromPack = pack.remove(l);
         }
         boolean transferred = super.transferer(p, destination);
-        if (transferred && p instanceof Lycanthrope l && pack != null) {
-            pack.remove(l);
+        if (!transferred && removedFromPack && p instanceof Lycanthrope l && pack != null) {
+            pack.add(l);
         }
         return transferred;
     }
