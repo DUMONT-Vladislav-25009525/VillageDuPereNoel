@@ -1,28 +1,38 @@
 package village;
 
 import batiments.Batiment;
+import batiments.Proprete;
+import batiments.types.Reserve;
+import batiments.types.TourHorloge;
 import personnages.Creature;
 import personnages.Humanoide;
+import personnages.Nourriture;
 import personnages.Personnage;
+import personnages.RencontreFunebre;
 import personnages.creatures.lycanthropes.AlphaCouple;
 import personnages.creatures.lycanthropes.Lycanthrope;
 import personnages.creatures.lycanthropes.Pack;
 import personnages.creatures.lycanthropes.Rank;
 import personnages.humanoides.EnfantVisiteur;
+import personnages.humanoides.Farce;
+import personnages.humanoides.Lutin;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
 
 public class Village {
-    private static final int DEFAULT_MAX_TURNS = 30;
+    private static final int DEFAULT_MAX_TURNS = 25;
 
     private final String name;
     private final PereNoel pereNoel;
     private final double maxArea;
     private final int maxCapacity;
     private final List<Batiment> buildings;
+    private final Map<Batiment, String> buildingNames;
     private final int victoryThreshold;
     private final int defeatThreshold;
     private final int maxTurns;
@@ -50,6 +60,7 @@ public class Village {
         this.maxArea = maxArea;
         this.maxCapacity = maxCapacity;
         this.buildings = new ArrayList<>();
+        this.buildingNames = new HashMap<>();
         this.victoryThreshold = victoryThreshold;
         this.defeatThreshold = defeatThreshold;
         this.maxTurns = maxTurns;
@@ -89,6 +100,10 @@ public class Village {
     }
 
     public boolean addBuilding(Batiment building) {
+        return addBuilding(building, null);
+    }
+
+    public boolean addBuilding(Batiment building, String displayName) {
         if (building == null || buildings.contains(building)) {
             return false;
         }
@@ -104,7 +119,17 @@ public class Village {
         if (currentCapacity + building.getCapaciteAccueil() > maxCapacity) {
             return false;
         }
+        if (displayName != null && !displayName.isBlank()) {
+            buildingNames.put(building, displayName.trim());
+        }
         return buildings.add(building);
+    }
+
+    public String getBuildingName(Batiment building) {
+        if (building == null) {
+            return "";
+        }
+        return buildingNames.getOrDefault(building, building.getClass().getSimpleName());
     }
 
     public int getCharacterCount() {
@@ -126,7 +151,7 @@ public class Village {
             return;
         }
         for (Batiment b : buildings) {
-            System.out.println("- " + b.getClass().getSimpleName() + " :");
+            System.out.println("- " + getBuildingName(b) + " [" + b.getProprete() + "] :");
             if (b.getPersonnages().isEmpty()) {
                 System.out.println("  (vide)");
             } else {
@@ -165,16 +190,23 @@ public class Village {
         return isVictory() || isDefeat();
     }
 
-    static boolean isMatingSeason(int turn) {
+    public String formatMagicBar() {
+        int total = calculateTotalMagic();
+        int width = 20;
+        int filled = Math.max(0, Math.min(width, (int) Math.round((double) total / victoryThreshold * width)));
+        return "[" + "#".repeat(filled) + "-".repeat(width - filled) + "] " + total + " / " + victoryThreshold;
+    }
+
+    public static boolean isMatingSeason(int turn) {
         int position = turn % YEAR_LENGTH;
         return position >= MATING_START && position < MATING_START + MATING_DURATION;
     }
 
-    static boolean isMatingSeasonStart(int turn) {
+    public static boolean isMatingSeasonStart(int turn) {
         return isMatingSeason(turn) && !isMatingSeason(turn - 1);
     }
 
-    private void reproducePacks() {
+    public void reproducePacks() {
         List<Pack> packs = new ArrayList<>();
         for (Batiment building : buildings) {
             for (Personnage character : building.getPersonnages()) {
@@ -254,11 +286,22 @@ public class Village {
     }
 
     public void runRandomEvents() {
+        Nourriture[] foods = Nourriture.values();
+        Farce[] pranks = Farce.values();
+
         for (Batiment b : buildings) {
             b.tourDeSimulation();
 
-            if (random.nextDouble() < 0.30) {
+            if (b.getCapaciteAccueil() > 0 && random.nextDouble() < 0.30) {
                 b.salir();
+            }
+
+            if (b instanceof Reserve reserve && random.nextDouble() < 0.50) {
+                Nourriture food = foods[random.nextInt(foods.length)];
+                int qty = 1 + random.nextInt(5);
+                if (reserve.reapprovisionner(food, qty)) {
+                    System.out.println("[Réserve] +" + qty + " " + food.getNom() + " ajouté(s)");
+                }
             }
 
             for (Personnage p : new ArrayList<>(b.getPersonnages())) {
@@ -276,10 +319,17 @@ public class Village {
                     }
                 }
                 if (p.getIndicateurFaim() >= 80 || p.getIndicateurFatigue() >= 80) {
-                    p.baisserMagie(2);
+                    p.baisserMagie(12);
                 }
                 if (random.nextDouble() < 0.25) {
                     System.out.println("[Son] " + p.getNom() + " : " + p.emettreSon());
+                }
+                if (p instanceof Lutin lutin && !lutin.isEnRepos() && random.nextDouble() < 0.25) {
+                    Farce prank = pranks[random.nextInt(pranks.length)];
+                    lutin.devenirFarceur();
+                    lutin.faireUneFarce(prank);
+                    System.out.println("[Farce] " + lutin.getNom() + " a fait la farce : " + prank + " !");
+                    lutin.redevenirNormal();
                 }
             }
 
@@ -291,28 +341,48 @@ public class Village {
         if (random.nextDouble() >= 0.15) {
             return;
         }
-        List<Creature> creatures = new ArrayList<>();
+        List<Creature> predators = new ArrayList<>();
         List<Humanoide> humanoids = new ArrayList<>();
         for (Personnage p : building.getPersonnages()) {
-            if (p instanceof Creature) {
-                creatures.add((Creature) p);
-            } else if (p instanceof Humanoide) {
+            if (p instanceof Lycanthrope && p.isEnVie() && !p.isEnRepos()) {
+                predators.add((Creature) p);
+            } else if (p instanceof Humanoide && p.isEnVie()) {
                 humanoids.add((Humanoide) p);
             }
         }
-        if (creatures.isEmpty() || humanoids.isEmpty()) {
+        if (predators.isEmpty() || humanoids.isEmpty()) {
             return;
         }
 
-        Creature predator = creatures.get(random.nextInt(creatures.size()));
+        Creature predator = predators.get(random.nextInt(predators.size()));
         Humanoide victim = humanoids.get(random.nextInt(humanoids.size()));
-        if (building.quitter(victim)) {
+        RencontreFunebre encounter = new RencontreFunebre(random);
+        encounter.seDerouler(victim, predator);
+        if (!victim.isEnVie()) {
             System.out.println("[Rencontre funèbre] " + predator.getNom() + " a dévoré " + victim.getNom()
-                    + " dans " + building.getClass().getSimpleName() + " !");
-            for (Humanoide witness : humanoids) {
-                if (witness != victim) {
-                    witness.baisserMagie(25);
+                    + " dans " + getBuildingName(building) + " !");
+        }
+    }
+
+    private void displayAlerts() {
+        for (Batiment b : buildings) {
+            if (b.getProprete() == Proprete.MAUVAIS) {
+                System.out.println("[Alerte] " + getBuildingName(b) + " est SALE (MAUVAIS) !");
+            }
+            boolean hasLycanthrope = false;
+            boolean hasHumanoid = false;
+            for (Personnage p : b.getPersonnages()) {
+                if (p instanceof Lycanthrope) hasLycanthrope = true;
+                if (p instanceof Humanoide) hasHumanoid = true;
+                if (p.getIndicateurFaim() >= 80) {
+                    System.out.println("[Alerte] " + p.getNom() + " a très faim (" + p.getIndicateurFaim() + "/100) !");
                 }
+                if (p.getIndicateurFatigue() >= 80) {
+                    System.out.println("[Alerte] " + p.getNom() + " est épuisé(e) (" + p.getIndicateurFatigue() + "/100) !");
+                }
+            }
+            if (hasLycanthrope && hasHumanoid) {
+                System.out.println("[Danger] Un Lycanthrope partage " + getBuildingName(b) + " avec des humanoïdes !");
             }
         }
     }
@@ -321,15 +391,20 @@ public class Village {
         if (menu == null) {
             throw new IllegalArgumentException("Menu cannot be null");
         }
-        System.out.println("=== Bienvenue dans le " + name + " ===");
+        System.out.println("==========================================");
+        System.out.println("   BIENVENUE DANS LE " + name.toUpperCase());
+        System.out.println("==========================================");
         int turn = 1;
 
         while (!isGameOver() && turn <= maxTurns) {
-            System.out.println("\n=== Tour " + turn + "/" + maxTurns + " ===");
+            System.out.println("\n================ Tour " + turn + "/" + maxTurns + " ================");
+            TourHorloge.getInstance().donnerHeure();
             if (isMatingSeasonStart(turn)) {
                 reproducePacks();
             }
             runRandomEvents();
+            System.out.println("Magie : " + formatMagicBar());
+            displayAlerts();
 
             if (isGameOver()) {
                 break;
@@ -339,12 +414,17 @@ public class Village {
             turn++;
         }
 
+        System.out.println("\n==========================================");
         if (isVictory()) {
-            System.out.println("\nVICTOIRE ! Magie totale : " + calculateTotalMagic() + " -> La tournée du Père Noël est lancée !");
+            System.out.println("VICTOIRE ! Magie : " + formatMagicBar());
+            System.out.println("La tournée du Père Noël est lancée !");
         } else if (isDefeat()) {
-            System.out.println("\nDÉFAITE... Magie totale : " + calculateTotalMagic() + " -> La magie de Noël s'est éteinte.");
+            System.out.println("DÉFAITE... Magie : " + formatMagicBar());
+            System.out.println("La magie de Noël s'est éteinte.");
         } else {
-            System.out.println("\nTEMPS ÉCOULÉ... La nuit de Noël est arrivée avec " + calculateTotalMagic() + " de magie (objectif : " + victoryThreshold + ").");
+            System.out.println("TEMPS ÉCOULÉ... La nuit de Noël est arrivée.");
+            System.out.println("Magie finale : " + formatMagicBar());
         }
+        System.out.println("==========================================");
     }
 }

@@ -1,0 +1,460 @@
+package village;
+
+import batiments.Batiment;
+import batiments.Proprete;
+import batiments.types.*;
+import personnages.Humanoide;
+import personnages.Personnage;
+import personnages.creatures.BonhommeDeNeige;
+import personnages.creatures.lycanthropes.Lycanthrope;
+
+import javax.swing.*;
+import javax.swing.border.EmptyBorder;
+import javax.swing.border.LineBorder;
+import java.awt.*;
+import java.io.ByteArrayOutputStream;
+import java.io.PrintStream;
+import java.nio.charset.StandardCharsets;
+import java.util.List;
+
+// Swing MVC view/controller for the Santa's Village simulation
+public class VillageFrame extends JFrame {
+    private final Village village;
+    private final PereNoel santa;
+    private final int maxActionsPerTurn;
+
+    private int currentTurn = 1;
+    private int remainingActions;
+
+    private final JLabel turnLabel = new JLabel();
+    private final JLabel actionsLabel = new JLabel();
+    private final JProgressBar magicBar = new JProgressBar();
+    private final JLabel advisorLabel = new JLabel();
+    private final JPanel buildingsGrid = new JPanel(new GridLayout(0, 4, 10, 10));
+    private final JTextArea logArea = new JTextArea(7, 40);
+    private final JButton nextTurnButton = new JButton("Tour suivant >>");
+
+    public VillageFrame(Village village, int maxActionsPerTurn) {
+        this.village = village;
+        this.santa = village.getPereNoel();
+        this.maxActionsPerTurn = maxActionsPerTurn;
+        this.remainingActions = maxActionsPerTurn;
+
+        setTitle(village.getName() + " — Tableau de bord du Père Noël");
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setSize(1340, 820);
+        setLocationRelativeTo(null);
+        setLayout(new BorderLayout(8, 8));
+
+        JPanel topContainer = new JPanel(new BorderLayout());
+        topContainer.add(createHeaderPanel(), BorderLayout.NORTH);
+        topContainer.add(createAdvisorBanner(), BorderLayout.SOUTH);
+
+        add(topContainer, BorderLayout.NORTH);
+        add(createCenterPanel(), BorderLayout.CENTER);
+        add(createLogPanel(), BorderLayout.SOUTH);
+
+        log("Bienvenue ! Objectif : atteindre " + village.getVictoryThreshold()
+                + " de magie en " + village.getMaxTurns() + " tours (défaite à " + village.getDefeatThreshold() + ").");
+        refreshUI();
+    }
+
+    private JPanel createHeaderPanel() {
+        JPanel header = new JPanel(new BorderLayout(12, 8));
+        header.setBorder(new EmptyBorder(10, 12, 8, 12));
+        header.setBackground(new Color(24, 48, 72));
+
+        JPanel stats = new JPanel(new FlowLayout(FlowLayout.LEFT, 16, 4));
+        stats.setOpaque(false);
+
+        turnLabel.setForeground(Color.WHITE);
+        turnLabel.setFont(turnLabel.getFont().deriveFont(Font.BOLD, 15f));
+
+        actionsLabel.setForeground(new Color(255, 220, 120));
+        actionsLabel.setFont(actionsLabel.getFont().deriveFont(Font.BOLD, 14f));
+
+        magicBar.setMinimum(0);
+        magicBar.setMaximum(village.getVictoryThreshold());
+        magicBar.setStringPainted(true);
+        magicBar.setPreferredSize(new Dimension(250, 24));
+        magicBar.setForeground(new Color(46, 160, 67));
+
+        stats.add(turnLabel);
+        stats.add(actionsLabel);
+        stats.add(magicBar);
+
+        JPanel rightButtons = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
+        rightButtons.setOpaque(false);
+
+        JButton helpButton = new JButton("? Règles");
+        helpButton.setFocusPainted(false);
+        helpButton.addActionListener(e -> showHelpDialog());
+
+        nextTurnButton.setFont(nextTurnButton.getFont().deriveFont(Font.BOLD, 13f));
+        nextTurnButton.setBackground(new Color(185, 45, 45));
+        nextTurnButton.setForeground(Color.WHITE);
+        nextTurnButton.setFocusPainted(false);
+        nextTurnButton.addActionListener(e -> advanceTurn());
+
+        rightButtons.add(helpButton);
+        rightButtons.add(nextTurnButton);
+
+        header.add(stats, BorderLayout.CENTER);
+        header.add(rightButtons, BorderLayout.EAST);
+        return header;
+    }
+
+    private JPanel createAdvisorBanner() {
+        JPanel banner = new JPanel(new BorderLayout());
+        banner.setBackground(new Color(255, 248, 220));
+        banner.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createMatteBorder(0, 0, 1, 0, new Color(220, 200, 140)),
+                new EmptyBorder(6, 12, 6, 12)
+        ));
+        advisorLabel.setFont(advisorLabel.getFont().deriveFont(Font.BOLD, 12f));
+        advisorLabel.setForeground(new Color(90, 60, 10));
+        banner.add(advisorLabel, BorderLayout.CENTER);
+        return banner;
+    }
+
+    private JScrollPane createCenterPanel() {
+        buildingsGrid.setBorder(new EmptyBorder(10, 12, 10, 12));
+        buildingsGrid.setBackground(new Color(238, 242, 246));
+        JScrollPane scroll = new JScrollPane(buildingsGrid);
+        scroll.getVerticalScrollBar().setUnitIncrement(16);
+        return scroll;
+    }
+
+    private JPanel createLogPanel() {
+        JPanel panel = new JPanel(new BorderLayout(4, 4));
+        panel.setBorder(new EmptyBorder(0, 12, 10, 12));
+
+        JLabel title = new JLabel("Journal du village :");
+        title.setFont(title.getFont().deriveFont(Font.BOLD));
+
+        logArea.setEditable(false);
+        logArea.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 12));
+        JScrollPane scroll = new JScrollPane(logArea);
+
+        panel.add(title, BorderLayout.NORTH);
+        panel.add(scroll, BorderLayout.CENTER);
+        return panel;
+    }
+
+    private void refreshUI() {
+        int magic = village.calculateTotalMagic();
+        turnLabel.setText("Tour " + Math.min(currentTurn, village.getMaxTurns()) + " / " + village.getMaxTurns());
+        actionsLabel.setText("Actions : " + remainingActions + " / " + maxActionsPerTurn);
+        magicBar.setValue(Math.min(magic, village.getVictoryThreshold()));
+        magicBar.setString("Magie : " + magic + " / " + village.getVictoryThreshold());
+        advisorLabel.setText("Objectif : " + village.getVictoryThreshold()
+                + " magie   |   Conseil : " + computeAdvice());
+
+        buildingsGrid.removeAll();
+        for (Batiment building : village.getBuildings()) {
+            buildingsGrid.add(createBuildingCard(building));
+        }
+        buildingsGrid.revalidate();
+        buildingsGrid.repaint();
+
+        if (village.isGameOver() || currentTurn > village.getMaxTurns()) {
+            nextTurnButton.setEnabled(false);
+        }
+    }
+
+    private String computeAdvice() {
+        if (remainingActions <= 0) {
+            return "Plus d'actions ce tour — cliquez sur « Tour suivant >> » !";
+        }
+        for (Batiment b : village.getBuildings()) {
+            boolean hasWolf = false;
+            boolean hasHumanoid = false;
+            for (Personnage p : b.getPersonnages()) {
+                if (p instanceof Lycanthrope) hasWolf = true;
+                if (p instanceof Humanoide) hasHumanoid = true;
+                if (p instanceof BonhommeDeNeige snowman && !b.estOuvert() && snowman.getFraicheur() <= 40) {
+                    return p.getNom() + " fond dans " + village.getBuildingName(b) + " ! Transférez-le vers AireDeJeux ou Enclos.";
+                }
+                if (p.getIndicateurFatigue() >= 75) {
+                    return p.getNom() + " est épuisé(e) (" + p.getIndicateurFatigue() + "%) -> envoyez-le au Chalet ou Enclos.";
+                }
+                if (p.getIndicateurFaim() >= 75) {
+                    return p.getNom() + " a très faim (" + p.getIndicateurFaim() + "%) -> envoyez-le à la Confiserie.";
+                }
+            }
+            if (hasWolf && hasHumanoid) {
+                return "DANGER dans " + village.getBuildingName(b) + " : séparez le Lycanthrope des humanoïdes !";
+            }
+            if (b.peutEtreEntretenu()) {
+                return village.getBuildingName(b) + " est sale et vide -> cliquez sur « Nettoyer ».";
+            }
+        }
+        return "Tout va bien ! Envoyez vos personnages travailler/se divertir pour gagner de la magie, ou passez au tour suivant.";
+    }
+
+    private JPanel createBuildingCard(Batiment building) {
+        Color borderColor = getCardHighlightColor(building);
+        JPanel card = new JPanel(new BorderLayout(6, 6));
+        card.setBackground(Color.WHITE);
+        card.setBorder(BorderFactory.createCompoundBorder(
+                new LineBorder(borderColor, 2, true),
+                new EmptyBorder(8, 8, 8, 8)
+        ));
+
+        String titleText = village.getBuildingName(building)
+                + " (" + building.getPersonnages().size() + "/" + building.getCapaciteAccueil() + ")";
+        JLabel title = new JLabel(titleText);
+        title.setFont(title.getFont().deriveFont(Font.BOLD, 13f));
+
+        JLabel stateLabel = new JLabel(building.getProprete().name());
+        stateLabel.setForeground(colorForCleanliness(building.getProprete()));
+        stateLabel.setFont(stateLabel.getFont().deriveFont(Font.BOLD, 11f));
+
+        JLabel roleLabel = new JLabel(getBuildingRole(building));
+        roleLabel.setForeground(new Color(95, 105, 115));
+        roleLabel.setFont(roleLabel.getFont().deriveFont(Font.ITALIC, 11f));
+
+        JPanel topRow = new JPanel(new BorderLayout());
+        topRow.setOpaque(false);
+        topRow.add(title, BorderLayout.WEST);
+        topRow.add(stateLabel, BorderLayout.EAST);
+
+        JPanel headerBox = new JPanel(new BorderLayout(0, 2));
+        headerBox.setOpaque(false);
+        headerBox.add(topRow, BorderLayout.NORTH);
+        headerBox.add(roleLabel, BorderLayout.SOUTH);
+
+        DefaultListModel<String> model = new DefaultListModel<>();
+        if (building.getPersonnages().isEmpty()) {
+            model.addElement("(vide)");
+        } else {
+            for (Personnage p : building.getPersonnages()) {
+                model.addElement(formatCharacterLine(p, building));
+            }
+        }
+        JList<String> list = new JList<>(model);
+        list.setVisibleRowCount(4);
+        list.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 11));
+
+        JPanel buttons = new JPanel(new FlowLayout(FlowLayout.CENTER, 4, 2));
+        buttons.setOpaque(false);
+
+        JButton inspectBtn = new JButton("Examiner");
+        JButton cleanBtn = new JButton("Nettoyer");
+        JButton moveBtn = new JButton("Transférer");
+
+        boolean canAct = remainingActions > 0 && !village.isGameOver() && currentTurn <= village.getMaxTurns();
+        inspectBtn.setEnabled(canAct);
+        cleanBtn.setEnabled(canAct && building.peutEtreEntretenu());
+        moveBtn.setEnabled(canAct && !building.getPersonnages().isEmpty());
+
+        inspectBtn.addActionListener(e -> handleExamine(building));
+        cleanBtn.addActionListener(e -> handleClean(building));
+        moveBtn.addActionListener(e -> handleTransfer(building));
+
+        buttons.add(inspectBtn);
+        buttons.add(cleanBtn);
+        buttons.add(moveBtn);
+
+        card.add(headerBox, BorderLayout.NORTH);
+        card.add(new JScrollPane(list), BorderLayout.CENTER);
+        card.add(buttons, BorderLayout.SOUTH);
+        return card;
+    }
+
+    private String formatCharacterLine(Personnage p, Batiment building) {
+        StringBuilder sb = new StringBuilder();
+        sb.append(p.getNom())
+                .append(" (").append(p.getClass().getSimpleName()).append(") ")
+                .append("Magie ").append(p.getIndicateurMagie())
+                .append(" | Faim ").append(p.getIndicateurFaim()).append("%")
+                .append(" | Fat ").append(p.getIndicateurFatigue()).append("%");
+        if (!p.isEnVie()) sb.append(" [MORT]");
+        if (p.getIndicateurFaim() >= 75) sb.append(" [FAIM!]");
+        if (p.getIndicateurFatigue() >= 75) sb.append(" [EPUISE!]");
+        if (p instanceof BonhommeDeNeige s && !building.estOuvert() && s.getFraicheur() <= 40) {
+            sb.append(" [FOND!]");
+        }
+        return sb.toString();
+    }
+
+    private String getBuildingRole(Batiment building) {
+        if (building instanceof Atelier) return "Travail Lutins/Fées (+magie, -énergie)";
+        if (building instanceof BureauPoste) return "Travail Elfes postiers (+magie, -énergie)";
+        if (building instanceof Confiserie) return "Restauration (réduit la faim)";
+        if (building instanceof Chalet) return "Repos Humanoïdes (non mixte)";
+        if (building instanceof Enclos) return "Repos Créatures (1 espèce, " + (building.estOuvert() ? "ouvert" : "fermé") + ")";
+        if (building instanceof Boutique) return "Divertissement Humanoïdes (+magie)";
+        if (building instanceof AireDeJeux) return "Divertissement & Extérieur ouvert (frais)";
+        if (building instanceof EcoleMagie) return "Êtres fantastiques (+magie)";
+        if (building instanceof Reserve) return "Stock de nourriture";
+        if (building instanceof TourHorloge) return "Tour de l'horloge (unique)";
+        if (building instanceof MaisonPereNoel) return "Maison du Père Noël (unique)";
+        return "Bâtiment";
+    }
+
+    private Color getCardHighlightColor(Batiment building) {
+        if (building.getProprete() == Proprete.MAUVAIS) {
+            return new Color(207, 34, 46);
+        }
+        for (Personnage p : building.getPersonnages()) {
+            if (p.getIndicateurFaim() >= 75 || p.getIndicateurFatigue() >= 75) {
+                return new Color(210, 153, 34);
+            }
+        }
+        return colorForCleanliness(building.getProprete());
+    }
+
+    private Color colorForCleanliness(Proprete proprete) {
+        return switch (proprete) {
+            case BON -> new Color(46, 160, 67);
+            case CORRECT -> new Color(210, 153, 34);
+            case MAUVAIS -> new Color(207, 34, 46);
+        };
+    }
+
+    private void showHelpDialog() {
+        String rules = """
+                COMMENT JOUER AU VILLAGE DU PÈRE NOËL :
+
+                - Objectif : atteindre %d de magie totale en %d tours maximum.
+                - Chaque tour, vous avez %d actions en tant que Père Noël :
+                  1. Transférer : déplacer un personnage vers un autre bâtiment.
+                  2. Nettoyer : entretenir un bâtiment SALE (MAUVAIS) et VIDE.
+                  3. Examiner : voir les détails complets d'un bâtiment.
+
+                RÔLES DES BÂTIMENTS :
+                - Atelier / BureauPoste / EcoleMagie / Boutique : génèrent de la magie, mais fatiguent et donnent faim.
+                - Confiserie : nourrit tous les personnages (baisse la faim).
+                - Chalet : repose les humanoïdes (non mixte : hommes et femmes séparés).
+                - Enclos : repose les créatures (1 seule espèce par enclos).
+                - AireDeJeux : extérieur ouvert (garde les BonhommeDeNeige au frais).
+
+                DANGERS À SURVEILLER :
+                - À 100%% de faim ou de fatigue, un personnage meurt !
+                - Ne laissez pas de Lycanthrope avec des humanoïdes !
+                """.formatted(village.getVictoryThreshold(), village.getMaxTurns(), maxActionsPerTurn);
+
+        JOptionPane.showMessageDialog(this, rules, "Règles du jeu", JOptionPane.INFORMATION_MESSAGE);
+    }
+
+    private void handleExamine(Batiment building) {
+        if (remainingActions <= 0) return;
+        String details = captureConsole(() -> santa.examineBuilding(building));
+        remainingActions--;
+        log("[Père Noël] Examen de " + village.getBuildingName(building));
+        JOptionPane.showMessageDialog(this, details,
+                village.getBuildingName(building), JOptionPane.INFORMATION_MESSAGE);
+        refreshUI();
+    }
+
+    private void handleClean(Batiment building) {
+        if (remainingActions <= 0) return;
+        String name = village.getBuildingName(building);
+        if (santa.requestMaintenance(building)) {
+            remainingActions--;
+            log("[Père Noël] " + name + " a été nettoyé !");
+        } else {
+            log("[Père Noël] Impossible de nettoyer " + name + " (doit être sale et vide).");
+        }
+        refreshUI();
+    }
+
+    private void handleTransfer(Batiment origin) {
+        if (remainingActions <= 0 || origin.getPersonnages().isEmpty()) return;
+
+        List<Personnage> occupants = origin.getPersonnages();
+        String[] charNames = occupants.stream()
+                .map(p -> p.getNom() + " (" + p.getClass().getSimpleName()
+                        + " — Faim " + p.getIndicateurFaim() + "%, Fat " + p.getIndicateurFatigue() + "%)")
+                .toArray(String[]::new);
+
+        String chosenChar = (String) JOptionPane.showInputDialog(
+                this, "Quel personnage déplacer ?", "Transférer",
+                JOptionPane.QUESTION_MESSAGE, null, charNames, charNames[0]);
+        if (chosenChar == null) return;
+
+        int charIdx = List.of(charNames).indexOf(chosenChar);
+        Personnage character = occupants.get(charIdx);
+
+        List<Batiment> targets = village.getBuildings().stream()
+                .filter(b -> b != origin && b.getCapaciteAccueil() > 0)
+                .toList();
+        if (targets.isEmpty()) {
+            return;
+        }
+        String[] targetNames = targets.stream()
+                .map(b -> village.getBuildingName(b) + " [" + getBuildingRole(b) + "] ("
+                        + b.getPersonnages().size() + "/" + b.getCapaciteAccueil() + ")")
+                .toArray(String[]::new);
+
+        String chosenTarget = (String) JOptionPane.showInputDialog(
+                this, "Vers quel bâtiment ?", "Destination",
+                JOptionPane.QUESTION_MESSAGE, null, targetNames, targetNames[0]);
+        if (chosenTarget == null) return;
+
+        int targetIdx = List.of(targetNames).indexOf(chosenTarget);
+        Batiment destination = targets.get(targetIdx);
+
+        if (santa.transferCharacter(character, origin, destination)) {
+            remainingActions--;
+            log("[Père Noël] " + character.getNom() + " -> " + village.getBuildingName(destination));
+        } else {
+            JOptionPane.showMessageDialog(this,
+                    "Transfert refusé par " + village.getBuildingName(destination) + " (règles d'admission ou capacité).",
+                    "Transfert refusé", JOptionPane.WARNING_MESSAGE);
+        }
+        refreshUI();
+    }
+
+    private void advanceTurn() {
+        if (village.isGameOver() || currentTurn > village.getMaxTurns()) {
+            return;
+        }
+        log("\n--- Fin du tour " + currentTurn + " ---");
+        String output = captureConsole(() -> {
+            if (Village.isMatingSeasonStart(currentTurn)) {
+                village.reproducePacks();
+            }
+            village.runRandomEvents();
+        });
+        if (!output.isBlank()) {
+            log(output.trim());
+        }
+
+        currentTurn++;
+        remainingActions = maxActionsPerTurn;
+        refreshUI();
+
+        if (village.isVictory()) {
+            JOptionPane.showMessageDialog(this,
+                    "VICTOIRE ! Magie : " + village.calculateTotalMagic() + "\nLa tournée du Père Noël est lancée !",
+                    "Victoire", JOptionPane.INFORMATION_MESSAGE);
+        } else if (village.isDefeat()) {
+            JOptionPane.showMessageDialog(this,
+                    "DÉFAITE... La magie de Noël est tombée à " + village.calculateTotalMagic() + ".",
+                    "Défaite", JOptionPane.ERROR_MESSAGE);
+        } else if (currentTurn > village.getMaxTurns()) {
+            JOptionPane.showMessageDialog(this,
+                    "TEMPS ÉCOULÉ ! La nuit de Noël est arrivée avec " + village.calculateTotalMagic() + " de magie.",
+                    "Fin du temps", JOptionPane.WARNING_MESSAGE);
+        }
+    }
+
+    private String captureConsole(Runnable action) {
+        PrintStream previous = System.out;
+        ByteArrayOutputStream buffer = new ByteArrayOutputStream();
+        try {
+            System.setOut(new PrintStream(buffer, true, StandardCharsets.UTF_8));
+            action.run();
+        } finally {
+            System.setOut(previous);
+        }
+        return buffer.toString(StandardCharsets.UTF_8);
+    }
+
+    private void log(String message) {
+        logArea.append(message + "\n");
+        logArea.setCaretPosition(logArea.getDocument().getLength());
+    }
+}
