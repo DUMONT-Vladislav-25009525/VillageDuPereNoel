@@ -498,6 +498,7 @@ classDiagram
         -int MAX_STRENGTH$
         -double MIN_IMPETUOSITY_FACTOR$
         -double MAX_IMPETUOSITY_FACTOR$
+        ~double MAX_TRANSFORMATION_LEVEL$
         -int strength
         -int dominationsExercised
         -int dominationsSuffered
@@ -505,6 +506,7 @@ classDiagram
         -double impetuosityFactor
         -Pack pack
         -Howl lastHeardHowl
+        -Random random
         +Lycanthrope(String nom, Sexe sexe, int age, int indicateurFaim, int indicateurFatigue, int indicateurMagie, boolean enRepos)
         +Lycanthrope(String nom, Sexe sexe, int age, int indicateurFaim, int indicateurFatigue, int indicateurMagie, boolean enRepos, int strength, double impetuosityFactor)
         -validateSexe(Sexe sexe)$ Sexe
@@ -530,6 +532,9 @@ classDiagram
         +howl(HowlType type) void
         +hear(Howl howl) void
         +leavePack() void
+        -getTransformationProbability() double
+        +transform() Optional~Human~
+        ~transform(Random rng) Optional~Human~
         +transformIntoHuman() Human
     }
     class LycanthropeTest {
@@ -544,6 +549,9 @@ classDiagram
         ~howlIsDeliveredToEveryPackMemberIncludingSender() void
         ~transformationCreatesHumanWithInheritedCharacteristics() void
         ~transformationRemovesLycanthropeFromPack() void
+        ~transformIntoHumanThrowsWhenDead() void
+        ~transformReturnsEmptyWhenDead() void
+        ~transformRespectsProbabilityWithRandom() void
     }
     class Pack {
         -String name
