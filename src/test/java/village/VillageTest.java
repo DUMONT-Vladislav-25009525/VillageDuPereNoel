@@ -8,7 +8,7 @@ import batiments.types.Enclos;
 import org.junit.jupiter.api.Test;
 import personnages.Sexe;
 import personnages.creatures.BonhommeDeNeige;
-import personnages.creatures.Lycanthrope;
+import personnages.creatures.lycanthropes.Lycanthrope;
 import personnages.humanoides.EnfantVisiteur;
 import personnages.humanoides.FeeDeNoel;
 import personnages.humanoides.Lutin;

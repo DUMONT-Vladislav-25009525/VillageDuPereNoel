@@ -6,7 +6,7 @@ import batiments.types.*;
 import personnages.Humanoide;
 import personnages.Personnage;
 import personnages.creatures.BonhommeDeNeige;
-import personnages.creatures.Lycanthrope;
+import personnages.creatures.lycanthropes.Lycanthrope;
 
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;

@@ -9,7 +9,7 @@ import personnages.Humanoide;
 import personnages.Nourriture;
 import personnages.Personnage;
 import personnages.RencontreFunebre;
-import personnages.creatures.Lycanthrope;
+import personnages.creatures.lycanthropes.Lycanthrope;
 import personnages.humanoides.EnfantVisiteur;
 import personnages.humanoides.Farce;
 import personnages.humanoides.Lutin;
