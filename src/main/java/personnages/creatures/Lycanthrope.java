@@ -38,6 +38,11 @@ public class Lycanthrope extends Creature implements EtreFantastique {
     }
 
     @Override
+    public void setSexe(Sexe sexe) {
+        super.setSexe(validateSexe(sexe));
+    }
+
+    @Override
     protected String produireSon() {
         return "Awooo! Je fais le loup très méchant.";
     }

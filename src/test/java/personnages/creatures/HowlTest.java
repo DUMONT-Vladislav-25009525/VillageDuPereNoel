@@ -30,6 +30,14 @@ class HowlTest {
     }
 
     @Test
+    void rejectsADeadSender() {
+        Lycanthrope sender = createLycanthrope();
+        sender.mourir();
+
+        assertThrows(IllegalArgumentException.class, () -> new Howl(HowlType.AGGRESSION, sender));
+    }
+
+    @Test
     void solitaryLycanthropeHearsItsOwnHowl() {
         Lycanthrope sender = createLycanthrope();
 
