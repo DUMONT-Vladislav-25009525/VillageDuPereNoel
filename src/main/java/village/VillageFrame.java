@@ -15,13 +15,17 @@ import java.awt.*;
 import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayDeque;
+import java.util.Deque;
 import java.util.List;
 
 // Swing MVC view/controller for the Santa's Village simulation
-public class VillageFrame extends JFrame {
+public class VillageFrame extends JFrame implements VillageObserver {
     private final Village village;
     private final PereNoel santa;
     private final int maxActionsPerTurn;
+    private final Deque<SantaCommand> undoStack = new ArrayDeque<>();
+    private AutoPlayStrategy autoStrategy = new BalancedAutoStrategy();
 
     private int currentTurn = 1;
     private int remainingActions;
@@ -32,6 +36,8 @@ public class VillageFrame extends JFrame {
     private final JLabel advisorLabel = new JLabel();
     private final JPanel buildingsGrid = new JPanel(new GridLayout(0, 4, 10, 10));
     private final JTextArea logArea = new JTextArea(7, 40);
+    private final JButton undoButton = new JButton("Annuler");
+    private final JButton autoActionButton = new JButton("Auto-Action");
     private final JButton nextTurnButton = new JButton("Tour suivant >>");
 
     public VillageFrame(Village village, int maxActionsPerTurn) {
@@ -39,6 +45,7 @@ public class VillageFrame extends JFrame {
         this.santa = village.getPereNoel();
         this.maxActionsPerTurn = maxActionsPerTurn;
         this.remainingActions = maxActionsPerTurn;
+        this.village.addObserver(this);
 
         setTitle(village.getName() + " — Tableau de bord du Père Noël");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
@@ -86,6 +93,19 @@ public class VillageFrame extends JFrame {
         JPanel rightButtons = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
         rightButtons.setOpaque(false);
 
+        undoButton.setFocusPainted(false);
+        undoButton.addActionListener(e -> handleUndo());
+
+        autoActionButton.setFocusPainted(false);
+        autoActionButton.addActionListener(e -> handleAutoAction());
+
+        JComboBox<String> strategyBox = new JComboBox<>(new String[]{"Auto: Prudent", "Auto: Rapide"});
+        strategyBox.addActionListener(e -> {
+            autoStrategy = strategyBox.getSelectedIndex() == 1
+                    ? new SpeedrunAutoStrategy()
+                    : new BalancedAutoStrategy();
+        });
+
         JButton helpButton = new JButton("? Règles");
         helpButton.setFocusPainted(false);
         helpButton.addActionListener(e -> showHelpDialog());
@@ -96,6 +116,9 @@ public class VillageFrame extends JFrame {
         nextTurnButton.setFocusPainted(false);
         nextTurnButton.addActionListener(e -> advanceTurn());
 
+        rightButtons.add(undoButton);
+        rightButtons.add(strategyBox);
+        rightButtons.add(autoActionButton);
         rightButtons.add(helpButton);
         rightButtons.add(nextTurnButton);
 
@@ -159,7 +182,16 @@ public class VillageFrame extends JFrame {
 
         if (village.isGameOver() || currentTurn > village.getMaxTurns()) {
             nextTurnButton.setEnabled(false);
+            autoActionButton.setEnabled(false);
+        } else {
+            autoActionButton.setEnabled(remainingActions > 0);
         }
+        undoButton.setEnabled(!undoStack.isEmpty() && !village.isGameOver() && currentTurn <= village.getMaxTurns());
+    }
+
+    @Override
+    public void onVillageUpdated(Village updatedVillage) {
+        SwingUtilities.invokeLater(this::refreshUI);
     }
 
     private String computeAdvice() {
@@ -396,9 +428,11 @@ public class VillageFrame extends JFrame {
         int targetIdx = List.of(targetNames).indexOf(chosenTarget);
         Batiment destination = targets.get(targetIdx);
 
-        if (santa.transferCharacter(character, origin, destination)) {
+        SantaCommand command = new TransferCommand(santa, village, character, origin, destination);
+        if (command.execute()) {
+            undoStack.push(command);
             remainingActions--;
-            log("[Père Noël] " + character.getNom() + " -> " + village.getBuildingName(destination));
+            log("[Père Noël] " + command.getDescription());
         } else {
             JOptionPane.showMessageDialog(this,
                     "Transfert refusé par " + village.getBuildingName(destination) + " (règles d'admission ou capacité).",
@@ -407,10 +441,41 @@ public class VillageFrame extends JFrame {
         refreshUI();
     }
 
+    private void handleUndo() {
+        if (undoStack.isEmpty() || village.isGameOver() || currentTurn > village.getMaxTurns()) {
+            return;
+        }
+        SantaCommand last = undoStack.pop();
+        last.undo();
+        remainingActions = Math.min(maxActionsPerTurn, remainingActions + 1);
+        log("[Annuler] Action annulée : " + last.getDescription());
+        refreshUI();
+    }
+
+    private void handleAutoAction() {
+        if (remainingActions <= 0 || village.isGameOver() || currentTurn > village.getMaxTurns()) {
+            return;
+        }
+        SantaCommand command = autoStrategy.chooseNextAction(village, santa);
+        if (command == null) {
+            log("[Auto - " + autoStrategy.getName() + "] Aucune action utile restante ce tour.");
+            return;
+        }
+        if (command.execute()) {
+            undoStack.push(command);
+            remainingActions--;
+            log("[Auto - " + autoStrategy.getName() + "] " + command.getDescription());
+        } else {
+            log("[Auto - " + autoStrategy.getName() + "] Action refusée : " + command.getDescription());
+        }
+        refreshUI();
+    }
+
     private void advanceTurn() {
         if (village.isGameOver() || currentTurn > village.getMaxTurns()) {
             return;
         }
+        undoStack.clear();
         log("\n--- Fin du tour " + currentTurn + " ---");
         String output = captureConsole(() -> {
             if (Village.isMatingSeasonStart(currentTurn)) {

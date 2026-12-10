@@ -37,6 +37,7 @@ public class Village {
     private final int defeatThreshold;
     private final int maxTurns;
     private final Random random;
+    private final List<VillageObserver> observers = new ArrayList<>();
     private static final int YEAR_LENGTH = 12;
     private static final int MATING_START = 3;
     private static final int MATING_DURATION = 3;
@@ -97,6 +98,22 @@ public class Village {
 
     public List<Batiment> getBuildings() {
         return Collections.unmodifiableList(buildings);
+    }
+
+    public void addObserver(VillageObserver observer) {
+        if (observer != null && !observers.contains(observer)) {
+            observers.add(observer);
+        }
+    }
+
+    public void removeObserver(VillageObserver observer) {
+        observers.remove(observer);
+    }
+
+    public void notifyObservers() {
+        for (VillageObserver observer : new ArrayList<>(observers)) {
+            observer.onVillageUpdated(this);
+        }
     }
 
     public boolean addBuilding(Batiment building) {
@@ -335,6 +352,7 @@ public class Village {
 
             grimEncounter(b);
         }
+        notifyObservers();
     }
 
     private void grimEncounter(Batiment building) {
