@@ -380,6 +380,9 @@ public class VillageFrame extends JFrame {
         List<Batiment> targets = village.getBuildings().stream()
                 .filter(b -> b != origin && b.getCapaciteAccueil() > 0)
                 .toList();
+        if (targets.isEmpty()) {
+            return;
+        }
         String[] targetNames = targets.stream()
                 .map(b -> village.getBuildingName(b) + " [" + getBuildingRole(b) + "] ("
                         + b.getPersonnages().size() + "/" + b.getCapaciteAccueil() + ")")
@@ -409,7 +412,12 @@ public class VillageFrame extends JFrame {
             return;
         }
         log("\n--- Fin du tour " + currentTurn + " ---");
-        String output = captureConsole(village::runRandomEvents);
+        String output = captureConsole(() -> {
+            if (Village.isMatingSeasonStart(currentTurn)) {
+                village.reproducePacks();
+            }
+            village.runRandomEvents();
+        });
         if (!output.isBlank()) {
             log(output.trim());
         }

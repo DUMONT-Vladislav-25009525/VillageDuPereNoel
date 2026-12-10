@@ -5,11 +5,15 @@ import personnages.Sexe;
 import personnages.interfaces.EtreFantastique;
 import personnages.humanoides.Human;
 
+import java.util.Optional;
+import java.util.Random;
+
 public class Lycanthrope extends Creature implements EtreFantastique {
     private static final int MIN_STRENGTH = 0;
     private static final int MAX_STRENGTH = 100;
     private static final double MIN_IMPETUOSITY_FACTOR = 0.0;
     private static final double MAX_IMPETUOSITY_FACTOR = 1.0;
+    static final double MAX_TRANSFORMATION_LEVEL = 150.0;
 
     private int strength;
     private int dominationsExercised;
@@ -18,6 +22,9 @@ public class Lycanthrope extends Creature implements EtreFantastique {
     private double impetuosityFactor;
     private Pack pack;
     private Howl lastHeardHowl;
+
+    private final Random random = new Random();
+
 
     public Lycanthrope(String nom, Sexe sexe, int age, int indicateurFaim, int indicateurFatigue, int indicateurMagie, boolean enRepos) {
         super(nom, validateSexe(sexe), age, indicateurFaim, indicateurFatigue, indicateurMagie, enRepos);
@@ -188,9 +195,27 @@ public class Lycanthrope extends Creature implements EtreFantastique {
             pack.remove(this);
         }
     }
+    private double getTransformationProbability() {
+        return Math.clamp((double) computeLevel() / MAX_TRANSFORMATION_LEVEL, 0.0, 1.0);
+    }
+
+    public Optional<Human> transform() {
+        return transform(this.random);
+    }
+
+    Optional<Human> transform(Random rng) {
+        if (isEnVie()) {
+            if (rng.nextDouble() < getTransformationProbability()) {
+                return Optional.of(transformIntoHuman());
+            }
+        }
+        return Optional.empty();
+    }
 
     public Human transformIntoHuman() {
+        verifierEnVie();
         leavePack();
+        mourir();
         return new Human(getNom(), getSexe(), getAge(), getIndicateurFaim(),
                 getIndicateurFatigue(), getIndicateurMagie(), isEnRepos());
     }
