@@ -193,17 +193,20 @@ public class Lycanthrope extends Creature implements EtreFantastique {
         }
     }
     private double getTransformationProbability() {
-        return Math.min(1.0, (double) computeLevel() /5);
+        return Math.min(1.0, (double) computeLevel() / 150);
     }
 
     public Optional<Human> transform() {
-        if (random.nextDouble() < getTransformationProbability()) {
-            transformIntoHuman();
+        if (isEnVie()) {
+            if (random.nextDouble() < getTransformationProbability()) {
+                return Optional.of(transformIntoHuman());
+            }
         }
-        return null;
+        return Optional.empty();
     }
 
     public Human transformIntoHuman() {
+        verifierEnVie();
         leavePack();
         mourir();
         return new Human(getNom(), getSexe(), getAge(), getIndicateurFaim(),
