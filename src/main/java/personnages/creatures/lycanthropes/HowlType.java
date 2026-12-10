@@ -1,4 +1,4 @@
-package personnages.creatures;
+package personnages.creatures.lycanthropes;
 
 public enum HowlType {
     BELONGING("Appartenance"),
