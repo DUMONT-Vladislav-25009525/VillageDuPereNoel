@@ -75,7 +75,7 @@ class LutinFarceurTest {
         Lutin autreLutin = new Lutin("AutreLutin", Sexe.FEMME, 35, 0, 0, 20, false);
         ElfePostier elfe = new ElfePostier("Elfe", Sexe.AUTRE, 50, 0, 0, 10, false);
         Renne renne = new Renne("Renne", Sexe.HOMME, 7, 0, 0, 40, false);
-        Lycanthrope lycan = new Lycanthrope("Lycan", Sexe.AUTRE, 60, 0, 0, 25, false);
+        Lycanthrope lycan = new Lycanthrope("Lycan", Sexe.HOMME, 60, 0, 0, 25, false);
         FeeDeNoel feeAilleurs = new FeeDeNoel("FeeAilleurs", Sexe.FEMME, 90, 0, 0, 50, false);
         Renne renneExterieur = new Renne("RenneExterieur", Sexe.FEMME, 5, 0, 0, 50, false);
 
