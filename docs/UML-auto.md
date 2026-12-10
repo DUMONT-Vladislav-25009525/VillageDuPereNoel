@@ -9,7 +9,7 @@
 - **batiments.types** : `AireDeJeux` (class), `Atelier` (class), `Boutique` (class), `BureauPoste` (class), `Chalet` (class), `Confiserie` (class), `EcoleMagie` (class), `Enclos` (class), `MaisonPereNoel` (class), `Reserve` (class), `TourHorloge` (class)
 - **personnages** : `Bruyance` (enum), `BruyanceTest` (class), `Creature` (class), `CreatureDevorerTest` (class), `Humanoide` (class), `LutinFarceurTest` (class), `Nourriture` (enum), `Personnage` (class), `PersonnageTest` (class), `RencontreFunebre` (class), `RencontreFunebreTest` (class), `Sexe` (enum), `SousClassesPersonnageTest` (class)
 - **personnages.creatures** : `BonhommeDeNeige` (class), `EspritDuNord` (class), `Renne` (class)
-- **personnages.creatures.lycanthropes** : `AgeCategory` (enum), `AgeCategoryTest` (class), `AlphaCouple` (class), `AlphaCoupleTest` (class), `Couple` (class), `Howl` (class), `HowlTest` (class), `HowlType` (enum), `HowlTypeTest` (class), `Lycanthrope` (class), `LycanthropeTest` (class), `Pack` (class), `PackTest` (class), `Rank` (enum), `RankTest` (class)
+- **personnages.creatures.lycanthropes** : `AgeCategory` (enum), `AgeCategoryTest` (class), `AlphaCouple` (class), `AlphaCoupleTest` (class), `Couple` (class), `Howl` (class), `HowlTest` (class), `HowlType` (enum), `HowlTypeTest` (class), `Lycanthrope` (class), `LycanthropeTest` (class), `Pack` (class), `PackHierarchyTest` (class), `PackTest` (class), `Rank` (enum), `RankTest` (class)
 - **personnages.humanoides** : `ElfePostier` (class), `EnfantVisiteur` (class), `Farce` (enum), `FeeDeNoel` (class), `Human` (class), `Lutin` (class)
 - **personnages.interfaces** : `Divertissable` (interface), `EtreFantastique` (interface), `Travailleur` (interface)
 - **village** : `MenuPereNoel` (class), `MenuPereNoelTest` (class), `PereNoel` (class), `PereNoelTest` (class), `SimulationIntegrationTest` (class), `Village` (class), `VillageFrame` (class), `VillageTest` (class)
@@ -572,6 +572,8 @@ classDiagram
         ~transformRespectsProbabilityWithRandom() void
     }
     class Pack {
+        +int DOMINATION_LOSS_THRESHOLD$
+        +double OMEGA_STRENGTH_RATIO$
         -String name
         -List~Lycanthrope~ members
         -AlphaCouple alphaCouple
@@ -588,6 +590,24 @@ classDiagram
         +afficherCaracteristiques() String
         +afficher() void
         ~broadcast(Howl howl) void
+        +createHierarchy(Collection~Lycanthrope~ lycanthropes) void
+        +formAlphaCouple(Lycanthrope alphaMale) AlphaCouple
+        +attemptDomination(Lycanthrope aggressor, Lycanthrope target) boolean
+        +decreaseRanks() void
+        +declareOmegas() void
+        -findStrongestAdult(Sexe sexe) Lycanthrope
+        -countBySexAndRank(Sexe sexe, Rank rank) int
+    }
+    class PackHierarchyTest {
+        -wolf(String name, Sexe sexe, int age, int strength, double impetuosity) Lycanthrope
+        ~createHierarchyElectsAlphaCoupleAndRanksByLevel() void
+        ~dominationRefusedAgainstAlphaFemaleOrTooStrongTarget() void
+        ~successfulDominationSwapsRanksUpdatesFactorsAndDoesNotKill() void
+        ~failedDominationTriggersAggressionLowersAggressorFactorAndDoesNotKill() void
+        ~dominatingAlphaMaleFormsNewCoupleAndDethronedFemaleTakesExPartnersRank() void
+        ~decreaseRanksDemotesBelowThresholdExceptLastOfSexAtRank() void
+        ~declareOmegasMarksWeakAdultsAsOmega() void
+        ~higherRankedDominatingOmegaKeepsHigherRankAndNonAdultCannotChallengeAlpha() void
     }
     class PackTest {
         -createLycanthrope(String name) Lycanthrope
