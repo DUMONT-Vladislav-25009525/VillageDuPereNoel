@@ -3,8 +3,10 @@ package village;
 import batiments.types.Atelier;
 import batiments.types.Boutique;
 import batiments.types.Confiserie;
+import batiments.types.EcoleMagie;
 import org.junit.jupiter.api.Test;
 import personnages.Sexe;
+import personnages.creatures.Renne;
 import personnages.humanoides.Lutin;
 
 import java.util.concurrent.atomic.AtomicInteger;
@@ -85,5 +87,22 @@ class DesignPatternsTest {
         assertNotNull(workCmd);
         assertTrue(workCmd.execute());
         assertTrue(workshop2.getPersonnages().contains(restedLutin));
+    }
+
+    @Test
+    void strategiesDoNotSendNonFantasticCharactersToMagicSchool() {
+        Village village = new Village("Pôle Nord", 5000, 200, 500, 0);
+        Confiserie candyShop = new Confiserie();
+        EcoleMagie magicSchool = new EcoleMagie();
+        candyShop.ouvrir();
+        magicSchool.ouvrir();
+        village.addBuilding(candyShop, "Confiserie");
+        village.addBuilding(magicSchool, "École de Magie");
+
+        Renne reindeer = new Renne("Rudolph", Sexe.HOMME, 6, 0, 0, 10, false);
+        candyShop.accueillir(reindeer);
+
+        assertNull(new BalancedAutoStrategy().chooseNextAction(village, PereNoel.getInstance()));
+        assertNull(new SpeedrunAutoStrategy().chooseNextAction(village, PereNoel.getInstance()));
     }
 }

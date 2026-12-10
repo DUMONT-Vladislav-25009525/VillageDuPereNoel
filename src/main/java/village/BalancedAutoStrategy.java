@@ -7,11 +7,13 @@ import personnages.Personnage;
 import personnages.creatures.BonhommeDeNeige;
 import personnages.creatures.lycanthropes.Lycanthrope;
 import personnages.humanoides.ElfePostier;
+import personnages.humanoides.EnfantVisiteur;
 import personnages.humanoides.FeeDeNoel;
 import personnages.humanoides.Lutin;
+import personnages.interfaces.EtreFantastique;
 
 /**
- * Cautious strategy: saves characters in danger first, then cleans, then maximizes magic.
+ * Cautious strategy: saves characters in danger first, separates wolves, then maximizes magic.
  */
 public class BalancedAutoStrategy implements AutoPlayStrategy {
 
@@ -26,6 +28,7 @@ public class BalancedAutoStrategy implements AutoPlayStrategy {
         Batiment playground = findBuilding(village, AireDeJeux.class);
         Batiment workshop = findBuilding(village, Atelier.class);
         Batiment postOffice = findBuilding(village, BureauPoste.class);
+        Batiment boutique = findBuilding(village, Boutique.class);
         Batiment magicSchool = findBuilding(village, EcoleMagie.class);
 
         // 1. Save characters in immediate danger
@@ -61,12 +64,16 @@ public class BalancedAutoStrategy implements AutoPlayStrategy {
 
         // 3. Send rested/fed workers to magic-generating buildings
         for (Batiment origin : village.getBuildings()) {
-            if (origin instanceof Atelier || origin instanceof BureauPoste || origin instanceof EcoleMagie) {
+            if (origin instanceof Atelier || origin instanceof BureauPoste
+                    || origin instanceof Boutique || origin instanceof EcoleMagie) {
                 continue;
             }
             for (Personnage p : origin.getPersonnages()) {
                 if (!p.isEnVie() || p.getIndicateurFaim() >= 60 || p.getIndicateurFatigue() >= 60) {
                     continue;
+                }
+                if (p instanceof EnfantVisiteur && boutique != null && origin != boutique) {
+                    return new TransferCommand(santa, village, p, origin, boutique);
                 }
                 if ((p instanceof Lutin || p instanceof FeeDeNoel) && workshop != null && origin != workshop) {
                     return new TransferCommand(santa, village, p, origin, workshop);
@@ -74,7 +81,8 @@ public class BalancedAutoStrategy implements AutoPlayStrategy {
                 if (p instanceof ElfePostier && postOffice != null && origin != postOffice) {
                     return new TransferCommand(santa, village, p, origin, postOffice);
                 }
-                if (!(p instanceof Lycanthrope) && magicSchool != null && origin != magicSchool) {
+                if (p instanceof EtreFantastique && !(p instanceof Lycanthrope)
+                        && magicSchool != null && origin != magicSchool) {
                     return new TransferCommand(santa, village, p, origin, magicSchool);
                 }
             }

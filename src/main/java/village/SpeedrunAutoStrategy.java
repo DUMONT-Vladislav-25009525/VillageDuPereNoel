@@ -11,6 +11,7 @@ import personnages.humanoides.ElfePostier;
 import personnages.humanoides.EnfantVisiteur;
 import personnages.humanoides.FeeDeNoel;
 import personnages.humanoides.Lutin;
+import personnages.interfaces.EtreFantastique;
 
 /**
  * Aggressive strategy: prioritizes moving characters into magic-generating buildings as fast as possible.
@@ -45,7 +46,7 @@ public class SpeedrunAutoStrategy implements AutoPlayStrategy {
                 if (p instanceof ElfePostier && postOffice != null) {
                     return new TransferCommand(santa, village, p, origin, postOffice);
                 }
-                if (magicSchool != null) {
+                if (p instanceof EtreFantastique && magicSchool != null) {
                     return new TransferCommand(santa, village, p, origin, magicSchool);
                 }
             }

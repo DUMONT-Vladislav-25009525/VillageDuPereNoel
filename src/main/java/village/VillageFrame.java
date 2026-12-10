@@ -465,6 +465,8 @@ public class VillageFrame extends JFrame implements VillageObserver {
             undoStack.push(command);
             remainingActions--;
             log("[Auto - " + autoStrategy.getName() + "] " + command.getDescription());
+        } else {
+            log("[Auto - " + autoStrategy.getName() + "] Action refusée : " + command.getDescription());
         }
         refreshUI();
     }
