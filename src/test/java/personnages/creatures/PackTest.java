@@ -68,6 +68,28 @@ class PackTest {
     }
 
     @Test
+    void broadcastReachesLivingMembersAndRemovesDeadMembers() {
+        Pack pack = new Pack("North");
+        Lycanthrope sender = createLycanthrope("Sender");
+        Lycanthrope recipient = createLycanthrope("Recipient");
+        Lycanthrope deadMember = createLycanthrope("Dead");
+        pack.add(sender);
+        pack.add(recipient);
+        pack.add(deadMember);
+        pack.assignRank(deadMember, Rank.ALPHA);
+        deadMember.mourir();
+
+        sender.howl(HowlType.BELONGING);
+
+        assertEquals(HowlType.BELONGING, sender.getLastHeardHowl().getType());
+        assertEquals(HowlType.BELONGING, recipient.getLastHeardHowl().getType());
+        assertNull(deadMember.getLastHeardHowl());
+        assertFalse(pack.getMembers().contains(deadMember));
+        assertNull(deadMember.getPack());
+        assertNull(deadMember.getRank());
+    }
+
+    @Test
     void membersListCannotBeModifiedDirectly() {
         Pack pack = new Pack("North");
         Lycanthrope member = createLycanthrope("A");

@@ -56,7 +56,11 @@ public class Pack {
 
     void broadcast(Howl howl) {
         for (Lycanthrope member : new ArrayList<>(members)) {
-            member.hear(howl);
+            if (member.isEnVie()){
+                member.hear(howl);
+            } else {
+                remove(member);
+            }
         }
     }
 }
