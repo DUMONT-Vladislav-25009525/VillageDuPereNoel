@@ -20,6 +20,8 @@
 classDiagram
     class Main {
         +main(String[] args)$ void
+        +launchGui()$ void
+        -createDefaultVillage()$ Village
     }
     class Activity {
         <<enumeration>>
@@ -875,12 +877,15 @@ classDiagram
         -JButton autoActionButton
         -JButton autoPlayButton
         -JButton speedButton
+        -JButton restartButton
         -JButton nextTurnButton
         -Timer autoPlayTimer
         -VillageClockThread clockThread
+        -Runnable onRestart
         -int elapsedSeconds
         -int speedMultiplier
         +VillageFrame(Village village, int maxActionsPerTurn)
+        +VillageFrame(Village village, int maxActionsPerTurn, Runnable onRestart)
         -createHeaderPanel() JPanel
         -createAdvisorBanner() JPanel
         -createCenterPanel() JScrollPane
@@ -905,6 +910,8 @@ classDiagram
         -performAutoPlayTick() void
         +dispose() void
         -advanceTurn() void
+        -restartGame() void
+        -showEndGameDialog(String title, String message, int messageType) void
         -captureConsole(Runnable action) String
         -log(String message) void
     }
