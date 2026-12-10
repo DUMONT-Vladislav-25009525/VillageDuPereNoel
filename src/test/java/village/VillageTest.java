@@ -3,8 +3,12 @@ package village;
 import batiments.types.Atelier;
 import batiments.types.Boutique;
 import batiments.types.Confiserie;
+import batiments.types.EcoleMagie;
+import batiments.types.Enclos;
 import org.junit.jupiter.api.Test;
 import personnages.Sexe;
+import personnages.creatures.BonhommeDeNeige;
+import personnages.creatures.Lycanthrope;
 import personnages.humanoides.EnfantVisiteur;
 import personnages.humanoides.FeeDeNoel;
 import personnages.humanoides.Lutin;
@@ -91,5 +95,53 @@ class VillageTest {
 
         MenuPereNoel menu = new MenuPereNoel(new Scanner("0\n"), 2);
         assertDoesNotThrow(() -> village.startSimulation(menu));
+    }
+
+    @Test
+    void addBuildingWithCustomNameUsesDisplayNameAndFallsBackToClassName() {
+        Village village = new Village("Pôle Nord", 5000, 200, 500, 0);
+        Enclos wolfEnclosure = new Enclos(true);
+        Enclos plainEnclosure = new Enclos(true);
+        Atelier workshop = new Atelier();
+
+        assertTrue(village.addBuilding(wolfEnclosure, "Enclos des Loups"));
+        assertTrue(village.addBuilding(plainEnclosure, "   "));
+        assertTrue(village.addBuilding(workshop));
+
+        assertEquals("Enclos des Loups", village.getBuildingName(wolfEnclosure));
+        assertEquals("Enclos", village.getBuildingName(plainEnclosure));
+        assertEquals("Atelier", village.getBuildingName(workshop));
+        assertEquals("", village.getBuildingName(null));
+    }
+
+    @Test
+    void runRandomEventsHandlesGrimEncounterAndAlerts() {
+        Village village = new Village("Pôle Nord", 5000, 200, 500, 0);
+        Confiserie candyShop = new Confiserie();
+        candyShop.ouvrir();
+        candyShop.salir();
+        candyShop.salir();
+        EcoleMagie magicSchool = new EcoleMagie();
+        magicSchool.ouvrir();
+
+        village.addBuilding(candyShop, "Confiserie");
+        village.addBuilding(magicSchool, "École de Magie");
+
+        Lutin lutin = new Lutin("Alix", Sexe.FEMME, 25, 10, 10, 20, false);
+        Lycanthrope wolf = new Lycanthrope("Fenrir", Sexe.HOMME, 45, 10, 10, 10, false);
+        candyShop.accueillir(lutin);
+        candyShop.accueillir(wolf);
+
+        BonhommeDeNeige snowman = new BonhommeDeNeige("Olaf", Sexe.AUTRE, 3, 0, 5, 5, false);
+        while (snowman.getFraicheur() > 35) {
+            snowman.baisserFraicheur();
+        }
+        magicSchool.accueillir(snowman);
+
+        assertDoesNotThrow(() -> {
+            for (int i = 0; i < 5; i++) {
+                village.runRandomEvents();
+            }
+        });
     }
 }
