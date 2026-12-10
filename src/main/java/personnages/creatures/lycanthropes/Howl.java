@@ -11,7 +11,7 @@ public class Howl {
         this.type = Objects.requireNonNull(type, "Le hurlement ne peut pas être nul");
         this.sender = Objects.requireNonNull(sender, "L'expéditeur de le hurlement ne peut pas être nul");
         if (!this.sender.isEnVie()) {
-            throw new IllegalArgumentException("L'expéditeur de le hurlement ne peut pas être mort");
+            throw new IllegalArgumentException("L'expéditeur du hurlement ne peut pas être mort");
         }
         this.response = response;
     }
