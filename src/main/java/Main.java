@@ -1,6 +1,8 @@
+import buildings.Building;
 import buildings.types.*;
 import characters.Food;
 import characters.Gender;
+import characters.Npc;
 import characters.creatures.Snowman;
 import characters.creatures.NorthSpirit;
 import characters.creatures.werewolves.Werewolf;
@@ -15,6 +17,10 @@ import village.VillageFrame;
 
 import javax.swing.SwingUtilities;
 import java.awt.GraphicsEnvironment;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Random;
 import java.util.Scanner;
 
 public class Main {
@@ -34,8 +40,10 @@ public class Main {
         SwingUtilities.invokeLater(() -> new VillageFrame(createDefaultVillage(), 3, Main::launchGui).setVisible(true));
     }
 
-    private static Village createDefaultVillage() {
-        Village village = new Village("Village du Père Noël", 5000.0, 250, 280, 50, 24);
+    public static Village createDefaultVillage() {
+        Random rng = new Random();
+        int goal = 280 + rng.nextInt(71);
+        Village village = new Village("Village du Père Noël", 5000.0, 250, goal, 50, 24);
 
         SantaHouse house = SantaHouse.getInstance();
         ClockTower clockTower = ClockTower.getInstance();
@@ -77,15 +85,30 @@ public class Main {
         village.addBuilding(reindeerEnclosure, "Enclos des Rennes");
         village.addBuilding(wolfEnclosure, "Enclos des Loups");
 
-        workshop.welcome(new Elf("Alix", Gender.FEMALE, 30, 10, 10, 5, false));
-        workshop.welcome(new Elf("Balthazar", Gender.MALE, 45, 15, 15, 5, false));
-        workshop.welcome(new ChristmasFairy("Clochette", Gender.FEMALE, 120, 5, 10, 5, false));
-        postOffice.welcome(new PostmanElf("Facto", Gender.MALE, 35, 10, 15, 5, false));
-        toyShop.welcome(new VisitingChild("Léo", Gender.MALE, 8, 10, 5, 5, false));
-        reindeerEnclosure.welcome(new Reindeer("Rudolph", Gender.MALE, 6, 10, 10, 10, false));
-        wolfEnclosure.welcome(new Werewolf("Fenrir", Gender.MALE, 40, 15, 10, 10, false));
-        playground.welcome(new Snowman("Olaf", Gender.OTHER, 3, 0, 5, 5, false));
-        magicSchool.welcome(new NorthSpirit("Boréal", Gender.OTHER, 300, 5, 5, 10, false));
+        List<Building> candidates = new ArrayList<>(List.of(
+                candyShop, chaletZom, chaletFem, playground,
+                workshop, postOffice, toyShop, magicSchool
+        ));
+
+        placeRandomly(new Elf("Alix", Gender.FEMALE, 30, 5 + rng.nextInt(31), 5 + rng.nextInt(31), 2 + rng.nextInt(11), false), candidates, rng);
+        placeRandomly(new Elf("Balthazar", Gender.MALE, 45, 5 + rng.nextInt(31), 5 + rng.nextInt(31), 2 + rng.nextInt(11), false), candidates, rng);
+        placeRandomly(new ChristmasFairy("Clochette", Gender.FEMALE, 120, 5 + rng.nextInt(31), 5 + rng.nextInt(31), 2 + rng.nextInt(11), false), candidates, rng);
+        placeRandomly(new PostmanElf("Facto", Gender.MALE, 35, 5 + rng.nextInt(31), 5 + rng.nextInt(31), 2 + rng.nextInt(11), false), candidates, rng);
+        placeRandomly(new VisitingChild("Léo", Gender.MALE, 8, 5 + rng.nextInt(31), 5 + rng.nextInt(31), 2 + rng.nextInt(11), false), candidates, rng);
+        placeRandomly(new Reindeer("Rudolph", Gender.MALE, 6, 5 + rng.nextInt(31), 5 + rng.nextInt(31), 5 + rng.nextInt(10), false), List.of(reindeerEnclosure), rng);
+        placeRandomly(new Werewolf("Fenrir", Gender.MALE, 40, 5 + rng.nextInt(31), 5 + rng.nextInt(31), 5 + rng.nextInt(10), false), List.of(wolfEnclosure), rng);
+        placeRandomly(new Snowman("Olaf", Gender.OTHER, 3, 0, 5 + rng.nextInt(25), 2 + rng.nextInt(11), false), candidates, rng);
+        placeRandomly(new NorthSpirit("Boréal", Gender.OTHER, 300, 5 + rng.nextInt(31), 5 + rng.nextInt(31), 5 + rng.nextInt(11), false), candidates, rng);
         return village;
+    }
+
+    private static void placeRandomly(Npc npc, List<Building> candidates, Random rng) {
+        List<Building> shuffled = new ArrayList<>(candidates);
+        Collections.shuffle(shuffled, rng);
+        for (Building b : shuffled) {
+            if (b.canWelcome(npc) && b.welcome(npc)) {
+                return;
+            }
+        }
     }
 }
