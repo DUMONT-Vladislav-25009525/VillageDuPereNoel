@@ -13,6 +13,7 @@ public class Lycanthrope extends Creature implements EtreFantastique {
     private static final int MAX_STRENGTH = 100;
     private static final double MIN_IMPETUOSITY_FACTOR = 0.0;
     private static final double MAX_IMPETUOSITY_FACTOR = 1.0;
+    static final double MAX_TRANSFORMATION_LEVEL = 150.0;
 
     private int strength;
     private int dominationsExercised;
@@ -21,7 +22,9 @@ public class Lycanthrope extends Creature implements EtreFantastique {
     private double impetuosityFactor;
     private Pack pack;
     private Howl lastHeardHowl;
+
     private final Random random = new Random();
+
 
     public Lycanthrope(String nom, Sexe sexe, int age, int indicateurFaim, int indicateurFatigue, int indicateurMagie, boolean enRepos) {
         super(nom, validateSexe(sexe), age, indicateurFaim, indicateurFatigue, indicateurMagie, enRepos);
@@ -193,7 +196,7 @@ public class Lycanthrope extends Creature implements EtreFantastique {
         }
     }
     private double getTransformationProbability() {
-        return Math.min(1.0, (double) computeLevel() / 150);
+        Math.clamp((double) computeLevel() / MAX_TRANSFORMATION_LEVEL, 0.0, 1.0);
     }
 
     public Optional<Human> transform() {
