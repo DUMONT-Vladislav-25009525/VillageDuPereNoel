@@ -12,7 +12,7 @@
 - **personnages.creatures.lycanthropes** : `AgeCategory` (enum), `AgeCategoryTest` (class), `AlphaCouple` (class), `AlphaCoupleTest` (class), `Couple` (class), `Howl` (class), `HowlTest` (class), `HowlType` (enum), `HowlTypeTest` (class), `Lycanthrope` (class), `LycanthropeTest` (class), `Pack` (class), `PackHierarchyTest` (class), `PackTest` (class), `Rank` (enum), `RankTest` (class)
 - **personnages.humanoides** : `ElfePostier` (class), `EnfantVisiteur` (class), `Farce` (enum), `FeeDeNoel` (class), `Human` (class), `Lutin` (class)
 - **personnages.interfaces** : `Divertissable` (interface), `EtreFantastique` (interface), `Travailleur` (interface)
-- **village** : `AutoPlayStrategy` (interface), `BalancedAutoStrategy` (class), `DesignPatternsTest` (class), `GradingCriteriaTest` (class), `MenuPereNoel` (class), `MenuPereNoelTest` (class), `PereNoel` (class), `PereNoelTest` (class), `SantaCommand` (interface), `SimulationException` (class), `SimulationIntegrationTest` (class), `SpeedrunAutoStrategy` (class), `TransferCommand` (class), `Village` (class), `VillageClockThread` (class), `VillageFrame` (class), `VillageObserver` (interface), `VillageTest` (class)
+- **village** : `AutoPlayStrategy` (interface), `BalancedAutoStrategy` (class), `DesignPatternsTest` (class), `GradingCriteriaTest` (class), `LycanthropeColonyTest` (class), `MenuPereNoel` (class), `MenuPereNoelTest` (class), `PereNoel` (class), `PereNoelTest` (class), `SantaCommand` (interface), `SimulationException` (class), `SimulationIntegrationTest` (class), `SpeedrunAutoStrategy` (class), `TransferCommand` (class), `Village` (class), `VillageClockThread` (class), `VillageFrame` (class), `VillageObserver` (interface), `VillageTest` (class)
 
 ## Diagramme de classes actuel
 
@@ -270,6 +270,7 @@ classDiagram
         ~faireUneFarceEnReposLeveIllegalStateException() void
         ~faireUneFarceEnLieuDeTravailNAugmentePasLaMagieDesHumanoides() void
         ~farceExposeLesNiveauxAttendus() void
+        ~faireUneFarceRendLeLutinBruyant() void
     }
     class Nourriture {
         <<enumeration>>
@@ -697,6 +698,13 @@ classDiagram
         ~genericRegistryUsesLinkedHashSetAndExplicitIteratorRemoval() void
         ~villageClockThreadTicksAndStopsCleanly() void
     }
+    class LycanthropeColonyTest {
+        ~foundPackIfReadyRequiresAdultMaleAndFemaleSolitairesAndNoExistingPack() void
+        ~updateLycanthropeColonyRunsFullLifecycleAcrossMultipleTurns() void
+        ~displayAllPacksHandlesEmptyAndPopulatedVillage() void
+        ~simulationStopsEarlyWhenAllLycanthropesDisappearDuringTurn() void
+        -captureOutput(Runnable action) String
+    }
     class MenuPereNoel {
         -Scanner scanner
         -int maxActionsPerTurn
@@ -776,6 +784,11 @@ classDiagram
         -int YEAR_LENGTH$
         -int MATING_START$
         -int MATING_DURATION$
+        -double DOMINATION_CHANCE$
+        -double SOLITARY_OMEGA_CHANCE$
+        -double AGING_CHANCE$
+        -double RANDOM_HOWL_CHANCE$
+        -double TRANSFORM_CHANCE$
         +Village(String name, double maxArea, int maxCapacity, int victoryThreshold, int defeatThreshold)
         +Village(String name, double maxArea, int maxCapacity, int victoryThreshold, int defeatThreshold, int maxTurns)
         +getName() String
@@ -809,6 +822,12 @@ classDiagram
         -grimEncounter(Batiment building) void
         -displayAlerts() void
         +startSimulation(MenuPereNoel menu) void
+        +hasLivingLycanthropes() boolean
+        +foundPackIfReady(Enclos enclos) Pack
+        +updateLycanthropeColony(int turn) void
+        +displayAllPacks() void
+        -collectActivePacks() List~Pack~
+        -welcomeTransformedHuman(Human human) void
     }
     class VillageClockThread {
         -long intervalMs
