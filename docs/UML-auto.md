@@ -4,7 +4,7 @@
 
 ## Vue d'ensemble par package (actuel)
 - **(default)** : `Main` (class)
-- **batiments** : `Activite` (enum), `ActiviteTest` (class), `AdmissionTest` (class), `Batiment` (class), `BatimentTest` (class), `Proprete` (enum), `ReserveTest` (class)
+- **batiments** : `Activite` (enum), `ActiviteTest` (class), `AdmissionTest` (class), `Batiment` (class), `BatimentTest` (class), `EnclosPackTest` (class), `Proprete` (enum), `ReserveTest` (class)
 - **batiments.regles** : `RegleAdmission` (interface), `RegleCreature` (class), `RegleDivertissant` (class), `RegleElfePostier` (class), `RegleEt` (class), `RegleFantastique` (class), `RegleHumanoide` (class), `RegleMemeEspece` (class), `RegleMemeSexe` (class), `RegleOu` (class), `RegleTous` (class)
 - **batiments.types** : `AireDeJeux` (class), `Atelier` (class), `Boutique` (class), `BureauPoste` (class), `Chalet` (class), `Confiserie` (class), `EcoleMagie` (class), `Enclos` (class), `MaisonPereNoel` (class), `Reserve` (class), `TourHorloge` (class)
 - **personnages** : `Bruyance` (enum), `BruyanceTest` (class), `Creature` (class), `CreatureDevorerTest` (class), `Humanoide` (class), `LutinFarceurTest` (class), `Nourriture` (enum), `Personnage` (class), `PersonnageTest` (class), `RencontreFunebre` (class), `RencontreFunebreTest` (class), `Sexe` (enum), `SousClassesPersonnageTest` (class)
@@ -12,7 +12,7 @@
 - **personnages.creatures.lycanthropes** : `AgeCategory` (enum), `AgeCategoryTest` (class), `AlphaCouple` (class), `AlphaCoupleTest` (class), `Couple` (class), `Howl` (class), `HowlTest` (class), `HowlType` (enum), `HowlTypeTest` (class), `Lycanthrope` (class), `LycanthropeTest` (class), `Pack` (class), `PackTest` (class), `Rank` (enum), `RankTest` (class)
 - **personnages.humanoides** : `ElfePostier` (class), `EnfantVisiteur` (class), `Farce` (enum), `FeeDeNoel` (class), `Human` (class), `Lutin` (class)
 - **personnages.interfaces** : `Divertissable` (interface), `EtreFantastique` (interface), `Travailleur` (interface)
-- **village** : `MenuPereNoel` (class), `PereNoel` (class), `PereNoelTest` (class), `SimulationIntegrationTest` (class), `Village` (class), `VillageTest` (class)
+- **village** : `MenuPereNoel` (class), `MenuPereNoelTest` (class), `PereNoel` (class), `PereNoelTest` (class), `SimulationIntegrationTest` (class), `Village` (class), `VillageFrame` (class), `VillageTest` (class)
 
 ## Diagramme de classes actuel
 
@@ -98,6 +98,13 @@ classDiagram
         ~transfertRestaurePersonnageSiDestinationRefuse() void
         ~entretienReussitSeulementSiBatimentEstSaleEtVide() void
     }
+    class EnclosPackTest {
+        ~enclosAcceptsOnePackAndRefusesSecondPack() void
+        ~enclosRefusesLycanthropeFromAnotherPackAndSyncsOnAddAndRemove() void
+        ~enclosSyncsTransferAndProtectsAlphaCouple() void
+        ~enclosWithNonLycanthropeRefusesPackAttachmentAndDisplaysDetails() void
+        ~samePackCannotBeAttachedToTwoEnclosuresAndTransferBetweenPacksWorks() void
+    }
     class Proprete {
         <<enumeration>>
     }
@@ -182,8 +189,19 @@ classDiagram
     class Enclos {
         -double SUPERFICIE$
         -int CAPACITE$
+        -Set~Pack~ ATTACHED_PACKS$
+        -Pack pack
         +Enclos()
         +Enclos(boolean ouvert)
+        -createAdmissionRule()$ RegleAdmission
+        -allowsPackAdmission(Personnage personnage) boolean
+        +getPack() Pack
+        +attacherMeute(Pack newPack) boolean
+        -hasMemberInOtherBuilding(Pack candidatePack) boolean
+        #degradation() void
+        +quitter(Personnage p) boolean
+        +transferer(Personnage p, Batiment destination) boolean
+        +afficherCaracteristiques() String
     }
     class MaisonPereNoel {
         -double SUPERFICIE$
@@ -564,7 +582,11 @@ classDiagram
         ~setAlphaCouple(AlphaCouple alphaCouple) void
         +add(Lycanthrope lycanthrope) boolean
         +assignRank(Lycanthrope lycanthrope, Rank rank) void
+        +isInAlphaCouple(Lycanthrope lycanthrope) boolean
+        +clearAlphaCouple() void
         +remove(Lycanthrope lycanthrope) boolean
+        +afficherCaracteristiques() String
+        +afficher() void
         ~broadcast(Howl howl) void
     }
     class PackTest {
@@ -575,6 +597,7 @@ classDiagram
         ~ranksCanOnlyBeAssignedToMembersAndAreClearedWhenLeaving() void
         ~broadcastReachesLivingMembersAndRemovesDeadMembers() void
         ~membersListCannotBeModifiedDirectly() void
+        ~alphaCoupleCannotBeRemovedWithoutReorganizingAndDisplaysDetails() void
     }
     class Rank {
         <<enumeration>>
@@ -679,8 +702,11 @@ classDiagram
         +getMaxActionsPerTurn() int
         +playTurn(Village village) void
         -chooseBuilding(Village village, String message) Batiment
-        -chooseCharacter(Batiment building) Personnage
+        -chooseCharacter(Village village, Batiment building) Personnage
         -readInt() int
+    }
+    class MenuPereNoelTest {
+        ~playTurnSupportsExamineMaintainTransferDisplayAndInvalidInput() void
     }
     class PereNoel {
         -PereNoel INSTANCE$
@@ -696,6 +722,7 @@ classDiagram
         ~transferCharacterMovesCharacter() void
         ~refusedTransferKeepsCharacterInOrigin() void
         ~nullBuildingThrowsException() void
+        ~nullTransferArgumentsThrowException() void
     }
     class SimulationIntegrationTest {
         -randomFixe(double valeur)$ Random
@@ -711,6 +738,7 @@ classDiagram
         -double maxArea
         -int maxCapacity
         -List~Batiment~ buildings
+        -Map~Batiment, String~ buildingNames
         -int victoryThreshold
         -int defeatThreshold
         -int maxTurns
@@ -729,6 +757,8 @@ classDiagram
         +getMaxTurns() int
         +getBuildings() List~Batiment~
         +addBuilding(Batiment building) boolean
+        +addBuilding(Batiment building, String displayName) boolean
+        +getBuildingName(Batiment building) String
         +getCharacterCount() int
         +displayCharacterCount() void
         +displayAllBuildingCharacters() void
@@ -736,14 +766,49 @@ classDiagram
         +isVictory() boolean
         +isDefeat() boolean
         +isGameOver() boolean
-        ~isMatingSeason(int turn)$ boolean
-        ~isMatingSeasonStart(int turn)$ boolean
-        -reproducePacks() void
+        +formatMagicBar() String
+        +isMatingSeason(int turn)$ boolean
+        +isMatingSeasonStart(int turn)$ boolean
+        +reproducePacks() void
         -reproduceWithRoom(Pack pack, AlphaCouple alphaCouple, Batiment host) List~Lycanthrope~
         -compareByRankThenStrength(Lycanthrope first, Lycanthrope second)$ int
         +runRandomEvents() void
         -grimEncounter(Batiment building) void
+        -displayAlerts() void
         +startSimulation(MenuPereNoel menu) void
+    }
+    class VillageFrame {
+        -Village village
+        -PereNoel santa
+        -int maxActionsPerTurn
+        -int currentTurn
+        -int remainingActions
+        -JLabel turnLabel
+        -JLabel actionsLabel
+        -JProgressBar magicBar
+        -JLabel advisorLabel
+        -JPanel buildingsGrid
+        -JTextArea logArea
+        -JButton nextTurnButton
+        +VillageFrame(Village village, int maxActionsPerTurn)
+        -createHeaderPanel() JPanel
+        -createAdvisorBanner() JPanel
+        -createCenterPanel() JScrollPane
+        -createLogPanel() JPanel
+        -refreshUI() void
+        -computeAdvice() String
+        -createBuildingCard(Batiment building) JPanel
+        -formatCharacterLine(Personnage p, Batiment building) String
+        -getBuildingRole(Batiment building) String
+        -getCardHighlightColor(Batiment building) Color
+        -colorForCleanliness(Proprete proprete) Color
+        -showHelpDialog() void
+        -handleExamine(Batiment building) void
+        -handleClean(Batiment building) void
+        -handleTransfer(Batiment origin) void
+        -advanceTurn() void
+        -captureConsole(Runnable action) String
+        -log(String message) void
     }
     class VillageTest {
         ~matingSeasonLastsThreeTurnsPerYear() void
@@ -755,6 +820,8 @@ classDiagram
         ~calculateTotalMagicDoublesForEnfantVisiteur() void
         ~detectsVictoryAndDefeatFromThresholds() void
         ~startSimulationStopsAtMaxTurns() void
+        ~addBuildingWithCustomNameUsesDisplayNameAndFallsBackToClassName() void
+        ~runRandomEventsHandlesGrimEncounterAndAlerts() void
     }
 
     Batiment --> Proprete
@@ -780,6 +847,8 @@ classDiagram
     Creature <|-- Renne
     Divertissable <|.. EnfantVisiteur
     Divertissable <|.. Lutin
+    Enclos --> Pack
+    Enclos o-- Pack
     EtreFantastique <|.. BonhommeDeNeige
     EtreFantastique <|.. EspritDuNord
     EtreFantastique <|.. FeeDeNoel
@@ -820,6 +889,8 @@ classDiagram
     Travailleur <|.. Lutin
     Village --> PereNoel
     Village o-- Batiment
+    VillageFrame --> PereNoel
+    VillageFrame --> Village
 ```
 
 ## Évolutions possibles selon le cahier des charges
