@@ -100,7 +100,27 @@ class PackTest {
     }
 
     @Test
-    void alphaCoupleCannotBeRemovedWithoutReorganizingAndDisplaysDetails() {
+    void hasBothSexesAliveAndDissolveWorkCorrectly() {
+        Pack pack = new Pack("North");
+        Lycanthrope male = new Lycanthrope("M", Sexe.HOMME, 30, 0, 0, 0, false);
+        Lycanthrope female = new Lycanthrope("F", Sexe.FEMME, 30, 0, 0, 0, false);
+
+        pack.add(male);
+        assertFalse(pack.hasBothSexesAlive());
+
+        pack.add(female);
+        assertTrue(pack.hasBothSexesAlive());
+
+        pack.dissolve();
+        assertTrue(pack.isDissolved());
+        assertTrue(pack.getMembers().isEmpty());
+        assertNull(male.getPack());
+        assertNull(female.getPack());
+        assertThrows(IllegalStateException.class, () -> pack.add(male));
+    }
+
+    @Test
+    void alphaCoupleDisplaysDetailsAndRemovingLastMaleDissolvesPack() {
         Pack pack = new Pack("North");
         Lycanthrope male = new Lycanthrope("Fenrir", Sexe.HOMME, 30, 0, 0, 10, false);
         Lycanthrope female = new Lycanthrope("Luna", Sexe.FEMME, 28, 0, 0, 10, false);
@@ -113,14 +133,12 @@ class PackTest {
         assertEquals(Rank.ALPHA, male.getRank());
         assertEquals(Rank.ALPHA, female.getRank());
 
-        assertThrows(IllegalStateException.class, () -> pack.remove(male));
-        assertThrows(IllegalStateException.class, () -> pack.remove(female));
-
         String details = pack.afficherCaracteristiques();
         assertTrue(details.contains("North"));
         assertTrue(details.contains("Fenrir & Luna"));
 
-        pack.clearAlphaCouple();
         assertTrue(pack.remove(male));
+        assertTrue(pack.isDissolved());
+        assertNull(pack.getAlphaCouple());
     }
 }

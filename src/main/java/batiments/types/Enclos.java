@@ -58,7 +58,15 @@ public class Enclos extends Batiment {
     }
 
     public Pack getPack() {
+        detachIfDissolved();
         return pack;
+    }
+
+    private void detachIfDissolved() {
+        if (this.pack != null && this.pack.isDissolved()) {
+            ATTACHED_PACKS.remove(this.pack);
+            this.pack = null;
+        }
     }
 
     /**
@@ -108,6 +116,7 @@ public class Enclos extends Batiment {
     @Override
     protected void degradation() {
         super.degradation();
+        detachIfDissolved();
         if (this.pack == null) {
             for (Personnage p : getPersonnages()) {
                 if (p instanceof Lycanthrope l && l.isEnVie() && l.getPack() != null
@@ -130,7 +139,11 @@ public class Enclos extends Batiment {
 
     @Override
     public boolean quitter(Personnage p) {
+        detachIfDissolved();
         if (p instanceof Lycanthrope l && pack != null && pack.getMembers().contains(l)) {
+            if (l.isEnVie() && pack.isInAlphaCouple(l)) {
+                throw new IllegalStateException("Cannot remove an alpha couple member without reorganizing the pack");
+            }
             pack.remove(l);
         }
         return super.quitter(p);

@@ -6,6 +6,9 @@ import personnages.Sexe;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -182,4 +185,49 @@ class AlphaCoupleTest {
         assertTrue(litter.stream().allMatch(young -> young.getRank() == Rank.GAMMA));
     }
 
+    @Test
+    void leavingAlphaMaleReformsAlphaCoupleOrDissolvesWhenOnlyOneSexRemains() {
+        Pack pack = new Pack("North");
+        Lycanthrope alphaMale = createLycanthrope("AlphaM", Sexe.HOMME, 30, 90);
+        Lycanthrope secondMale = createLycanthrope("BetaM", Sexe.HOMME, 30, 75);
+        Lycanthrope alphaFemale = createLycanthrope("AlphaF", Sexe.FEMME, 30, 80);
+        pack.add(alphaMale);
+        pack.add(secondMale);
+        pack.add(alphaFemale);
+        pack.assignRank(alphaMale, Rank.ALPHA);
+        AlphaCouple.form(alphaMale);
+
+        alphaMale.leavePack();
+
+        assertFalse(pack.isDissolved());
+        assertNotNull(pack.getAlphaCouple());
+        assertSame(secondMale, pack.getAlphaCouple().getMale());
+        assertEquals(Rank.ALPHA, secondMale.getRank());
+
+        secondMale.leavePack();
+        assertTrue(pack.isDissolved());
+        assertNull(pack.getAlphaCouple());
+        assertNull(alphaFemale.getPack());
+    }
+
+    @Test
+    void leavingAlphaFemaleReformsAlphaCoupleWithStrongestFemale() {
+        Pack pack = new Pack("North");
+        Lycanthrope alphaMale = createLycanthrope("AlphaM", Sexe.HOMME, 30, 90);
+        Lycanthrope alphaFemale = createLycanthrope("AlphaF", Sexe.FEMME, 30, 80);
+        Lycanthrope secondFemale = createLycanthrope("BetaF", Sexe.FEMME, 30, 70);
+        pack.add(alphaMale);
+        pack.add(alphaFemale);
+        pack.add(secondFemale);
+        pack.assignRank(alphaMale, Rank.ALPHA);
+        AlphaCouple.form(alphaMale);
+
+        alphaFemale.transformIntoHuman();
+
+        assertFalse(pack.isDissolved());
+        assertNotNull(pack.getAlphaCouple());
+        assertSame(alphaMale, pack.getAlphaCouple().getMale());
+        assertSame(secondFemale, pack.getAlphaCouple().getFemale());
+        assertEquals(Rank.ALPHA, secondFemale.getRank());
+    }
 }
