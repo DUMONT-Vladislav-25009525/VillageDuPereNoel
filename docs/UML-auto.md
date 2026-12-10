@@ -8,8 +8,8 @@
 - **batiments.regles** : `RegleAdmission` (interface), `RegleCreature` (class), `RegleDivertissant` (class), `RegleElfePostier` (class), `RegleEt` (class), `RegleFantastique` (class), `RegleHumanoide` (class), `RegleMemeEspece` (class), `RegleMemeSexe` (class), `RegleOu` (class), `RegleTous` (class)
 - **batiments.types** : `AireDeJeux` (class), `Atelier` (class), `Boutique` (class), `BureauPoste` (class), `Chalet` (class), `Confiserie` (class), `EcoleMagie` (class), `Enclos` (class), `MaisonPereNoel` (class), `Reserve` (class), `TourHorloge` (class)
 - **personnages** : `Bruyance` (enum), `BruyanceTest` (class), `Creature` (class), `CreatureDevorerTest` (class), `Humanoide` (class), `LutinFarceurTest` (class), `Nourriture` (enum), `Personnage` (class), `PersonnageTest` (class), `RencontreFunebre` (class), `RencontreFunebreTest` (class), `Sexe` (enum), `SousClassesPersonnageTest` (class)
-- **personnages.creatures** : `AgeCategory` (enum), `AgeCategoryTest` (class), `BonhommeDeNeige` (class), `EspritDuNord` (class), `HowlType` (enum), `HowlTypeTest` (class), `Lycanthrope` (class), `Rank` (enum), `RankTest` (class), `Renne` (class)
-- **personnages.humanoides** : `ElfePostier` (class), `EnfantVisiteur` (class), `Farce` (enum), `FeeDeNoel` (class), `Lutin` (class)
+- **personnages.creatures** : `AgeCategory` (enum), `AgeCategoryTest` (class), `BonhommeDeNeige` (class), `EspritDuNord` (class), `Howl` (class), `HowlTest` (class), `HowlType` (enum), `HowlTypeTest` (class), `Lycanthrope` (class), `LycanthropeTest` (class), `Pack` (class), `PackTest` (class), `Rank` (enum), `RankTest` (class), `Renne` (class)
+- **personnages.humanoides** : `ElfePostier` (class), `EnfantVisiteur` (class), `Farce` (enum), `FeeDeNoel` (class), `Human` (class), `Lutin` (class)
 - **personnages.interfaces** : `Divertissable` (interface), `EtreFantastique` (interface), `Travailleur` (interface)
 - **village** : `MenuPereNoel` (class), `PereNoel` (class), `PereNoelTest` (class), `SimulationIntegrationTest` (class), `Village` (class), `VillageTest` (class)
 
@@ -400,6 +400,7 @@ classDiagram
     class AgeCategoryTest {
         ~ageThresholdsAreInclusiveAtCategoryBoundaries() void
         ~negativeAgeIsRejected() void
+        ~lycanthropeCategoryTracksItsAge() void
     }
     class BonhommeDeNeige {
         -int fraicheur
@@ -419,6 +420,20 @@ classDiagram
         #produireSon() String
         +agirEnEtreFantastique() void
     }
+    class Howl {
+        -HowlType type
+        -Lycanthrope sender
+        +Howl(HowlType type, Lycanthrope sender)
+        +getType() HowlType
+        +getSender() Lycanthrope
+    }
+    class HowlTest {
+        -createLycanthrope() Lycanthrope
+        ~storesItsTypeAndSender() void
+        ~requiresBothTypeAndSender() void
+        ~rejectsADeadSender() void
+        ~solitaryLycanthropeHearsItsOwnHowl() void
+    }
     class HowlType {
         <<enumeration>>
         BELONGING
@@ -433,9 +448,75 @@ classDiagram
         ~howlTypesUseEnglishNamesAndFrenchDisplayLabels() void
     }
     class Lycanthrope {
+        -int MIN_STRENGTH$
+        -int MAX_STRENGTH$
+        -double MIN_IMPETUOSITY_FACTOR$
+        -double MAX_IMPETUOSITY_FACTOR$
+        -int strength
+        -int dominationsExercised
+        -int dominationsSuffered
+        -Rank rank
+        -double impetuosityFactor
+        -Pack pack
+        -Howl lastHeardHowl
         +Lycanthrope(String nom, Sexe sexe, int age, int indicateurFaim, int indicateurFatigue, int indicateurMagie, boolean enRepos)
+        +Lycanthrope(String nom, Sexe sexe, int age, int indicateurFaim, int indicateurFatigue, int indicateurMagie, boolean enRepos, int strength, double impetuosityFactor)
+        -validateSexe(Sexe sexe)$ Sexe
+        +setSexe(Sexe sexe) void
         #produireSon() String
         +agirEnEtreFantastique() void
+        +getAgeCategory() AgeCategory
+        +getStrength() int
+        +setStrength(int strength) void
+        +getDominationFactor() int
+        ~registerDominationExercised() void
+        ~registerDominationSuffered() void
+        +getRank() Rank
+        ~setRank(Rank rank) void
+        +computeLevel() int
+        +getImpetuosityFactor() double
+        +setImpetuosityFactor(double impetuosityFactor) void
+        +getPack() Pack
+        ~setPack(Pack pack) void
+        +getLastHeardHowl() Howl
+        +display() void
+        +getCharacteristics() String
+        +howl(HowlType type) void
+        +hear(Howl howl) void
+        +leavePack() void
+        +transformIntoHuman() Human
+    }
+    class LycanthropeTest {
+        -createLycanthrope(String name) Lycanthrope
+        ~levelUsesAgeStrengthDominationFactorAndRank() void
+        ~ageCategoryIsDerivedFromTheInheritedAge() void
+        ~otherSexIsRejected() void
+        ~solitaryLycanthropeHasNoRankOrPack() void
+        ~strengthAndImpetuosityMustStayWithinTheirRanges() void
+        ~fantasticalActivityUsesTheLycanthropeBehavior() void
+        ~leavingPackRemovesLycanthropeFromBothSides() void
+        ~howlIsDeliveredToEveryPackMemberIncludingSender() void
+        ~transformationCreatesHumanWithInheritedCharacteristics() void
+    }
+    class Pack {
+        -String name
+        -List~Lycanthrope~ members
+        +Pack(String name)
+        +getName() String
+        +getMembers() List~Lycanthrope~
+        +add(Lycanthrope lycanthrope) boolean
+        +assignRank(Lycanthrope lycanthrope, Rank rank) void
+        +remove(Lycanthrope lycanthrope) boolean
+        ~broadcast(Howl howl) void
+    }
+    class PackTest {
+        -createLycanthrope(String name) Lycanthrope
+        ~requiresANonBlankName() void
+        ~addAndRemoveKeepMembershipInSync() void
+        ~duplicateAddIsRejectedAndAddingToAnotherPackMovesMember() void
+        ~ranksCanOnlyBeAssignedToMembersAndAreClearedWhenLeaving() void
+        ~broadcastReachesLivingMembersAndRemovesDeadMembers() void
+        ~membersListCannotBeModifiedDirectly() void
     }
     class Rank {
         <<enumeration>>
@@ -508,6 +589,10 @@ classDiagram
         #produireSon() String
         +agirEnEtreFantastique() void
         +travailler() void
+    }
+    class Human {
+        +Human(String nom, Sexe sexe, int age, int indicateurFaim, int indicateurFatigue, int indicateurMagie, boolean enRepos)
+        #produireSon() String
     }
     class Lutin {
         -boolean farceur
@@ -632,10 +717,17 @@ classDiagram
     EtreFantastique <|.. FeeDeNoel
     EtreFantastique <|.. Lutin
     EtreFantastique <|.. Lycanthrope
+    Howl --> HowlType
+    Howl --> Lycanthrope
     Humanoide <|-- ElfePostier
     Humanoide <|-- EnfantVisiteur
     Humanoide <|-- FeeDeNoel
+    Humanoide <|-- Human
     Humanoide <|-- Lutin
+    Lycanthrope --> Howl
+    Lycanthrope --> Pack
+    Lycanthrope --> Rank
+    Pack o-- Lycanthrope
     Personnage --> Batiment
     Personnage --> Bruyance
     Personnage --> Sexe
