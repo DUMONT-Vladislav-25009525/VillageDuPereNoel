@@ -16,6 +16,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.WeakHashMap;
 
+/** Represents Enclosure in the Santa's Village simulation. */
 public class Enclosure extends Building {
 
     private static final double SUPERFICIE = 120.0;
@@ -24,10 +25,12 @@ public class Enclosure extends Building {
 
     private Pack pack;
 
+    /** Creates a new Enclosure instance. */
     public Enclosure() {
         this(false);
     }
 
+    /** Creates a new Enclosure instance. */
     public Enclosure(boolean open) {
         super(SUPERFICIE, CAPACITE, List.of(Activity.REST),
                 List.of(createAdmissionRule()), open);
@@ -57,6 +60,7 @@ public class Enclosure extends Building {
         return candidatePack == null || candidatePack == pack;
     }
 
+    /** Executes getPack. */
     public Pack getPack() {
         detachIfDissolved();
         return pack;
@@ -114,6 +118,7 @@ public class Enclosure extends Building {
     }
 
     @Override
+    /** Executes degrade. */
     protected void degrade() {
         super.degrade();
         detachIfDissolved();
@@ -138,6 +143,7 @@ public class Enclosure extends Building {
     }
 
     @Override
+    /** Executes leave. */
     public boolean leave(Npc p) {
         detachIfDissolved();
         if (p instanceof Werewolf l && pack != null && pack.getMembers().contains(l)) {
@@ -150,6 +156,7 @@ public class Enclosure extends Building {
     }
 
     @Override
+    /** Executes transfer. */
     public boolean transfer(Npc p, Building destination) {
         boolean removedFromPack = false;
         Rank previousRank = null;
@@ -171,6 +178,7 @@ public class Enclosure extends Building {
     }
 
     @Override
+    /** Executes displayCharacteristics. */
     public String displayCharacteristics() {
         StringBuilder sb = new StringBuilder(super.displayCharacteristics());
         if (pack != null) {

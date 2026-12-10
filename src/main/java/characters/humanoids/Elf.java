@@ -13,32 +13,39 @@ import characters.interfaces.Worker;
 
 import java.util.List;
 
+/** Represents Elf in the Santa's Village simulation. */
 public class Elf extends Humanoid implements Entertainable, Worker, FantasticBeing {
     private boolean prankster;
 
+    /** Creates a new Elf instance. */
     public Elf(String name, Gender gender, int age, int hunger, int fatigue, int magic, boolean resting) {
         super(name, gender, age, hunger, fatigue, magic, resting);
         this.prankster = false;
     }
 
     @Override
+    /** Executes produceSound. */
     protected String produceSound(){
         if (isPrankster()) return "Niark niark niark, je suis malicieux...";
         return "J'adore travailler pour le Pere Noël !";
     }
 
+    /** Executes isPrankster. */
     public boolean isPrankster() {
         return prankster;
     }
 
+    /** Executes becomePrankster. */
     public void becomePrankster() {
         this.prankster = true;
     }
 
+    /** Executes becomeNormal. */
     public void becomeNormal() {
         this.prankster = false;
     }
 
+    /** Executes playPrank. */
     public void playPrank(Prank farce) {
         if (farce == null) throw new IllegalArgumentException("La farce ne peut pas être nulle");
         if (!this.prankster) {
@@ -61,6 +68,7 @@ public class Elf extends Humanoid implements Entertainable, Worker, FantasticBei
     }
 
     @Override
+    /** Executes entertain. */
     public void entertain() {
         checkNotResting();
         increaseMagic(5);
@@ -70,6 +78,7 @@ public class Elf extends Humanoid implements Entertainable, Worker, FantasticBei
     }
 
     @Override
+    /** Executes actAsFantasticBeing. */
     public void actAsFantasticBeing() {
         checkNotResting();
         increaseMagic(15);
@@ -79,6 +88,7 @@ public class Elf extends Humanoid implements Entertainable, Worker, FantasticBei
     }
 
     @Override
+    /** Executes work. */
     public void work() {
         checkNotResting();
         increaseMagic(8);

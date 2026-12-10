@@ -6,6 +6,7 @@ import java.util.Objects;
 import java.util.concurrent.ThreadLocalRandom;
 import characters.Gender;
 
+/** Represents AlphaCouple in the Santa's Village simulation. */
 public class AlphaCouple extends Couple {
     private static final List<String> OFFSPRING_NAMES = List.of(
             "Aurore", "Boreal", "Eira", "Fenrir", "Flocon", "Freki", "Givre",
@@ -13,6 +14,7 @@ public class AlphaCouple extends Couple {
     private static final List<String> OFFSPRING_NAMES_SUFFIXES = List.of(
             "Nevot", "Martin", "Mickaël", "Snow", "Cold", "Moon", "Raclette", "Cheese", "Fondue");
 
+    /** Creates a new AlphaCouple instance. */
     public AlphaCouple(Werewolf male, Werewolf female) {
         this(male, female, true);
     }
@@ -45,6 +47,7 @@ public class AlphaCouple extends Couple {
         pack.setAlphaCouple(this);
     }
 
+    /** Executes form. */
     public static AlphaCouple form(Pack pack) {
         Objects.requireNonNull(pack, "Pack cannot be null");
         if (pack.isDissolved() || !pack.hasBothSexesAlive()) {
@@ -53,6 +56,7 @@ public class AlphaCouple extends Couple {
         return form(strongestAdultByStrength(pack, Gender.MALE));
     }
 
+    /** Executes form. */
     public static AlphaCouple form(Werewolf male) {
         Objects.requireNonNull(male, "Alpha male cannot be null");
         Pack pack = male.getPack();
@@ -88,6 +92,7 @@ public class AlphaCouple extends Couple {
         return new AlphaCouple(male, female, false);
     }
 
+    /** Executes reconstituteAfterDominance. */
     public AlphaCouple reconstituteAfterDominance(Werewolf newAlpha) {
         Objects.requireNonNull(newAlpha, "New alpha male cannot be null");
         if (getMale().getPack() == null || getMale().getPack().getAlphaCouple() != this) {
@@ -96,6 +101,7 @@ public class AlphaCouple extends Couple {
         return form(newAlpha);
     }
 
+    /** Executes reformAfterMaleLeft. */
     public AlphaCouple reformAfterMaleLeft() {
         Pack pack = resolvePack();
         if (!pack.hasBothSexesAlive()) {
@@ -124,6 +130,7 @@ public class AlphaCouple extends Couple {
         return new AlphaCouple(newMale, newFemale, true);
     }
 
+    /** Executes reformAfterFemaleLeft. */
     public AlphaCouple reformAfterFemaleLeft() {
         Pack pack = resolvePack();
         if (!pack.hasBothSexesAlive()) {
@@ -161,10 +168,12 @@ public class AlphaCouple extends Couple {
         return new AlphaCouple(male, newFemale, false);
     }
 
+    /** Executes getMale. */
     public Werewolf getMale() {
         return getFirstWerewolf();
     }
 
+    /** Executes getFemale. */
     public Werewolf getFemale() {
         return getSecondWerewolf();
     }
@@ -220,6 +229,7 @@ public class AlphaCouple extends Couple {
         return lycanthrope.isAlive() && lycanthrope.getAgeCategory() == AgeCategory.ADULT;
     }
 
+    /** Executes reproduce. */
     public List<Werewolf> reproduce() {
         if (!getMale().isAlive() || !getFemale().isAlive()) {
             throw new IllegalStateException("Both alpha couple members must be alive to reproduce");

@@ -5,10 +5,12 @@ import characters.Npc;
 import java.util.List;
 import java.util.Scanner;
 
+/** Represents SantaMenu in the Santa's Village simulation. */
 public class SantaMenu {
     private final Scanner scanner;
     private final int maxActionsPerTurn;
 
+    /** Creates a new SantaMenu instance. */
     public SantaMenu(Scanner scanner, int maxActionsPerTurn) {
         if (scanner == null || maxActionsPerTurn <= 0) {
             throw new IllegalArgumentException("Invalid menu configuration");
@@ -17,10 +19,12 @@ public class SantaMenu {
         this.maxActionsPerTurn = maxActionsPerTurn;
     }
 
+    /** Executes getMaxActionsPerTurn. */
     public int getMaxActionsPerTurn() {
         return maxActionsPerTurn;
     }
 
+    /** Executes playTurn. */
     public void playTurn(Village village) {
         Santa santa = village.getSanta();
         int remainingActions = maxActionsPerTurn;

@@ -14,6 +14,7 @@ import java.util.function.Predicate;
 public class SimulationRegistry<T> implements Iterable<T> {
     private final Set<T> elements = new LinkedHashSet<>();
 
+    /** Executes register. */
     public boolean register(T element) {
         if (element == null) {
             throw new SimulationException("Element cannot be null");
@@ -21,14 +22,17 @@ public class SimulationRegistry<T> implements Iterable<T> {
         return elements.add(element);
     }
 
+    /** Executes unregister. */
     public boolean unregister(T element) {
         return elements.remove(element);
     }
 
+    /** Executes contains. */
     public boolean contains(T element) {
         return elements.contains(element);
     }
 
+    /** Executes size. */
     public int size() {
         return elements.size();
     }
@@ -53,6 +57,7 @@ public class SimulationRegistry<T> implements Iterable<T> {
     }
 
     @Override
+    /** Executes iterator. */
     public Iterator<T> iterator() {
         return Collections.unmodifiableSet(elements).iterator();
     }

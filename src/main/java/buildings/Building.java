@@ -8,6 +8,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+/** Represents Building in the Santa's Village simulation. */
 public abstract class Building {
 	
 	private final double area;
@@ -19,6 +20,7 @@ public abstract class Building {
 	private int visites = 0;
 	private boolean open;
 
+	/** Creates a new Building instance. */
 	protected Building(double area, int capacity, List<Activity> activities, List<AdmissionRule> rules, boolean open) {
 		if (area <= 0) {
 			throw new IllegalArgumentException("Superficie invalide");
@@ -36,6 +38,7 @@ public abstract class Building {
         this.open = open;
     }
 	
+	/** Creates a new Building instance. */
 	protected Building(double area, int capacity, List<Activity> activities,
 						List<AdmissionRule> rules) {
 		this(area, capacity, activities, rules, false);
@@ -60,11 +63,13 @@ public abstract class Building {
 		}
 	}
 	
+    /** Executes canWelcome. */
     public boolean canWelcome(Npc p) {
         return open && p != null && p.isAlive() && characters.size() < capacity
                 && !characters.contains(p) && isAdmitted(p);
     }
 
+    /** Executes welcome. */
     public final boolean welcome(Npc p) {
         if (!canWelcome(p)) {
             return false;
@@ -80,6 +85,7 @@ public abstract class Building {
         return true;
     }
     
+    /** Executes transfer. */
     public boolean transfer(Npc p, Building destination) {
 		if (p == null || destination == null || destination == this || !characters.contains(p)) {
 			return false;
@@ -92,12 +98,14 @@ public abstract class Building {
 		return false;
 	}
     
+    /** Executes simulationTurn. */
     public void simulationTurn() {
 		for (Npc p : new ArrayList<>(characters)) {
 			executeActivities(p);
 		}
 	}
 
+	/** Executes leave. */
 	public boolean leave(Npc p) {
 		if (p != null && characters.remove(p)) {
 			p.setLocation(null);
@@ -106,22 +114,27 @@ public abstract class Building {
 		return false;
 	}
 
+    /** Executes removeCharacter. */
     public boolean removeCharacter(Npc p) {
     	return leave(p);
     }
 
+    /** Executes degradeCleanliness. */
     public void degradeCleanliness() {
     	dirty();
     }
 
+    /** Executes isStorage. */
     public boolean isStorage() {
         return false;
     }
 
+    /** Executes restock. */
     public boolean restock(Food nourriture, int quantite) {
         return false;
     }
     
+    /** Executes degrade. */
     protected void degrade() {
         visites++;
         if (visites % 3 == 0) {
@@ -129,6 +142,7 @@ public abstract class Building {
         }
     }
     
+    /** Executes dirty. */
     public void dirty() {
         if (cleanliness == Cleanliness.GOOD) {
         	cleanliness = Cleanliness.FAIR;
@@ -138,10 +152,12 @@ public abstract class Building {
         }
     }
     
+    /** Executes canBeMaintained. */
     public boolean canBeMaintained() {
     	return cleanliness == Cleanliness.BAD && characters.isEmpty();
     }
 
+    /** Executes maintain. */
     public boolean maintain() {
     	if (!canBeMaintained()) {
     		return false;
@@ -150,42 +166,52 @@ public abstract class Building {
     	return true;
 	}
 	
+    /** Executes getCharacterCount. */
     public int getCharacterCount() {
     	return characters.size();
     }
     
+    /** Executes getCharacters. */
     public List<Npc> getCharacters() {
     	return Collections.unmodifiableList(characters);
     }
     
+    /** Executes getArea. */
     public double getArea() {
     	return area;
     }
     
+    /** Executes getCapacity. */
     public int getCapacity() {
     	return capacity;
     }
 
+    /** Executes getName. */
     public String getName() {
     	return getClass().getSimpleName();
     }
     
+    /** Executes getCleanliness. */
     public Cleanliness getCleanliness() {
     	return cleanliness;
     }
     
+    /** Executes isOpen. */
     public boolean isOpen() {
     	return open;
     }
 
+    /** Executes open. */
     public void open() {
     	open = true;
     }
 
+    /** Executes close. */
     public void close() {
     	open = false;
     }
     
+    /** Executes displayCharacteristics. */
     public String displayCharacteristics() {
 		StringBuilder caracteristiques = new StringBuilder()
 				.append(getName()).append('\n')
@@ -203,6 +229,7 @@ public abstract class Building {
 		return caracteristiques.toString();
     }
 
+    /** Executes display. */
     public void display() {
 		System.out.print(displayCharacteristics());
 	}

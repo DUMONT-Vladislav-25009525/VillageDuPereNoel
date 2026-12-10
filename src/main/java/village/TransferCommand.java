@@ -14,6 +14,7 @@ public class TransferCommand implements SantaCommand {
     private final Building destination;
     private boolean executed;
 
+    /** Creates a new TransferCommand instance. */
     public TransferCommand(Santa santa, Village village, Npc character, Building origin, Building destination) {
         this.santa = santa;
         this.village = village;
@@ -23,6 +24,7 @@ public class TransferCommand implements SantaCommand {
     }
 
     @Override
+    /** Executes execute. */
     public boolean execute() {
         if (santa.transferCharacter(character, origin, destination)) {
             executed = true;
@@ -32,6 +34,7 @@ public class TransferCommand implements SantaCommand {
     }
 
     @Override
+    /** Executes undo. */
     public void undo() {
         if (!executed) {
             return;
@@ -43,6 +46,7 @@ public class TransferCommand implements SantaCommand {
     }
 
     @Override
+    /** Executes getDescription. */
     public String getDescription() {
         return character.getName() + " -> " + village.getBuildingName(destination);
     }

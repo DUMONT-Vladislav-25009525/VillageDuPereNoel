@@ -8,12 +8,14 @@ import buildings.rules.OrRule;
 
 import java.util.List;
 
+/** Represents Playground in the Santa's Village simulation. */
 public class Playground extends Building {
 	
 	private static final double SUPERFICIE = 250.0;
 	private static final int CAPACITE = 50;
 	private static final boolean OUVERT = true;
 
+	/** Creates a new Playground instance. */
 	public Playground() {
 		super(SUPERFICIE, CAPACITE,
 				List.of(
@@ -23,6 +25,7 @@ public class Playground extends Building {
 	}
 
 	@Override
+	/** Executes degrade. */
 	protected void degrade() {
 		dirty();
 	}

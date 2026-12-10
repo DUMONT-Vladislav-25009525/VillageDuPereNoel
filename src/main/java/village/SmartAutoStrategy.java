@@ -20,11 +20,13 @@ import characters.interfaces.FantasticBeing;
 public class SmartAutoStrategy implements AutoPlayStrategy {
 
     @Override
+    /** Executes getName. */
     public String getName() {
         return "Optimale (IA)";
     }
 
     @Override
+    /** Executes chooseNextAction. */
     public SantaCommand chooseNextAction(Village village, Santa santa) {
         SantaCommand bestCommand = null;
         int bestScore = 0;

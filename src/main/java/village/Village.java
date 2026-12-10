@@ -30,6 +30,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 
+/** Represents Village in the Santa's Village simulation. */
 public class Village {
     private static final int DEFAULT_MAX_TURNS = 25;
 
@@ -53,10 +54,12 @@ public class Village {
     private static final double RANDOM_HOWL_CHANCE = 0.30;
     private static final double TRANSFORM_CHANCE = 0.10;
 
+    /** Creates a new Village instance. */
     public Village(String name, double maxArea, int maxCapacity, int victoryThreshold, int defeatThreshold) {
         this(name, maxArea, maxCapacity, victoryThreshold, defeatThreshold, DEFAULT_MAX_TURNS);
     }
 
+    /** Creates a new Village instance. */
     public Village(String name, double maxArea, int maxCapacity, int victoryThreshold, int defeatThreshold, int maxTurns) {
         if (name == null || name.isBlank()) {
             throw new IllegalArgumentException("Village name cannot be blank");
@@ -79,58 +82,71 @@ public class Village {
         this.random = new Random();
     }
 
+    /** Executes getName. */
     public String getName() {
         return name;
     }
 
+    /** Executes getSanta. */
     public Santa getSanta() {
         return santa;
     }
 
+    /** Executes getMaxArea. */
     public double getMaxArea() {
         return maxArea;
     }
 
+    /** Executes getMaxCapacity. */
     public int getMaxCapacity() {
         return maxCapacity;
     }
 
+    /** Executes getVictoryThreshold. */
     public int getVictoryThreshold() {
         return victoryThreshold;
     }
 
+    /** Executes getDefeatThreshold. */
     public int getDefeatThreshold() {
         return defeatThreshold;
     }
 
+    /** Executes getMaxTurns. */
     public int getMaxTurns() {
         return maxTurns;
     }
 
+    /** Executes getBuildings. */
     public List<Building> getBuildings() {
         return Collections.unmodifiableList(buildings);
     }
 
+    /** Executes addObserver. */
     public void addObserver(VillageObserver observer) {
         if (observer != null && !observers.contains(observer)) {
             observers.add(observer);
         }
     }
 
+    /** Executes removeObserver. */
     public void removeObserver(VillageObserver observer) {
         observers.remove(observer);
     }
 
+    /** Executes notifyObservers. */
     public void notifyObservers() {
         for (VillageObserver observer : new ArrayList<>(observers)) {
             observer.onVillageUpdated(this);
         }
     }
 
+    /** Executes addBuilding. */
     public boolean addBuilding(Building building) {
         return addBuilding(building, null);
     }
 
+    /** Executes addBuilding. */
     public boolean addBuilding(Building building, String displayName) {
         if (building == null || buildings.contains(building)) {
             return false;
@@ -153,6 +169,7 @@ public class Village {
         return buildings.add(building);
     }
 
+    /** Executes getBuildingName. */
     public String getBuildingName(Building building) {
         if (building == null) {
             return "";
@@ -160,6 +177,7 @@ public class Village {
         return buildingNames.getOrDefault(building, building.getClass().getSimpleName());
     }
 
+    /** Executes getCharacterCount. */
     public int getCharacterCount() {
         int total = 0;
         for (Building b : buildings) {
@@ -168,10 +186,12 @@ public class Village {
         return total;
     }
 
+    /** Executes displayCharacterCount. */
     public void displayCharacterCount() {
         System.out.println("Personnages dans " + name + " : " + getCharacterCount());
     }
 
+    /** Executes displayAllBuildingCharacters. */
     public void displayAllBuildingCharacters() {
         System.out.println("=== Bâtiments de " + name + " ===");
         if (buildings.isEmpty()) {
@@ -190,6 +210,7 @@ public class Village {
         }
     }
 
+    /** Executes calculateTotalMagic. */
     public int calculateTotalMagic() {
         int total = 0;
         for (Building b : buildings) {
@@ -206,18 +227,22 @@ public class Village {
         return total;
     }
 
+    /** Executes isVictory. */
     public boolean isVictory() {
         return calculateTotalMagic() >= victoryThreshold;
     }
 
+    /** Executes isDefeat. */
     public boolean isDefeat() {
         return calculateTotalMagic() <= defeatThreshold;
     }
 
+    /** Executes isGameOver. */
     public boolean isGameOver() {
         return isVictory() || isDefeat();
     }
 
+    /** Executes formatMagicBar. */
     public String formatMagicBar() {
         int total = calculateTotalMagic();
         int width = 20;
@@ -225,15 +250,18 @@ public class Village {
         return "[" + "#".repeat(filled) + "-".repeat(width - filled) + "] " + total + " / " + victoryThreshold;
     }
 
+    /** Executes isMatingSeason. */
     public static boolean isMatingSeason(int turn) {
         int position = turn % YEAR_LENGTH;
         return position >= MATING_START && position < MATING_START + MATING_DURATION;
     }
 
+    /** Executes isMatingSeasonStart. */
     public static boolean isMatingSeasonStart(int turn) {
         return isMatingSeason(turn) && !isMatingSeason(turn - 1);
     }
 
+    /** Executes reproducePacks. */
     public void reproducePacks() {
         List<Pack> packs = new ArrayList<>();
         for (Building building : buildings) {
@@ -313,6 +341,7 @@ public class Village {
         return Integer.compare(first.getStrength(), second.getStrength());
     }
 
+    /** Executes runRandomEvents. */
     public void runRandomEvents() {
         Food[] foods = Food.values();
         Prank[] pranks = Prank.values();
@@ -416,6 +445,7 @@ public class Village {
         }
     }
 
+    /** Executes startSimulation. */
     public void startSimulation(SantaMenu menu) {
         if (menu == null) {
             throw new IllegalArgumentException("Menu cannot be null");

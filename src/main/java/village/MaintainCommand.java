@@ -11,6 +11,7 @@ public class MaintainCommand implements SantaCommand {
     private final Building building;
     private boolean executed;
 
+    /** Creates a new MaintainCommand instance. */
     public MaintainCommand(Santa santa, Village village, Building building) {
         if (santa == null || village == null || building == null) {
             throw new IllegalArgumentException("MaintainCommand arguments cannot be null");
@@ -21,6 +22,7 @@ public class MaintainCommand implements SantaCommand {
     }
 
     @Override
+    /** Executes execute. */
     public boolean execute() {
         executed = santa.requestMaintenance(building);
         if (executed) {
@@ -30,6 +32,7 @@ public class MaintainCommand implements SantaCommand {
     }
 
     @Override
+    /** Executes undo. */
     public void undo() {
         if (executed) {
             building.dirty();
@@ -40,6 +43,7 @@ public class MaintainCommand implements SantaCommand {
     }
 
     @Override
+    /** Executes getDescription. */
     public String getDescription() {
         return "Entretien de " + village.getBuildingName(building);
     }

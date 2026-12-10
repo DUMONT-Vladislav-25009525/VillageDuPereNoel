@@ -4,6 +4,7 @@ import characters.creatures.werewolves.Werewolf;
 import java.util.List;
 import java.util.Random;
 
+/** Represents DeadlyEncounter in the Santa's Village simulation. */
 public class DeadlyEncounter {
     private static final double PROBA_BASE = 0.15;
     private static final double BONUS_REPOS = 0.35;
@@ -13,10 +14,12 @@ public class DeadlyEncounter {
 
     private final Random random;
 
+    /** Creates a new DeadlyEncounter instance. */
     public DeadlyEncounter() {
         this(new Random());
     }
 
+    /** Creates a new DeadlyEncounter instance. */
     public DeadlyEncounter(Random random) {
         this.random = random;
     }
@@ -37,6 +40,7 @@ public class DeadlyEncounter {
         return Math.min(0.95, Math.max(0.0, proba));
     }
 
+    /** Executes occur. */
     public void occur(Humanoid h, Creature c) {
         if (h == null || c == null) throw new IllegalArgumentException("Un des personnages n'existe pas.");
         c.checkSameLocationAs(h);

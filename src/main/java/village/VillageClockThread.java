@@ -8,6 +8,7 @@ public class VillageClockThread extends Thread {
     private final Runnable onTick;
     private volatile boolean running;
 
+    /** Creates a new VillageClockThread instance. */
     public VillageClockThread(long intervalMs, Runnable onTick) {
         super("VillageClockThread");
         if (intervalMs <= 0 || onTick == null) {
@@ -19,6 +20,7 @@ public class VillageClockThread extends Thread {
     }
 
     @Override
+    /** Executes run. */
     public void run() {
         running = true;
         try {
@@ -38,11 +40,13 @@ public class VillageClockThread extends Thread {
         }
     }
 
+    /** Executes stopClock. */
     public void stopClock() {
         running = false;
         interrupt();
     }
 
+    /** Executes isRunning. */
     public boolean isRunning() {
         return running;
     }

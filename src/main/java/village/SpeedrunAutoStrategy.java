@@ -20,11 +20,13 @@ import characters.interfaces.FantasticBeing;
 public class SpeedrunAutoStrategy implements AutoPlayStrategy {
 
     @Override
+    /** Executes getName. */
     public String getName() {
         return "Rapide (Speedrun)";
     }
 
     @Override
+    /** Executes chooseNextAction. */
     public SantaCommand chooseNextAction(Village village, Santa santa) {
         Building workshop = findOpenBuilding(village, Workshop.class);
         Building postOffice = findOpenBuilding(village, PostOffice.class);

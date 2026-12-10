@@ -4,6 +4,7 @@ import buildings.Building;
 
 import java.util.List;
 
+/** Represents SantaHouse in the Santa's Village simulation. */
 public class SantaHouse extends Building {
 	
 	private static final double SUPERFICIE = 250.0;
@@ -13,6 +14,7 @@ public class SantaHouse extends Building {
         super(SUPERFICIE, 0, List.of(), List.of());
     }
 
+    /** Executes getInstance. */
     public static SantaHouse getInstance() {
         return INSTANCE;
     }

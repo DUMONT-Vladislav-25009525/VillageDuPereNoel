@@ -23,7 +23,9 @@ import java.util.List;
 import java.util.Random;
 import java.util.Scanner;
 
+/** Represents Main in the Santa's Village simulation. */
 public class Main {
+    /** Executes main. */
     public static void main(String[] args) {
         if (GraphicsEnvironment.isHeadless()) {
             System.out.println("Mode graphique indisponible (headless), bascule en mode console.");
@@ -36,13 +38,15 @@ public class Main {
         }
     }
 
+    /** Executes launchGui. */
     public static void launchGui() {
         SwingUtilities.invokeLater(() -> new VillageFrame(createDefaultVillage(), 3, Main::launchGui).setVisible(true));
     }
 
+    /** Executes createDefaultVillage. */
     public static Village createDefaultVillage() {
         Random rng = new Random();
-        int goal = 280 + rng.nextInt(71);
+        int goal = 400 + rng.nextInt(100);
         Village village = new Village("Village du Père Noël", 5000.0, 250, goal, 50, 24);
 
         SantaHouse house = SantaHouse.getInstance();

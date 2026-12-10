@@ -6,13 +6,20 @@ import characters.Food;
 import characters.Npc;
 import characters.interfaces.Worker;
 
+/** Represents Activity in the Santa's Village simulation. */
 public enum Activity {
+    /** Enum constant REST. */
     REST,
+    /** Enum constant EAT. */
     EAT,
+    /** Enum constant WORK. */
     WORK,
+    /** Enum constant ENTERTAIN. */
     ENTERTAIN,
+    /** Enum constant FANTASTIC_BEHAVIOR. */
     FANTASTIC_BEHAVIOR;
 
+    /** Executes execute. */
     public void execute(Npc p) {
     	if (p == null) return;
 

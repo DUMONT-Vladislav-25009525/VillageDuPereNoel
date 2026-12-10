@@ -19,11 +19,13 @@ import characters.interfaces.FantasticBeing;
 public class BalancedAutoStrategy implements AutoPlayStrategy {
 
     @Override
+    /** Executes getName. */
     public String getName() {
         return "Prudente";
     }
 
     @Override
+    /** Executes chooseNextAction. */
     public SantaCommand chooseNextAction(Village village, Santa santa) {
         Building candyShop = findBuilding(village, CandyShop.class, null);
         Building playground = findBuilding(village, Playground.class, null);

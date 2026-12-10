@@ -9,6 +9,7 @@ import java.util.Comparator;
 import java.util.List;
 import characters.Gender;
 
+/** Represents Pack in the Santa's Village simulation. */
 public class Pack {
     public static final int DOMINATION_LOSS_THRESHOLD = -2;
     public static final double OMEGA_STRENGTH_RATIO = 0.6;
@@ -18,6 +19,7 @@ public class Pack {
     private AlphaCouple alphaCouple;
     private boolean dissolved;
 
+    /** Creates a new Pack instance. */
     public Pack(String name) {
         if (name == null || name.isBlank()) {
             throw new IllegalArgumentException("Pack name cannot be blank");
@@ -25,14 +27,17 @@ public class Pack {
         this.name = name;
     }
 
+    /** Executes getName. */
     public String getName() {
         return name;
     }
 
+    /** Executes getMembers. */
     public List<Werewolf> getMembers() {
         return Collections.unmodifiableList(members);
     }
 
+    /** Executes getAlphaCouple. */
     public AlphaCouple getAlphaCouple() {
         return alphaCouple;
     }
@@ -41,10 +46,12 @@ public class Pack {
         this.alphaCouple = alphaCouple;
     }
 
+    /** Executes isDissolved. */
     public boolean isDissolved() {
         return dissolved;
     }
 
+    /** Executes hasBothSexesAlive. */
     public boolean hasBothSexesAlive() {
         boolean hasMale = false;
         boolean hasFemale = false;
@@ -64,6 +71,7 @@ public class Pack {
         return false;
     }
 
+    /** Executes dissolve. */
     public void dissolve() {
         if (dissolved) {
             return;
@@ -77,6 +85,7 @@ public class Pack {
         }
     }
 
+    /** Executes add. */
     public boolean add(Werewolf lycanthrope) {
         if (lycanthrope == null) {
             throw new IllegalArgumentException("Lycanthrope cannot be null");
@@ -93,6 +102,7 @@ public class Pack {
         return true;
     }
 
+    /** Executes assignRank. */
     public void assignRank(Werewolf lycanthrope, Rank rank) {
         if (lycanthrope == null || rank == null) {
             throw new IllegalArgumentException("Lycanthrope and rank cannot be null");
@@ -103,6 +113,7 @@ public class Pack {
         lycanthrope.setRank(rank);
     }
 
+    /** Executes isInAlphaCouple. */
     public boolean isInAlphaCouple(Werewolf lycanthrope) {
         return alphaCouple != null && lycanthrope != null
                 && (alphaCouple.getMale() == lycanthrope || alphaCouple.getFemale() == lycanthrope);
@@ -115,6 +126,7 @@ public class Pack {
         this.alphaCouple = null;
     }
 
+    /** Executes remove. */
     public boolean remove(Werewolf lycanthrope) {
         if (!members.remove(lycanthrope)) {
             return false;
@@ -148,6 +160,7 @@ public class Pack {
         return true;
     }
 
+    /** Executes displayCharacteristics. */
     public String displayCharacteristics() {
         StringBuilder sb = new StringBuilder();
         sb.append("Meute '").append(name).append("' (").append(members.size()).append(" membre(s))\n");
@@ -170,6 +183,7 @@ public class Pack {
         return sb.toString();
     }
 
+    /** Executes display. */
     public void display() {
         System.out.print(displayCharacteristics());
     }

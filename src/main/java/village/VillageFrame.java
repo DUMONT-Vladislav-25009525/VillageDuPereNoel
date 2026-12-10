@@ -20,6 +20,7 @@ import java.util.Deque;
 import java.util.List;
 
 // Swing MVC view/controller for the Santa's Village simulation
+/** Represents VillageFrame in the Santa's Village simulation. */
 public class VillageFrame extends JFrame implements VillageObserver {
     private final Village village;
     private final Santa santa;
@@ -49,10 +50,12 @@ public class VillageFrame extends JFrame implements VillageObserver {
     private int elapsedSeconds = 0;
     private int speedMultiplier = 1;
 
+    /** Creates a new VillageFrame instance. */
     public VillageFrame(Village village, int maxActionsPerTurn) {
         this(village, maxActionsPerTurn, null);
     }
 
+    /** Creates a new VillageFrame instance. */
     public VillageFrame(Village village, int maxActionsPerTurn, Runnable onRestart) {
         this.village = village;
         this.santa = village.getSanta();
@@ -239,6 +242,7 @@ public class VillageFrame extends JFrame implements VillageObserver {
     }
 
     @Override
+    /** Executes onVillageUpdated. */
     public void onVillageUpdated(Village updatedVillage) {
         SwingUtilities.invokeLater(this::refreshUI);
     }
@@ -570,6 +574,7 @@ public class VillageFrame extends JFrame implements VillageObserver {
     }
 
     @Override
+    /** Executes dispose. */
     public void dispose() {
         stopAutoPlay();
         clockThread.stopClock();

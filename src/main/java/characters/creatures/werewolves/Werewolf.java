@@ -8,6 +8,7 @@ import characters.humanoids.Human;
 import java.util.Optional;
 import java.util.Random;
 
+/** Represents Werewolf in the Santa's Village simulation. */
 public class Werewolf extends Creature implements FantasticBeing {
     private static final int MIN_STRENGTH = 0;
     private static final int MAX_STRENGTH = 100;
@@ -26,10 +27,12 @@ public class Werewolf extends Creature implements FantasticBeing {
     private final Random random = new Random();
 
 
+    /** Creates a new Werewolf instance. */
     public Werewolf(String name, Gender gender, int age, int hunger, int fatigue, int magic, boolean resting) {
         super(name, validateGender(gender), age, hunger, fatigue, magic, resting);
     }
 
+    /** Creates a new Werewolf instance. */
     public Werewolf(String name, Gender gender, int age, int hunger, int fatigue,
                        int magic, boolean resting, int strength, double impetuosityFactor) {
         this(name, gender, age, hunger, fatigue, magic, resting);
@@ -45,16 +48,19 @@ public class Werewolf extends Creature implements FantasticBeing {
     }
 
     @Override
+    /** Executes setGender. */
     public void setGender(Gender gender) {
         super.setGender(validateGender(gender));
     }
 
     @Override
+    /** Executes produceSound. */
     protected String produceSound() {
         return "Awooo! Je fais le loup très méchant.";
     }
 
     @Override
+    /** Executes actAsFantasticBeing. */
     public void actAsFantasticBeing() {
         checkNotResting();
         increaseMagic(20);
@@ -63,14 +69,17 @@ public class Werewolf extends Creature implements FantasticBeing {
         increaseFatigue(8);
     }
 
+    /** Executes getAgeCategory. */
     public AgeCategory getAgeCategory() {
         return AgeCategory.fromAge(getAge());
     }
 
+    /** Executes getStrength. */
     public int getStrength() {
         return strength;
     }
 
+    /** Executes setStrength. */
     public void setStrength(int strength) {
         if (strength < MIN_STRENGTH || strength > MAX_STRENGTH) {
             throw new IllegalArgumentException("La force doit être comprise entre 0 et 100");
@@ -78,6 +87,7 @@ public class Werewolf extends Creature implements FantasticBeing {
         this.strength = strength;
     }
 
+    /** Executes getDominationFactor. */
     public int getDominationFactor() {
         return dominationsExercised - dominationsSuffered;
     }
@@ -90,6 +100,7 @@ public class Werewolf extends Creature implements FantasticBeing {
         dominationsSuffered++;
     }
     
+    /** Executes getRank. */
     public Rank getRank() {
         return rank;
     }
@@ -104,6 +115,7 @@ public class Werewolf extends Creature implements FantasticBeing {
         this.rank = rank;
     }
 
+    /** Executes computeLevel. */
     public int computeLevel() {
         int agePoints = getAge() / 10;
         int rankPoints = 0;
@@ -115,10 +127,12 @@ public class Werewolf extends Creature implements FantasticBeing {
         return agePoints + strength + getDominationFactor() + rankPoints;
     }
 
+    /** Executes getImpetuosityFactor. */
     public double getImpetuosityFactor() {
         return impetuosityFactor;
     }
 
+    /** Executes setImpetuosityFactor. */
     public void setImpetuosityFactor(double impetuosityFactor) {
         if (!Double.isFinite(impetuosityFactor)
                 || impetuosityFactor < MIN_IMPETUOSITY_FACTOR
@@ -128,6 +142,7 @@ public class Werewolf extends Creature implements FantasticBeing {
         this.impetuosityFactor = impetuosityFactor;
     }
 
+    /** Executes getPack. */
     public Pack getPack() {
         return pack;
     }
@@ -139,14 +154,17 @@ public class Werewolf extends Creature implements FantasticBeing {
         }
     }
 
+    /** Executes getLastHeardHowl. */
     public Howl getLastHeardHowl() {
         return lastHeardHowl;
     }
 
+    /** Executes display. */
     public void display() {
         System.out.print(getCharacteristics());
     }
 
+    /** Executes getCharacteristics. */
     public String getCharacteristics() {
         return "Nom : " + getName() + '\n'
                 + "Sexe : " + getGender() + '\n'
@@ -166,6 +184,7 @@ public class Werewolf extends Creature implements FantasticBeing {
                 + "Meute : " + (pack == null ? "Aucune" : pack.getName()) + '\n';
     }
 
+    /** Executes howl. */
     public void howl(HowlType type) {
         Howl howl = new Howl(type, this);
         if (pack == null) {
@@ -175,6 +194,7 @@ public class Werewolf extends Creature implements FantasticBeing {
         }
     }
 
+    /** Executes hear. */
     public void hear(Howl howl) {
         if (howl == null) {
             throw new IllegalArgumentException("Howl cannot be null");
@@ -190,6 +210,7 @@ public class Werewolf extends Creature implements FantasticBeing {
         }
     }
 
+    /** Executes leavePack. */
     public void leavePack() {
         if (pack != null) {
             pack.remove(this);
@@ -199,6 +220,7 @@ public class Werewolf extends Creature implements FantasticBeing {
         return Math.clamp((double) computeLevel() / MAX_TRANSFORMATION_LEVEL, 0.0, 1.0);
     }
 
+    /** Executes transform. */
     public Optional<Human> transform() {
         return transform(this.random);
     }
@@ -212,6 +234,7 @@ public class Werewolf extends Creature implements FantasticBeing {
         return Optional.empty();
     }
 
+    /** Executes transformIntoHuman. */
     public Human transformIntoHuman() {
         checkAlive();
         leavePack();
