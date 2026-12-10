@@ -5,6 +5,7 @@ import personnages.Sexe;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -106,8 +107,9 @@ class PackTest {
         pack.add(male);
         pack.add(female);
 
-        pack.setAlphaCouple(male, female);
-        assertTrue(pack.hasAlphaCouple());
+        pack.assignRank(male, Rank.ALPHA);
+        AlphaCouple.form(pack);
+        assertNotNull(pack.getAlphaCouple());
         assertEquals(Rank.ALPHA, male.getRank());
         assertEquals(Rank.ALPHA, female.getRank());
 

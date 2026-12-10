@@ -1,7 +1,5 @@
 package personnages.creatures.lycanthropes;
 
-import personnages.Sexe;
-
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -9,8 +7,7 @@ import java.util.List;
 public class Pack {
     private final String name;
     private final List<Lycanthrope> members = new ArrayList<>();
-    private Lycanthrope alphaMale;
-    private Lycanthrope alphaFemale;
+    private AlphaCouple alphaCouple;
 
     public Pack(String name) {
         if (name == null || name.isBlank()) {
@@ -25,6 +22,14 @@ public class Pack {
 
     public List<Lycanthrope> getMembers() {
         return Collections.unmodifiableList(members);
+    }
+
+    public AlphaCouple getAlphaCouple() {
+        return alphaCouple;
+    }
+
+    void setAlphaCouple(AlphaCouple alphaCouple) {
+        this.alphaCouple = alphaCouple;
     }
 
     public boolean add(Lycanthrope lycanthrope) {
@@ -50,59 +55,16 @@ public class Pack {
         lycanthrope.setRank(rank);
     }
 
-    public Lycanthrope getAlphaMale() {
-        return alphaMale;
-    }
-
-    public Lycanthrope getAlphaFemale() {
-        return alphaFemale;
-    }
-
-    public boolean hasAlphaCouple() {
-        return alphaMale != null && alphaFemale != null;
-    }
-
     public boolean isInAlphaCouple(Lycanthrope lycanthrope) {
-        return lycanthrope != null && (lycanthrope == alphaMale || lycanthrope == alphaFemale);
-    }
-
-    /**
-     * Sets the pack's alpha couple from two living adult pack members of opposite sexes.
-     */
-    public void setAlphaCouple(Lycanthrope male, Lycanthrope female) {
-        if (male == null || female == null) {
-            throw new IllegalArgumentException("Alpha couple members cannot be null");
-        }
-        if (!members.contains(male) || !members.contains(female)) {
-            throw new IllegalStateException("Alpha couple members must belong to the pack");
-        }
-        if (male.getSexe() != Sexe.HOMME || female.getSexe() != Sexe.FEMME) {
-            throw new IllegalArgumentException("Alpha couple requires one male and one female");
-        }
-        if (male.getAgeCategory() != AgeCategory.ADULT || female.getAgeCategory() != AgeCategory.ADULT) {
-            throw new IllegalArgumentException("Alpha couple members must be adults");
-        }
-        if (!male.isEnVie() || !female.isEnVie()) {
-            throw new IllegalArgumentException("Alpha couple members must be alive");
-        }
-        if (this.alphaMale != null && this.alphaMale != male && this.alphaMale.getRank() == Rank.ALPHA) {
-            this.alphaMale.setRank(Rank.BETA);
-        }
-        if (this.alphaFemale != null && this.alphaFemale != female && this.alphaFemale.getRank() == Rank.ALPHA) {
-            this.alphaFemale.setRank(Rank.BETA);
-        }
-        this.alphaMale = male;
-        this.alphaFemale = female;
-        male.setRank(Rank.ALPHA);
-        female.setRank(Rank.ALPHA);
+        return alphaCouple != null && lycanthrope != null
+                && (alphaCouple.getMale() == lycanthrope || alphaCouple.getFemale() == lycanthrope);
     }
 
     /**
      * Clears the current alpha couple reference so members can be reorganized or removed.
      */
     public void clearAlphaCouple() {
-        this.alphaMale = null;
-        this.alphaFemale = null;
+        this.alphaCouple = null;
     }
 
     public boolean remove(Lycanthrope lycanthrope) {
@@ -112,10 +74,9 @@ public class Pack {
         if (!members.remove(lycanthrope)) {
             return false;
         }
-        if (lycanthrope == alphaMale) {
-            alphaMale = null;
-        } else if (lycanthrope == alphaFemale) {
-            alphaFemale = null;
+        if (alphaCouple != null
+                && (alphaCouple.getMale() == lycanthrope || alphaCouple.getFemale() == lycanthrope)) {
+            alphaCouple = null;
         }
         lycanthrope.setPack(null);
         return true;
@@ -124,9 +85,9 @@ public class Pack {
     public String afficherCaracteristiques() {
         StringBuilder sb = new StringBuilder();
         sb.append("Meute '").append(name).append("' (").append(members.size()).append(" membre(s))\n");
-        if (hasAlphaCouple()) {
-            sb.append("  Couple alpha : ").append(alphaMale.getNom())
-                    .append(" & ").append(alphaFemale.getNom()).append('\n');
+        if (alphaCouple != null) {
+            sb.append("  Couple alpha : ").append(alphaCouple.getMale().getNom())
+                    .append(" & ").append(alphaCouple.getFemale().getNom()).append('\n');
         } else {
             sb.append("  Couple alpha : non défini\n");
         }

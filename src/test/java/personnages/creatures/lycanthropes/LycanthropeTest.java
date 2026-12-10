@@ -6,6 +6,9 @@ import personnages.Humanoide;
 import personnages.Sexe;
 import personnages.humanoides.Human;
 
+import java.util.Optional;
+import java.util.Random;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -138,5 +141,46 @@ class LycanthropeTest {
 
         assertNull(lycanthrope.getPack());
         assertFalse(pack.getMembers().contains(lycanthrope));
+        assertFalse(lycanthrope.isEnVie());
+    }
+
+    @Test
+    void transformIntoHumanThrowsWhenDead() {
+        Lycanthrope lycanthrope = createLycanthrope("Dead");
+        lycanthrope.mourir();
+
+        assertThrows(IllegalStateException.class, lycanthrope::transformIntoHuman);
+    }
+
+    @Test
+    void transformReturnsEmptyWhenDead() {
+        Lycanthrope dead = createLycanthrope("Dead");
+        dead.mourir();
+        assertTrue(dead.transform().isEmpty());
+    }
+
+    @Test
+    void transformRespectsProbabilityWithRandom() {
+        Lycanthrope strong = new Lycanthrope("Strong", Sexe.HOMME, 30, 0, 0, 0, false, 75, 0.5);
+        Random lowRoll = new Random() {
+            @Override
+            public double nextDouble() {
+                return 0.0;
+            }
+        };
+        Random highRoll = new Random() {
+            @Override
+            public double nextDouble() {
+                return 0.99;
+            }
+        };
+
+        assertTrue(strong.transform(highRoll).isEmpty());
+        assertTrue(strong.isEnVie());
+
+        Optional<Human> transformed = strong.transform(lowRoll);
+        assertTrue(transformed.isPresent());
+        assertFalse(strong.isEnVie());
+        assertEquals("Strong", transformed.get().getNom());
     }
 }

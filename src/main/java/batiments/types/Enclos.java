@@ -9,6 +9,7 @@ import batiments.regles.RegleMemeEspece;
 import personnages.Personnage;
 import personnages.creatures.lycanthropes.Lycanthrope;
 import personnages.creatures.lycanthropes.Pack;
+import personnages.creatures.lycanthropes.Rank;
 
 import java.util.Collections;
 import java.util.List;
@@ -95,13 +96,23 @@ public class Enclos extends Batiment {
         return true;
     }
 
+    private boolean hasMemberInOtherBuilding(Pack candidatePack) {
+        for (Lycanthrope member : candidatePack.getMembers()) {
+            if (member.getLocalisation() != null && member.getLocalisation() != this) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     @Override
     protected void degradation() {
         super.degradation();
         if (this.pack == null) {
             for (Personnage p : getPersonnages()) {
                 if (p instanceof Lycanthrope l && l.isEnVie() && l.getPack() != null
-                        && !ATTACHED_PACKS.contains(l.getPack())) {
+                        && !ATTACHED_PACKS.contains(l.getPack())
+                        && !hasMemberInOtherBuilding(l.getPack())) {
                     this.pack = l.getPack();
                     ATTACHED_PACKS.add(this.pack);
                     break;
@@ -128,15 +139,20 @@ public class Enclos extends Batiment {
     @Override
     public boolean transferer(Personnage p, Batiment destination) {
         boolean removedFromPack = false;
+        Rank previousRank = null;
         if (p instanceof Lycanthrope l && pack != null && pack.getMembers().contains(l)) {
             if (l.isEnVie() && pack.isInAlphaCouple(l)) {
                 throw new IllegalStateException("Cannot transfer an alpha couple member without reorganizing the pack");
             }
+            previousRank = l.getRank();
             removedFromPack = pack.remove(l);
         }
         boolean transferred = super.transferer(p, destination);
         if (!transferred && removedFromPack && p instanceof Lycanthrope l && pack != null) {
             pack.add(l);
+            if (previousRank != null) {
+                pack.assignRank(l, previousRank);
+            }
         }
         return transferred;
     }

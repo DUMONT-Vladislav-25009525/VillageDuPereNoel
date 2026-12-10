@@ -9,7 +9,7 @@
 - **batiments.types** : `AireDeJeux` (class), `Atelier` (class), `Boutique` (class), `BureauPoste` (class), `Chalet` (class), `Confiserie` (class), `EcoleMagie` (class), `Enclos` (class), `MaisonPereNoel` (class), `Reserve` (class), `TourHorloge` (class)
 - **personnages** : `Bruyance` (enum), `BruyanceTest` (class), `Creature` (class), `CreatureDevorerTest` (class), `Humanoide` (class), `LutinFarceurTest` (class), `Nourriture` (enum), `Personnage` (class), `PersonnageTest` (class), `RencontreFunebre` (class), `RencontreFunebreTest` (class), `Sexe` (enum), `SousClassesPersonnageTest` (class)
 - **personnages.creatures** : `BonhommeDeNeige` (class), `EspritDuNord` (class), `Renne` (class)
-- **personnages.creatures.lycanthropes** : `AgeCategory` (enum), `AgeCategoryTest` (class), `Howl` (class), `HowlTest` (class), `HowlType` (enum), `HowlTypeTest` (class), `Lycanthrope` (class), `LycanthropeTest` (class), `Pack` (class), `PackTest` (class), `Rank` (enum), `RankTest` (class)
+- **personnages.creatures.lycanthropes** : `AgeCategory` (enum), `AgeCategoryTest` (class), `AlphaCouple` (class), `AlphaCoupleTest` (class), `Couple` (class), `Howl` (class), `HowlTest` (class), `HowlType` (enum), `HowlTypeTest` (class), `Lycanthrope` (class), `LycanthropeTest` (class), `Pack` (class), `PackTest` (class), `Rank` (enum), `RankTest` (class)
 - **personnages.humanoides** : `ElfePostier` (class), `EnfantVisiteur` (class), `Farce` (enum), `FeeDeNoel` (class), `Human` (class), `Lutin` (class)
 - **personnages.interfaces** : `Divertissable` (interface), `EtreFantastique` (interface), `Travailleur` (interface)
 - **village** : `MenuPereNoel` (class), `PereNoel` (class), `PereNoelTest` (class), `SimulationIntegrationTest` (class), `Village` (class), `VillageTest` (class)
@@ -425,6 +425,42 @@ classDiagram
         ~negativeAgeIsRejected() void
         ~lycanthropeCategoryTracksItsAge() void
     }
+    class AlphaCouple {
+        -List~String~ OFFSPRING_NAMES$
+        -List~String~ OFFSPRING_NAMES_SUFFIXES$
+        +AlphaCouple(Lycanthrope male, Lycanthrope female)
+        -AlphaCouple(Lycanthrope male, Lycanthrope female, boolean validateStrengthOrder)
+        +form(Pack pack)$ AlphaCouple
+        +form(Lycanthrope male)$ AlphaCouple
+        +reconstituteAfterDominance(Lycanthrope newAlpha) AlphaCouple
+        +getMale() Lycanthrope
+        +getFemale() Lycanthrope
+        -strongestAdultByStrength(Pack pack, Sexe sexe)$ Lycanthrope
+        -strongestAdultByLevel(Pack pack, Sexe sexe)$ Lycanthrope
+        -isAdultAndAlive(Lycanthrope lycanthrope)$ boolean
+        +reproduce() List~Lycanthrope~
+    }
+    class AlphaCoupleTest {
+        -createLycanthrope(String name, Sexe sexe, int age, int strength) Lycanthrope
+        ~formsWithTheStrongestAdultMaleAndFemale() void
+        ~requiresTheMaleButNotTheFemaleToHaveAlphaRank() void
+        ~constructorRejectsSameSexPairs() void
+        ~constructorRejectsNullOrIdenticalMembers() void
+        ~constructorRejectsMembersFromDifferentPacks() void
+        ~constructorRejectsDeadOrYoungMembers() void
+        ~reconstitutesAfterDominanceWithTheHighestLevelAdultFemale() void
+        ~failedReconstitutionDoesNotDemoteTheCurrentAlphaCouple() void
+        ~reproductionCreatesOneToSevenYoungWithTheAvailableRank() void
+        ~newbornsAreGammaWhenThePackAlreadyHasBetas() void
+    }
+    class Couple {
+        -Lycanthrope firstLycanthrope
+        -Lycanthrope secondLycanthrope
+        +Couple(Lycanthrope firstLycanthrope, Lycanthrope secondLycanthrope)
+        +getFirstLycanthrope() Lycanthrope
+        +getSecondLycanthrope() Lycanthrope
+        +toString() String
+    }
     class Howl {
         -HowlType type
         -Lycanthrope sender
@@ -462,6 +498,7 @@ classDiagram
         -int MAX_STRENGTH$
         -double MIN_IMPETUOSITY_FACTOR$
         -double MAX_IMPETUOSITY_FACTOR$
+        ~double MAX_TRANSFORMATION_LEVEL$
         -int strength
         -int dominationsExercised
         -int dominationsSuffered
@@ -469,6 +506,7 @@ classDiagram
         -double impetuosityFactor
         -Pack pack
         -Howl lastHeardHowl
+        -Random random
         +Lycanthrope(String nom, Sexe sexe, int age, int indicateurFaim, int indicateurFatigue, int indicateurMagie, boolean enRepos)
         +Lycanthrope(String nom, Sexe sexe, int age, int indicateurFaim, int indicateurFatigue, int indicateurMagie, boolean enRepos, int strength, double impetuosityFactor)
         -validateSexe(Sexe sexe)$ Sexe
@@ -494,6 +532,9 @@ classDiagram
         +howl(HowlType type) void
         +hear(Howl howl) void
         +leavePack() void
+        -getTransformationProbability() double
+        +transform() Optional~Human~
+        ~transform(Random rng) Optional~Human~
         +transformIntoHuman() Human
     }
     class LycanthropeTest {
@@ -508,13 +549,19 @@ classDiagram
         ~howlIsDeliveredToEveryPackMemberIncludingSender() void
         ~transformationCreatesHumanWithInheritedCharacteristics() void
         ~transformationRemovesLycanthropeFromPack() void
+        ~transformIntoHumanThrowsWhenDead() void
+        ~transformReturnsEmptyWhenDead() void
+        ~transformRespectsProbabilityWithRandom() void
     }
     class Pack {
         -String name
         -List~Lycanthrope~ members
+        -AlphaCouple alphaCouple
         +Pack(String name)
         +getName() String
         +getMembers() List~Lycanthrope~
+        +getAlphaCouple() AlphaCouple
+        ~setAlphaCouple(AlphaCouple alphaCouple) void
         +add(Lycanthrope lycanthrope) boolean
         +assignRank(Lycanthrope lycanthrope, Rank rank) void
         +remove(Lycanthrope lycanthrope) boolean
@@ -668,6 +715,9 @@ classDiagram
         -int defeatThreshold
         -int maxTurns
         -Random random
+        -int YEAR_LENGTH$
+        -int MATING_START$
+        -int MATING_DURATION$
         +Village(String name, double maxArea, int maxCapacity, int victoryThreshold, int defeatThreshold)
         +Village(String name, double maxArea, int maxCapacity, int victoryThreshold, int defeatThreshold, int maxTurns)
         +getName() String
@@ -686,11 +736,20 @@ classDiagram
         +isVictory() boolean
         +isDefeat() boolean
         +isGameOver() boolean
+        ~isMatingSeason(int turn)$ boolean
+        ~isMatingSeasonStart(int turn)$ boolean
+        -reproducePacks() void
+        -reproduceWithRoom(Pack pack, AlphaCouple alphaCouple, Batiment host) List~Lycanthrope~
+        -compareByRankThenStrength(Lycanthrope first, Lycanthrope second)$ int
         +runRandomEvents() void
         -grimEncounter(Batiment building) void
         +startSimulation(MenuPereNoel menu) void
     }
     class VillageTest {
+        ~matingSeasonLastsThreeTurnsPerYear() void
+        ~matingSeasonStartsOncePerYear() void
+        ~weakestPackMembersBecomeSolitaryToMakeRoomForTheSeasonalLitter() void
+        ~separatedAlphaCoupleDoesNotReproduce() void
         ~constructorRejectsInvalidParameters() void
         ~addBuildingRespectsLimitsAndDuplicates() void
         ~calculateTotalMagicDoublesForEnfantVisiteur() void
@@ -713,6 +772,8 @@ classDiagram
     Batiment o-- Activite
     Batiment o-- Personnage
     Batiment o-- RegleAdmission
+    Couple --> Lycanthrope
+    Couple <|-- AlphaCouple
     Creature <|-- BonhommeDeNeige
     Creature <|-- EspritDuNord
     Creature <|-- Lycanthrope
@@ -734,6 +795,7 @@ classDiagram
     Lycanthrope --> Howl
     Lycanthrope --> Pack
     Lycanthrope --> Rank
+    Pack --> AlphaCouple
     Pack o-- Lycanthrope
     Personnage --> Batiment
     Personnage --> Bruyance

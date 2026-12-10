@@ -4,8 +4,10 @@ import batiments.types.Enclos;
 import org.junit.jupiter.api.Test;
 import personnages.Sexe;
 import personnages.creatures.Renne;
+import personnages.creatures.lycanthropes.AlphaCouple;
 import personnages.creatures.lycanthropes.Lycanthrope;
 import personnages.creatures.lycanthropes.Pack;
+import personnages.creatures.lycanthropes.Rank;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -61,7 +63,8 @@ class EnclosPackTest {
         assertTrue(origin.accueillir(male));
         assertTrue(origin.accueillir(female));
         assertTrue(origin.accueillir(beta));
-        north.setAlphaCouple(male, female);
+        north.assignRank(male, Rank.ALPHA);
+        AlphaCouple.form(north);
 
         assertThrows(IllegalStateException.class, () -> origin.quitter(male));
         assertThrows(IllegalStateException.class, () -> origin.transferer(female, destination));
@@ -102,5 +105,11 @@ class EnclosPackTest {
         assertFalse(north.getMembers().contains(beta));
         assertEquals(south, beta.getPack());
         assertTrue(south.getMembers().contains(beta));
+
+        south.assignRank(beta, Rank.BETA);
+        Enclos closed = new Enclos(false);
+        assertFalse(second.transferer(beta, closed));
+        assertEquals(south, beta.getPack());
+        assertEquals(Rank.BETA, beta.getRank());
     }
 }
