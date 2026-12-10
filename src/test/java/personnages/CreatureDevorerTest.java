@@ -3,7 +3,7 @@ package personnages;
 import batiments.types.Confiserie;
 import batiments.types.Enclos;
 import org.junit.jupiter.api.Test;
-import personnages.creatures.Lycanthrope;
+import personnages.creatures.lycanthropes.Lycanthrope;
 import personnages.creatures.Renne;
 import personnages.humanoides.Lutin;
 

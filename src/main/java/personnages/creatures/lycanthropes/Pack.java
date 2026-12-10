@@ -1,4 +1,4 @@
-package personnages.creatures;
+package personnages.creatures.lycanthropes;
 
 import java.util.ArrayList;
 import java.util.Collections;

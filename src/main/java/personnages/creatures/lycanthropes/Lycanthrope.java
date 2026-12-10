@@ -1,4 +1,4 @@
-package personnages.creatures;
+package personnages.creatures.lycanthropes;
 
 import personnages.Creature;
 import personnages.Sexe;
@@ -169,12 +169,18 @@ public class Lycanthrope extends Creature implements EtreFantastique {
     }
 
     public void hear(Howl howl) {
+        verifierEnVie();
         if (howl == null) {
             throw new IllegalArgumentException("Howl cannot be null");
         }
+        if (howl.getSender() == this) return;
         lastHeardHowl = howl;
         System.out.println(getNom() + " hears a " + howl.getType()
                 + " howl from " + howl.getSender().getNom());
+        if (!howl.isResponse() && howl.getType() == HowlType.BELONGING){
+            if (pack != null)
+                pack.broadcast(new Howl(HowlType.BELONGING, this, true));
+        }
     }
 
     public void leavePack() {
@@ -184,6 +190,7 @@ public class Lycanthrope extends Creature implements EtreFantastique {
     }
 
     public Human transformIntoHuman() {
+        leavePack();
         return new Human(getNom(), getSexe(), getAge(), getIndicateurFaim(),
                 getIndicateurFatigue(), getIndicateurMagie(), isEnRepos());
     }
