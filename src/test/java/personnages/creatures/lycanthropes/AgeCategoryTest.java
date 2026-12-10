@@ -1,4 +1,4 @@
-package personnages.creatures;
+package personnages.creatures.lycanthropes;
 
 import org.junit.jupiter.api.Test;
 import personnages.Sexe;
@@ -20,6 +20,16 @@ class AgeCategoryTest {
     @Test
     void negativeAgeIsRejected() {
         assertThrows(IllegalArgumentException.class, () -> AgeCategory.fromAge(-1));
+    }
+
+    @Test
+    void lycanthropeCategoryTracksItsAge() {
+        Lycanthrope lycanthrope = new Lycanthrope(
+                "Loup", Sexe.FEMME, 17, 0, 0, 0, false);
+
+        assertEquals(AgeCategory.YOUNG, lycanthrope.getAgeCategory());
+        lycanthrope.setAge(18);
+        assertEquals(AgeCategory.ADULT, lycanthrope.getAgeCategory());
     }
 
 }

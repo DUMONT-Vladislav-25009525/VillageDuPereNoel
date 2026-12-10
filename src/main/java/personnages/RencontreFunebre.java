@@ -1,6 +1,6 @@
 package personnages;
 
-import personnages.creatures.Lycanthrope;
+import personnages.creatures.lycanthropes.Lycanthrope;
 import java.util.List;
 import java.util.Random;
 

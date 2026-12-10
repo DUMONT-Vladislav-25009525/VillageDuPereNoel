@@ -5,7 +5,7 @@ import org.junit.jupiter.api.Test;
 import personnages.*;
 import personnages.creatures.BonhommeDeNeige;
 import personnages.creatures.EspritDuNord;
-import personnages.creatures.Lycanthrope;
+import personnages.creatures.lycanthropes.Lycanthrope;
 import personnages.creatures.Renne;
 import personnages.humanoides.ElfePostier;
 import personnages.humanoides.EnfantVisiteur;
@@ -43,7 +43,7 @@ class AdmissionTest {
 
         assertTrue(enclos.accueillir(renne("R1")));
         assertTrue(enclos.accueillir(renne("R2")));
-        assertFalse(enclos.accueillir(new Lycanthrope("L", Sexe.AUTRE, 40, 0, 0, 0, false)));
+        assertFalse(enclos.accueillir(new Lycanthrope("L", Sexe.HOMME, 40, 0, 0, 0, false)));
         assertFalse(enclos.accueillir(personnageLutin("H", Sexe.HOMME)));
     }
 
@@ -78,7 +78,7 @@ class AdmissionTest {
                 new FeeDeNoel("F", Sexe.AUTRE, 30, 0, 0, 0, false),
                 new EnfantVisiteur("V", Sexe.AUTRE, 8, 0, 0, 0, false),
                 renne("R"),
-                new Lycanthrope("Y", Sexe.AUTRE, 40, 0, 0, 0, false),
+                new Lycanthrope("Y", Sexe.HOMME, 40, 0, 0, 0, false),
                 new BonhommeDeNeige("N", Sexe.AUTRE, 10, 0, 0, 0, false),
                 new EspritDuNord("S", Sexe.AUTRE, 100, 0, 0, 0, false)
         );
@@ -95,7 +95,7 @@ class AdmissionTest {
 
         assertTrue(ecole.accueillir(personnageLutin("L", Sexe.AUTRE)));
         assertTrue(ecole.accueillir(new FeeDeNoel("F", Sexe.AUTRE, 30, 0, 0, 0, false)));
-        assertTrue(ecole.accueillir(new Lycanthrope("Y", Sexe.AUTRE, 40, 0, 0, 0, false)));
+        assertTrue(ecole.accueillir(new Lycanthrope("Y", Sexe.HOMME, 40, 0, 0, 0, false)));
         assertTrue(ecole.accueillir(new BonhommeDeNeige("N", Sexe.AUTRE, 10, 0, 0, 0, false)));
         assertTrue(ecole.accueillir(new EspritDuNord("S", Sexe.AUTRE, 100, 0, 0, 0, false)));
         assertFalse(ecole.accueillir(renne("R")));
@@ -112,7 +112,7 @@ class AdmissionTest {
         assertTrue(boutique.accueillir(new FeeDeNoel("F", Sexe.AUTRE, 30, 0, 0, 0, false)));
         assertTrue(boutique.accueillir(new ElfePostier("E", Sexe.AUTRE, 30, 0, 0, 0, false)));
         assertFalse(boutique.accueillir(renne("R")));
-        assertFalse(boutique.accueillir(new Lycanthrope("Y", Sexe.AUTRE, 40, 0, 0, 0, false)));
+        assertFalse(boutique.accueillir(new Lycanthrope("Y", Sexe.HOMME, 40, 0, 0, 0, false)));
         assertFalse(boutique.accueillir(new BonhommeDeNeige("N", Sexe.AUTRE, 10, 0, 0, 0, false)));
         assertFalse(boutique.accueillir(new EspritDuNord("S", Sexe.AUTRE, 100, 0, 0, 0, false)));
     }

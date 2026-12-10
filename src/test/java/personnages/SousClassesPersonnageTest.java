@@ -5,7 +5,7 @@ import batiments.types.Enclos;
 import org.junit.jupiter.api.Test;
 import personnages.creatures.BonhommeDeNeige;
 import personnages.creatures.EspritDuNord;
-import personnages.creatures.Lycanthrope;
+import personnages.creatures.lycanthropes.Lycanthrope;
 import personnages.creatures.Renne;
 import personnages.humanoides.ElfePostier;
 import personnages.humanoides.EnfantVisiteur;
@@ -125,7 +125,7 @@ class SousClassesPersonnageTest {
         assertThrows(IllegalStateException.class, esprit::agirEnEtreFantastique);
 
         Lycanthrope lycan = new Lycanthrope("Y", Sexe.HOMME, 40, 0, 0, 0, false);
-        assertEquals("Je fais le loup très méchant.", lycan.emettreSon());
+        assertEquals("Awooo! Je fais le loup très méchant.", lycan.emettreSon());
         lycan.agirEnEtreFantastique();
         assertEquals(20, lycan.getIndicateurMagie());
         assertEquals(30, lycan.getIndicateurFaim());
