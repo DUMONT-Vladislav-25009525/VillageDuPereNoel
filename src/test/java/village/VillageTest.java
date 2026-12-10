@@ -3,17 +3,140 @@ package village;
 import batiments.types.Atelier;
 import batiments.types.Boutique;
 import batiments.types.Confiserie;
+import batiments.types.Enclos;
 import org.junit.jupiter.api.Test;
 import personnages.Sexe;
+import personnages.creatures.lycanthropes.AlphaCouple;
+import personnages.creatures.lycanthropes.Lycanthrope;
+import personnages.creatures.lycanthropes.Pack;
+import personnages.creatures.lycanthropes.Rank;
 import personnages.humanoides.EnfantVisiteur;
 import personnages.humanoides.FeeDeNoel;
 import personnages.humanoides.Lutin;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Scanner;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 class VillageTest {
+
+    @Test
+    void matingSeasonLastsThreeTurnsPerYear() {
+        assertFalse(Village.isMatingSeason(2));
+        assertTrue(Village.isMatingSeason(3));
+        assertTrue(Village.isMatingSeason(4));
+        assertTrue(Village.isMatingSeason(5));
+        assertFalse(Village.isMatingSeason(6));
+        assertTrue(Village.isMatingSeason(15));
+    }
+
+    @Test
+    void matingSeasonStartsOncePerYear() {
+        assertTrue(Village.isMatingSeasonStart(3));
+        assertFalse(Village.isMatingSeasonStart(4));
+        assertFalse(Village.isMatingSeasonStart(5));
+        assertTrue(Village.isMatingSeasonStart(15));
+        assertFalse(Village.isMatingSeasonStart(16));
+    }
+
+    @Test
+    void weakestPackMembersBecomeSolitaryToMakeRoomForTheSeasonalLitter() {
+        Village village = new Village("North Pole", 5000, 100, 10000, 0, 3);
+        Enclos enclosure = new Enclos(true);
+        village.addBuilding(enclosure);
+
+        Pack pack = new Pack("North");
+        Lycanthrope male = new Lycanthrope("Alpha", Sexe.HOMME, 30, 0, 0, 50, false, 80, 0.0);
+        Lycanthrope female = new Lycanthrope("Female", Sexe.FEMME, 30, 0, 0, 50, false, 70, 0.0);
+        pack.add(male);
+        pack.add(female);
+        pack.assignRank(male, Rank.ALPHA);
+        AlphaCouple couple = AlphaCouple.form(male);
+        male.setStrength(10);
+        female.setStrength(11);
+
+        assertTrue(enclosure.accueillir(male));
+        assertTrue(enclosure.accueillir(female));
+        List<Lycanthrope> members = new ArrayList<>();
+        for (int index = 0; index < 13; index++) {
+            Lycanthrope member = new Lycanthrope(
+                    "Member " + index, Sexe.HOMME, 0, 0, 0, 50, false, 20 + index, 0.0);
+            pack.add(member);
+            pack.assignRank(member, Rank.BETA);
+            assertTrue(enclosure.accueillir(member));
+            members.add(member);
+        }
+        pack.assignRank(members.get(5), Rank.OMEGA);
+        pack.assignRank(members.get(6), Rank.OMEGA);
+        members.get(5).setStrength(80);
+        members.get(6).setStrength(30);
+
+        int initialPackSize = pack.getMembers().size();
+        int initialVillageCount = village.getCharacterCount();
+        List<Lycanthrope> initialMembers = new ArrayList<>(pack.getMembers());
+        village.startSimulation(new MenuPereNoel(new Scanner("0\n0\n0\n"), 1));
+
+        List<Lycanthrope> newborns = pack.getMembers().stream()
+                .filter(member -> !initialMembers.contains(member))
+                .toList();
+        int newbornCount = newborns.size();
+        assertTrue(newbornCount >= 1 && newbornCount <= 7);
+        assertTrue(newborns.stream().allMatch(member -> member.getNom().contains(" ")));
+        assertEquals(initialVillageCount, village.getCharacterCount());
+        assertEquals(initialPackSize, pack.getMembers().size());
+        assertEquals(enclosure.getCapaciteAccueil(), enclosure.getNbPersonnages());
+        assertTrue(pack.getMembers().stream().allMatch(member -> member.getLocalisation() == enclosure));
+        assertSame(pack, male.getPack());
+        assertSame(pack, female.getPack());
+        assertSame(enclosure, male.getLocalisation());
+        assertSame(enclosure, female.getLocalisation());
+        assertSame(couple, pack.getAlphaCouple());
+        List<Lycanthrope> expectedRemovalOrder = new ArrayList<>();
+        expectedRemovalOrder.add(members.get(6));
+        expectedRemovalOrder.add(members.get(5));
+        for (int index = 0; index < members.size(); index++) {
+            if (index != 5 && index != 6) {
+                expectedRemovalOrder.add(members.get(index));
+            }
+        }
+        for (int index = 0; index < expectedRemovalOrder.size(); index++) {
+            Lycanthrope member = expectedRemovalOrder.get(index);
+            if (index < newbornCount) {
+                assertNull(member.getPack());
+                assertNull(member.getLocalisation());
+            } else {
+                assertSame(pack, member.getPack());
+            }
+        }
+    }
+
+    @Test
+    void separatedAlphaCoupleDoesNotReproduce() {
+        Village village = new Village("North Pole", 5000, 100, 10000, 0, 3);
+        Enclos maleEnclosure = new Enclos(true);
+        Enclos femaleEnclosure = new Enclos(true);
+        assertTrue(village.addBuilding(maleEnclosure));
+        assertTrue(village.addBuilding(femaleEnclosure));
+
+        Pack pack = new Pack("North");
+        Lycanthrope male = new Lycanthrope("Alpha", Sexe.HOMME, 30, 0, 0, 50, false, 80, 0.0);
+        Lycanthrope female = new Lycanthrope("Female", Sexe.FEMME, 30, 0, 0, 50, false, 70, 0.0);
+        pack.add(male);
+        pack.add(female);
+        pack.assignRank(male, Rank.ALPHA);
+        AlphaCouple couple = AlphaCouple.form(male);
+        assertTrue(maleEnclosure.accueillir(male));
+        assertTrue(femaleEnclosure.accueillir(female));
+
+        village.startSimulation(new MenuPereNoel(new Scanner("0\n0\n0\n"), 1));
+
+        assertSame(couple, pack.getAlphaCouple());
+        assertEquals(2, pack.getMembers().size());
+        assertEquals(maleEnclosure, male.getLocalisation());
+        assertEquals(femaleEnclosure, female.getLocalisation());
+    }
 
     @Test
     void constructorRejectsInvalidParameters() {

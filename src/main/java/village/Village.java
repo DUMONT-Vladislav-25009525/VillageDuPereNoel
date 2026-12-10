@@ -4,6 +4,10 @@ import batiments.Batiment;
 import personnages.Creature;
 import personnages.Humanoide;
 import personnages.Personnage;
+import personnages.creatures.lycanthropes.AlphaCouple;
+import personnages.creatures.lycanthropes.Lycanthrope;
+import personnages.creatures.lycanthropes.Pack;
+import personnages.creatures.lycanthropes.Rank;
 import personnages.humanoides.EnfantVisiteur;
 
 import java.util.ArrayList;
@@ -23,6 +27,9 @@ public class Village {
     private final int defeatThreshold;
     private final int maxTurns;
     private final Random random;
+    private static final int YEAR_LENGTH = 12;
+    private static final int MATING_START = 3;
+    private static final int MATING_DURATION = 3;
 
     public Village(String name, double maxArea, int maxCapacity, int victoryThreshold, int defeatThreshold) {
         this(name, maxArea, maxCapacity, victoryThreshold, defeatThreshold, DEFAULT_MAX_TURNS);
@@ -158,6 +165,94 @@ public class Village {
         return isVictory() || isDefeat();
     }
 
+    static boolean isMatingSeason(int turn) {
+        int position = turn % YEAR_LENGTH;
+        return position >= MATING_START && position < MATING_START + MATING_DURATION;
+    }
+
+    static boolean isMatingSeasonStart(int turn) {
+        return isMatingSeason(turn) && !isMatingSeason(turn - 1);
+    }
+
+    private void reproducePacks() {
+        List<Pack> packs = new ArrayList<>();
+        for (Batiment building : buildings) {
+            for (Personnage character : building.getPersonnages()) {
+                if (character instanceof Lycanthrope lycanthrope && lycanthrope.getPack() != null) {
+                    Pack pack = lycanthrope.getPack();
+                    if (!packs.contains(pack)) {
+                        packs.add(pack);
+                    }
+                }
+            }
+        }
+        for (Pack pack : packs) {
+            AlphaCouple alphaCouple = pack.getAlphaCouple();
+            if (alphaCouple == null) {
+                continue;
+            }
+
+            Batiment host = alphaCouple.getMale().getLocalisation();
+            if (host == null || !buildings.contains(host)
+                    || alphaCouple.getFemale().getLocalisation() != host) {
+                continue;
+            }
+            List<Lycanthrope> litter = reproduceWithRoom(pack, alphaCouple, host);
+            int admitted = 0;
+            for (Lycanthrope young : litter) {
+                if (host.accueillir(young) && young.isEnVie()) {
+                    admitted++;
+                } else {
+                    pack.remove(young);
+                }
+            }
+            if (admitted > 0) {
+                System.out.println("[Birth] " + admitted + " young lycanthrope(s) in pack "
+                        + pack.getName() + ".");
+            }
+        }
+    }
+
+    private List<Lycanthrope> reproduceWithRoom(Pack pack, AlphaCouple alphaCouple, Batiment host) {
+        List<Lycanthrope> weakestMembers = pack.getMembers().stream()
+                .filter(member -> member.isEnVie()
+                        && member != alphaCouple.getMale()
+                        && member != alphaCouple.getFemale()
+                        && member.getLocalisation() == host)
+                .sorted((member1, member2) -> compareByRankThenStrength(member1, member2))
+                .toList();
+        int availablePlaces = Math.max(0, host.getCapaciteAccueil() - host.getNbPersonnages());
+        List<Lycanthrope> litter = alphaCouple.reproduce();
+        int membersToMakeSolitary = Math.min(
+                weakestMembers.size(), Math.max(0, litter.size() - availablePlaces));
+        for (int index = 0; index < membersToMakeSolitary; index++) {
+            Lycanthrope weakest = weakestMembers.get(index);
+            if (!host.quitter(weakest) || !pack.remove(weakest)) {
+                throw new IllegalStateException("Could not make the weakest pack member solitary");
+            }
+        }
+        int litterPlaces = Math.min(litter.size(), availablePlaces + membersToMakeSolitary);
+        for (Lycanthrope extraYoung : litter.subList(litterPlaces, litter.size())) {
+            pack.remove(extraYoung);
+        }
+        return List.copyOf(litter.subList(0, litterPlaces));
+    }
+
+    private static int compareByRankThenStrength(Lycanthrope first, Lycanthrope second) {
+        Rank firstRank = first.getRank();
+        Rank secondRank = second.getRank();
+        if (firstRank == null && secondRank != null) {
+            return -1;
+        }
+        if (firstRank != null && secondRank == null) {
+            return 1;
+        }
+        if (firstRank != null && firstRank != secondRank) {
+            return firstRank.isLowerThan(secondRank) ? -1 : 1;
+        }
+        return Integer.compare(first.getStrength(), second.getStrength());
+    }
+
     public void runRandomEvents() {
         for (Batiment b : buildings) {
             b.tourDeSimulation();
@@ -231,6 +326,9 @@ public class Village {
 
         while (!isGameOver() && turn <= maxTurns) {
             System.out.println("\n=== Tour " + turn + "/" + maxTurns + " ===");
+            if (isMatingSeasonStart(turn)) {
+                reproducePacks();
+            }
             runRandomEvents();
 
             if (isGameOver()) {
