@@ -478,9 +478,7 @@ public class VillageFrame extends JFrame implements VillageObserver {
         undoStack.clear();
         log("\n--- Fin du tour " + currentTurn + " ---");
         String output = captureConsole(() -> {
-            if (Village.isMatingSeasonStart(currentTurn)) {
-                village.reproducePacks();
-            }
+            village.updateLycanthropeColony(currentTurn);
             village.runRandomEvents();
         });
         if (!output.isBlank()) {
