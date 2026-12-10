@@ -36,6 +36,20 @@ public enum Rank {
         return symbol;
     }
 
+    public boolean isHigherThan(Rank other) {
+        if (other == null) {
+            throw new NullPointerException("Rank ne peut pas être null");
+        }
+        return ordinal() < other.ordinal();
+    }
+
+    public boolean isLowerThan(Rank other) {
+        if (other == null) {
+            throw new NullPointerException("Rank ne peut pas être null");
+        }
+        return ordinal() > other.ordinal();
+    }
+
     public Rank getLowerRank() {
         Rank[] ranks = values();
         int lowerRankIndex = ordinal() + 1;

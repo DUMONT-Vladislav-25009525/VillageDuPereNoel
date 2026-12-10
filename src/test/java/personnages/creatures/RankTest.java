@@ -3,6 +3,7 @@ package personnages.creatures;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -20,6 +21,16 @@ class RankTest {
         assertEquals(Rank.ALPHA, Rank.BETA.getHigherRank());
         assertThrows(IllegalStateException.class, () -> Rank.ALPHA.getHigherRank());
         assertThrows(IllegalStateException.class, () -> Rank.OMEGA.getLowerRank());
+    }
+
+    @Test
+    void ranksCompareByTheirMeaningInTheDominanceHierarchy() {
+        assertTrue(Rank.ALPHA.isHigherThan(Rank.BETA));
+        assertTrue(Rank.BETA.isLowerThan(Rank.ALPHA));
+        assertFalse(Rank.BETA.isHigherThan(Rank.ALPHA));
+        assertFalse(Rank.ALPHA.isLowerThan(Rank.BETA));
+        assertFalse(Rank.ALPHA.isHigherThan(Rank.ALPHA));
+        assertThrows(NullPointerException.class, () -> Rank.ALPHA.isHigherThan(null));
     }
 
     @Test

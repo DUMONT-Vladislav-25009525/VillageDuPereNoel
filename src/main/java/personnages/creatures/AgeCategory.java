@@ -12,7 +12,7 @@ public enum AgeCategory {
         this.label = label;
         this.ageMinimum = ageMinimum;
     }
-
+    
     public static AgeCategory fromAge(int age) {
         if (age < 0) {
             throw new IllegalArgumentException("L'âge ne peut pas être négatif");
