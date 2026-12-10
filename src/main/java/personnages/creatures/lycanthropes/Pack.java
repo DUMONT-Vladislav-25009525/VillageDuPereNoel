@@ -1,10 +1,17 @@
 package personnages.creatures.lycanthropes;
 
+import personnages.Sexe;
+
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 
 public class Pack {
+    public static final int DOMINATION_LOSS_THRESHOLD = -2;
+    public static final double OMEGA_STRENGTH_RATIO = 0.6;
+
     private final String name;
     private final List<Lycanthrope> members = new ArrayList<>();
     private AlphaCouple alphaCouple;
@@ -75,5 +82,197 @@ public class Pack {
                 remove(member);
             }
         }
+    }
+
+    /**
+     * Builds the initial pack hierarchy from a collection of lycanthropes,
+     * electing the alpha couple and ranking remaining members by level.
+     */
+    public void createHierarchy(Collection<Lycanthrope> lycanthropes) {
+        if (lycanthropes == null) {
+            throw new IllegalArgumentException("Lycanthropes collection cannot be null");
+        }
+        for (Lycanthrope l : lycanthropes) {
+            if (l != null && l.isEnVie()) {
+                add(l);
+            }
+        }
+
+        Lycanthrope strongestMale = findStrongestAdult(Sexe.HOMME);
+        Lycanthrope strongestFemale = findStrongestAdult(Sexe.FEMME);
+
+        if (strongestMale != null) {
+            assignRank(strongestMale, Rank.ALPHA);
+            if (strongestFemale != null) {
+                AlphaCouple.form(this);
+            }
+        }
+
+        List<Lycanthrope> remaining = new ArrayList<>();
+        for (Lycanthrope member : members) {
+            if (member.isEnVie() && member != strongestMale
+                    && (alphaCouple == null || member != alphaCouple.getFemale())) {
+                remaining.add(member);
+            }
+        }
+        remaining.sort(Comparator.comparingInt(Lycanthrope::computeLevel)
+                .thenComparingInt(Lycanthrope::getStrength)
+                .reversed());
+
+        Rank currentRank = Rank.BETA;
+        for (Lycanthrope member : remaining) {
+            assignRank(member, currentRank);
+            if (currentRank != Rank.PSI && currentRank != Rank.OMEGA) {
+                currentRank = currentRank.getLowerRank();
+            }
+        }
+        declareOmegas();
+    }
+
+    /**
+     * Forms a new alpha couple led by the given male, dethroning the previous couple
+     * and giving the dethroned female her former partner's rank.
+     */
+    public AlphaCouple formAlphaCouple(Lycanthrope alphaMale) {
+        if (alphaMale == null || !members.contains(alphaMale)) {
+            throw new IllegalArgumentException("Alpha male must belong to the pack");
+        }
+        AlphaCouple previous = this.alphaCouple;
+        Rank dethronedRank = Rank.BETA;
+        if (previous != null && previous.getMale() != alphaMale
+                && previous.getMale().getRank() != null
+                && previous.getMale().getRank() != Rank.ALPHA) {
+            dethronedRank = previous.getMale().getRank();
+        }
+
+        assignRank(alphaMale, Rank.ALPHA);
+        AlphaCouple formed = AlphaCouple.form(alphaMale);
+
+        if (previous != null && previous != formed) {
+            if (previous.getMale() != formed.getMale()) {
+                assignRank(previous.getMale(), dethronedRank);
+            }
+            if (previous.getFemale() != formed.getFemale()) {
+                assignRank(previous.getFemale(), dethronedRank);
+            }
+        }
+        return formed;
+    }
+
+    /**
+     * Attempts a domination from aggressor onto target following pack rules.
+     *
+     * @return true if the domination succeeded, false otherwise.
+     */
+    public boolean attemptDomination(Lycanthrope aggressor, Lycanthrope target) {
+        if (aggressor == null || target == null) {
+            throw new IllegalArgumentException("Aggressor and target cannot be null");
+        }
+        if (!members.contains(aggressor) || !members.contains(target)) {
+            throw new IllegalStateException("Both lycanthropes must belong to this pack");
+        }
+        if (!aggressor.isEnVie() || !target.isEnVie() || aggressor == target) {
+            return false;
+        }
+        if (alphaCouple != null && alphaCouple.getFemale() == target) {
+            return false;
+        }
+        double perceivedStrength = aggressor.getStrength() * (1.0 + aggressor.getImpetuosityFactor());
+        if (target.getStrength() > perceivedStrength) {
+            return false;
+        }
+
+        aggressor.howl(HowlType.DOMINATION);
+
+        if (aggressor.computeLevel() > target.computeLevel() || target.getRank() == Rank.OMEGA) {
+            aggressor.registerDominationExercised();
+            target.registerDominationSuffered();
+
+            Rank aggressorRank = aggressor.getRank();
+            Rank targetRank = target.getRank();
+            if (aggressorRank != null && targetRank != null) {
+                assignRank(aggressor, targetRank);
+                assignRank(target, aggressorRank);
+            }
+
+            if (alphaCouple != null && alphaCouple.getMale() == target
+                    && aggressor.getSexe() == Sexe.HOMME
+                    && aggressor.getAgeCategory() == AgeCategory.ADULT) {
+                formAlphaCouple(aggressor);
+            }
+            return true;
+        } else {
+            aggressor.registerDominationSuffered();
+            target.howl(HowlType.AGGRESSION);
+            return false;
+        }
+    }
+
+    /**
+     * Demotes members whose domination factor falls below the threshold,
+     * unless they are the last living member of their sex at that rank.
+     */
+    public void decreaseRanks() {
+        for (Lycanthrope member : new ArrayList<>(members)) {
+            if (!member.isEnVie() || member.getRank() == null || member.getRank() == Rank.OMEGA) {
+                continue;
+            }
+            if (member.getDominationFactor() < DOMINATION_LOSS_THRESHOLD
+                    && countBySexAndRank(member.getSexe(), member.getRank()) > 1) {
+                assignRank(member, member.getRank().getLowerRank());
+            }
+        }
+    }
+
+    /**
+     * Marks living adult non-alpha members whose strength is below the group average threshold as OMEGA.
+     */
+    public void declareOmegas() {
+        double sum = 0.0;
+        int count = 0;
+        for (Lycanthrope member : members) {
+            if (member.isEnVie()) {
+                sum += member.getStrength();
+                count++;
+            }
+        }
+        if (count == 0) {
+            return;
+        }
+        double threshold = (sum / count) * OMEGA_STRENGTH_RATIO;
+        for (Lycanthrope member : members) {
+            if (!member.isEnVie() || member.getAgeCategory() != AgeCategory.ADULT) {
+                continue;
+            }
+            if (alphaCouple != null
+                    && (alphaCouple.getMale() == member || alphaCouple.getFemale() == member)) {
+                continue;
+            }
+            if (member.getStrength() < threshold) {
+                assignRank(member, Rank.OMEGA);
+            }
+        }
+    }
+
+    private Lycanthrope findStrongestAdult(Sexe sexe) {
+        Lycanthrope best = null;
+        for (Lycanthrope member : members) {
+            if (member.isEnVie() && member.getSexe() == sexe && member.getAgeCategory() == AgeCategory.ADULT) {
+                if (best == null || member.getStrength() > best.getStrength()) {
+                    best = member;
+                }
+            }
+        }
+        return best;
+    }
+
+    private int countBySexAndRank(Sexe sexe, Rank rank) {
+        int count = 0;
+        for (Lycanthrope member : members) {
+            if (member.isEnVie() && member.getSexe() == sexe && member.getRank() == rank) {
+                count++;
+            }
+        }
+        return count;
     }
 }
