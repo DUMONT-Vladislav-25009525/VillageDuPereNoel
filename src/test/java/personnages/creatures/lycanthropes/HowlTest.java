@@ -1,10 +1,7 @@
-package personnages.creatures;
+package personnages.creatures.lycanthropes;
 
 import org.junit.jupiter.api.Test;
 import personnages.Sexe;
-import personnages.creatures.lycanthropes.Howl;
-import personnages.creatures.lycanthropes.HowlType;
-import personnages.creatures.lycanthropes.Lycanthrope;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;

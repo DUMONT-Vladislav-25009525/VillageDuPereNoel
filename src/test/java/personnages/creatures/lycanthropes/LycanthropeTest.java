@@ -1,10 +1,9 @@
-package personnages.creatures;
+package personnages.creatures.lycanthropes;
 
 import org.junit.jupiter.api.Test;
 import batiments.Activite;
 import personnages.Humanoide;
 import personnages.Sexe;
-import personnages.creatures.lycanthropes.*;
 import personnages.humanoides.Human;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;

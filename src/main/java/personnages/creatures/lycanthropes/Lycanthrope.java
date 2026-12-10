@@ -169,7 +169,7 @@ public class Lycanthrope extends Creature implements EtreFantastique {
     }
 
     public void hear(Howl howl) {
-        verifierEnVie();
+        if (!isEnVie()) return;
         if (howl == null) {
             throw new IllegalArgumentException("Howl cannot be null");
         }
