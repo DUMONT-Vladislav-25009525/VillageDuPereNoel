@@ -5,7 +5,7 @@ import java.util.Objects;
 public class Howl {
     private final HowlType type;
     private final Lycanthrope sender;
-    private boolean response;
+    private final boolean response;
 
     public Howl(HowlType type, Lycanthrope sender, boolean response) {
         this.type = Objects.requireNonNull(type, "Le hurlement ne peut pas être nul");
@@ -17,12 +17,7 @@ public class Howl {
     }
 
     public Howl(HowlType type, Lycanthrope sender) {
-        this.type = Objects.requireNonNull(type, "Le hurlement ne peut pas être nul");
-        this.sender = Objects.requireNonNull(sender, "L'expéditeur de le hurlement ne peut pas être nul");
-        if (!this.sender.isEnVie()) {
-            throw new IllegalArgumentException("L'expéditeur de le hurlement ne peut pas être mort");
-        }
-        response = false;
+        this(type, sender, false);
     }
 
     public HowlType getType() {
@@ -35,9 +30,5 @@ public class Howl {
 
     public boolean isResponse() {
         return response;
-    }
-
-    public void setResponse(boolean response) {
-        this.response = response;
     }
 }
