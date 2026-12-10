@@ -1,6 +1,7 @@
 package village;
 
 import buildings.Building;
+import buildings.Cleanliness;
 import buildings.types.Workshop;
 import buildings.types.Shop;
 import buildings.types.PostOffice;
@@ -49,6 +50,11 @@ public class SpeedrunAutoStrategy implements AutoPlayStrategy {
                 if (p instanceof FantasticBeing && magicSchool != null) {
                     return new TransferCommand(santa, village, p, origin, magicSchool);
                 }
+            }
+        }
+        for (Building b : village.getBuildings()) {
+            if (b.getCleanliness() == Cleanliness.BAD && b.getCharacterCount() == 0 && b.canBeMaintained()) {
+                return new MaintainCommand(santa, village, b);
             }
         }
         return null;

@@ -1,6 +1,7 @@
 package village;
 
 import buildings.Building;
+import buildings.Cleanliness;
 import buildings.types.*;
 import characters.Humanoid;
 import characters.Npc;
@@ -59,6 +60,13 @@ public class BalancedAutoStrategy implements AutoPlayStrategy {
                 if (p instanceof Humanoid && candyShop != null && origin != candyShop) {
                     return new TransferCommand(santa, village, p, origin, candyShop);
                 }
+            }
+        }
+
+        // 2b. Clean empty buildings in BAD cleanliness state
+        for (Building b : village.getBuildings()) {
+            if (b.getCleanliness() == Cleanliness.BAD && b.getCharacterCount() == 0 && b.canBeMaintained()) {
+                return new MaintainCommand(santa, village, b);
             }
         }
 

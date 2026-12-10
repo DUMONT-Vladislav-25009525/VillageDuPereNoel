@@ -32,13 +32,20 @@ public class VillageFrame extends JFrame implements VillageObserver {
 
     private final JLabel turnLabel = new JLabel();
     private final JLabel actionsLabel = new JLabel();
+    private final JLabel clockLabel = new JLabel("⏱ 00:00");
     private final JProgressBar magicBar = new JProgressBar();
     private final JLabel advisorLabel = new JLabel();
     private final JPanel buildingsGrid = new JPanel(new GridLayout(0, 4, 10, 10));
     private final JTextArea logArea = new JTextArea(7, 40);
     private final JButton undoButton = new JButton("Annuler");
     private final JButton autoActionButton = new JButton("Auto-Action");
+    private final JButton autoPlayButton = new JButton("▶ Play");
+    private final JButton speedButton = new JButton("x1");
     private final JButton nextTurnButton = new JButton("Tour suivant >>");
+    private final Timer autoPlayTimer;
+    private final VillageClockThread clockThread;
+    private int elapsedSeconds = 0;
+    private int speedMultiplier = 1;
 
     public VillageFrame(Village village, int maxActionsPerTurn) {
         this.village = village;
@@ -46,6 +53,12 @@ public class VillageFrame extends JFrame implements VillageObserver {
         this.maxActionsPerTurn = maxActionsPerTurn;
         this.remainingActions = maxActionsPerTurn;
         this.village.addObserver(this);
+        this.autoPlayTimer = new Timer(1100, e -> performAutoPlayTick());
+        this.clockThread = new VillageClockThread(1000, () -> SwingUtilities.invokeLater(() -> {
+            elapsedSeconds++;
+            clockLabel.setText(String.format("⏱ %02d:%02d", elapsedSeconds / 60, elapsedSeconds % 60));
+        }));
+        this.clockThread.start();
 
         setTitle(village.getName() + " — Tableau de bord du Père Noël");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
@@ -80,6 +93,9 @@ public class VillageFrame extends JFrame implements VillageObserver {
         actionsLabel.setForeground(new Color(255, 220, 120));
         actionsLabel.setFont(actionsLabel.getFont().deriveFont(Font.BOLD, 14f));
 
+        clockLabel.setForeground(new Color(180, 225, 255));
+        clockLabel.setFont(clockLabel.getFont().deriveFont(Font.BOLD, 13f));
+
         magicBar.setMinimum(0);
         magicBar.setMaximum(village.getVictoryThreshold());
         magicBar.setStringPainted(true);
@@ -88,6 +104,7 @@ public class VillageFrame extends JFrame implements VillageObserver {
 
         stats.add(turnLabel);
         stats.add(actionsLabel);
+        stats.add(clockLabel);
         stats.add(magicBar);
 
         JPanel rightButtons = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
@@ -98,6 +115,14 @@ public class VillageFrame extends JFrame implements VillageObserver {
 
         autoActionButton.setFocusPainted(false);
         autoActionButton.addActionListener(e -> handleAutoAction());
+
+        autoPlayButton.setFocusPainted(false);
+        autoPlayButton.setBackground(new Color(40, 115, 185));
+        autoPlayButton.setForeground(Color.WHITE);
+        autoPlayButton.addActionListener(e -> toggleAutoPlay());
+
+        speedButton.setFocusPainted(false);
+        speedButton.addActionListener(e -> toggleSpeed());
 
         JComboBox<String> strategyBox = new JComboBox<>(new String[]{"Auto: Prudent", "Auto: Rapide"});
         strategyBox.addActionListener(e -> {
@@ -119,6 +144,8 @@ public class VillageFrame extends JFrame implements VillageObserver {
         rightButtons.add(undoButton);
         rightButtons.add(strategyBox);
         rightButtons.add(autoActionButton);
+        rightButtons.add(autoPlayButton);
+        rightButtons.add(speedButton);
         rightButtons.add(helpButton);
         rightButtons.add(nextTurnButton);
 
@@ -471,6 +498,62 @@ public class VillageFrame extends JFrame implements VillageObserver {
         refreshUI();
     }
 
+    private void toggleAutoPlay() {
+        if (autoPlayTimer.isRunning()) {
+            stopAutoPlay();
+            log("[Mode Auto] Mis en pause par le joueur.");
+        } else {
+            if (village.isGameOver() || currentTurn > village.getMaxTurns()) {
+                return;
+            }
+            autoPlayButton.setText("⏸ Pause");
+            autoPlayButton.setBackground(new Color(200, 120, 30));
+            log("[Mode Auto] Démarré (" + autoStrategy.getName() + ", x" + speedMultiplier + ").");
+            autoPlayTimer.start();
+        }
+    }
+
+    private void toggleSpeed() {
+        speedMultiplier = (speedMultiplier == 1) ? 2 : 1;
+        speedButton.setText("x" + speedMultiplier);
+        autoPlayTimer.setDelay(speedMultiplier == 2 ? 550 : 1100);
+        log("[Mode Auto] Vitesse réglée sur x" + speedMultiplier + ".");
+    }
+
+    private void stopAutoPlay() {
+        if (autoPlayTimer.isRunning()) {
+            autoPlayTimer.stop();
+        }
+        autoPlayButton.setText("▶ Play");
+        autoPlayButton.setBackground(new Color(40, 115, 185));
+    }
+
+    private void performAutoPlayTick() {
+        if (village.isGameOver() || currentTurn > village.getMaxTurns()) {
+            stopAutoPlay();
+            return;
+        }
+        if (remainingActions > 0) {
+            SantaCommand command = autoStrategy.chooseNextAction(village, santa);
+            if (command != null && command.execute()) {
+                undoStack.push(command);
+                remainingActions--;
+                log("[Auto - " + autoStrategy.getName() + "] " + command.getDescription());
+                refreshUI();
+                return;
+            }
+            remainingActions = 0;
+        }
+        advanceTurn();
+    }
+
+    @Override
+    public void dispose() {
+        stopAutoPlay();
+        clockThread.stopClock();
+        super.dispose();
+    }
+
     private void advanceTurn() {
         if (village.isGameOver() || currentTurn > village.getMaxTurns()) {
             return;
@@ -490,14 +573,17 @@ public class VillageFrame extends JFrame implements VillageObserver {
         refreshUI();
 
         if (village.isVictory()) {
+            stopAutoPlay();
             JOptionPane.showMessageDialog(this,
                     "VICTOIRE ! Magie : " + village.calculateTotalMagic() + "\nLa tournée du Père Noël est lancée !",
                     "Victoire", JOptionPane.INFORMATION_MESSAGE);
         } else if (village.isDefeat()) {
+            stopAutoPlay();
             JOptionPane.showMessageDialog(this,
                     "DÉFAITE... La magie de Noël est tombée à " + village.calculateTotalMagic() + ".",
                     "Défaite", JOptionPane.ERROR_MESSAGE);
         } else if (currentTurn > village.getMaxTurns()) {
+            stopAutoPlay();
             JOptionPane.showMessageDialog(this,
                     "TEMPS ÉCOULÉ ! La nuit de Noël est arrivée avec " + village.calculateTotalMagic() + " de magie.",
                     "Fin du temps", JOptionPane.WARNING_MESSAGE);
