@@ -26,13 +26,13 @@ public class MenuPereNoel {
         int remainingActions = maxActionsPerTurn;
 
         while (remainingActions > 0) {
-            System.out.println("\n--- Tour du Père Noël (actions restantes : " + remainingActions + ") ---");
-            System.out.println("Magie totale du village : " + village.calculateTotalMagic());
+            System.out.println("\n--- Tour du Père Noël (actions : " + remainingActions + ") ---");
+            System.out.println("Magie : " + village.formatMagicBar());
             System.out.println("1. Examiner un bâtiment");
             System.out.println("2. Demander l'entretien d'un bâtiment");
             System.out.println("3. Transférer un personnage");
-            System.out.println("4. Afficher le village (ne coûte pas d'action)");
-            System.out.println("0. Passer son tour");
+            System.out.println("4. Afficher le village (gratuit)");
+            System.out.println("0. Passer au tour suivant");
             System.out.print("Choix : ");
 
             int choice = readInt();
@@ -50,7 +50,7 @@ public class MenuPereNoel {
                 case 2:
                     Batiment maintained = chooseBuilding(village, "Quel bâtiment entretenir ?");
                     if (maintained != null) {
-                        String buildingName = maintained.getClass().getSimpleName();
+                        String buildingName = village.getBuildingName(maintained);
                         if (pereNoel.requestMaintenance(maintained)) {
                             System.out.println(buildingName + " a été nettoyé.");
                         } else {
@@ -63,7 +63,7 @@ public class MenuPereNoel {
                     Batiment origin = chooseBuilding(village, "Bâtiment de départ ?");
                     if (origin == null) break;
 
-                    Personnage character = chooseCharacter(origin);
+                    Personnage character = chooseCharacter(village, origin);
                     if (character == null) break;
 
                     Batiment destination = chooseBuilding(village, "Bâtiment d'arrivée ?");
@@ -74,7 +74,7 @@ public class MenuPereNoel {
                         break;
                     }
 
-                    String destinationName = destination.getClass().getSimpleName();
+                    String destinationName = village.getBuildingName(destination);
                     if (pereNoel.transferCharacter(character, origin, destination)) {
                         System.out.println(character.getNom() + " a été déplacé vers " + destinationName + ".");
                     } else {
@@ -101,8 +101,9 @@ public class MenuPereNoel {
         System.out.println(message);
         for (int i = 0; i < buildings.size(); i++) {
             Batiment building = buildings.get(i);
-            System.out.println((i + 1) + ". " + building.getClass().getSimpleName()
-                    + " (" + building.getPersonnages().size() + "/" + building.getCapaciteAccueil() + ")");
+            System.out.println((i + 1) + ". " + village.getBuildingName(building)
+                    + " (" + building.getPersonnages().size() + "/" + building.getCapaciteAccueil()
+                    + ", " + building.getProprete() + ")");
         }
         System.out.print("Numéro (0 pour annuler) : ");
         int index = readInt();
@@ -116,16 +117,20 @@ public class MenuPereNoel {
         return buildings.get(index - 1);
     }
 
-    private Personnage chooseCharacter(Batiment building) {
+    private Personnage chooseCharacter(Village village, Batiment building) {
         List<Personnage> characters = building.getPersonnages();
         if (characters.isEmpty()) {
-            System.out.println("Il n'y a personne dans " + building.getClass().getSimpleName() + ".");
+            System.out.println("Il n'y a personne dans " + village.getBuildingName(building) + ".");
             return null;
         }
         System.out.println("Quel personnage transférer ?");
         for (int i = 0; i < characters.size(); i++) {
             Personnage character = characters.get(i);
-            System.out.println((i + 1) + ". " + character.getNom() + " (" + character.getClass().getSimpleName() + ")");
+            System.out.println((i + 1) + ". " + character.getNom()
+                    + " (" + character.getClass().getSimpleName()
+                    + ", magie=" + character.getIndicateurMagie()
+                    + ", faim=" + character.getIndicateurFaim()
+                    + ", fatigue=" + character.getIndicateurFatigue() + ")");
         }
         System.out.print("Numéro (0 pour annuler) : ");
         int index = readInt();
