@@ -250,9 +250,9 @@ public class Village {
         List<Creature> predators = new ArrayList<>();
         List<Humanoide> humanoids = new ArrayList<>();
         for (Personnage p : building.getPersonnages()) {
-            if (p instanceof Lycanthrope) {
+            if (p instanceof Lycanthrope && p.isEnVie() && !p.isEnRepos()) {
                 predators.add((Creature) p);
-            } else if (p instanceof Humanoide) {
+            } else if (p instanceof Humanoide && p.isEnVie()) {
                 humanoids.add((Humanoide) p);
             }
         }

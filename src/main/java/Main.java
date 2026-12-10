@@ -19,7 +19,7 @@ import java.util.Scanner;
 
 public class Main {
     public static void main(String[] args) {
-        Village village = new Village("Village du Père Noël", 5000.0, 250, 500, 50, 24  );
+        Village village = new Village("Village du Père Noël", 5000.0, 250, 500, 50, 24);
 
         MaisonPereNoel house = MaisonPereNoel.getInstance();
         TourHorloge clockTower = TourHorloge.getInstance();

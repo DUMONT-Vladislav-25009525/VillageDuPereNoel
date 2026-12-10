@@ -143,7 +143,7 @@ public class VillageFrame extends JFrame {
 
     private void refreshUI() {
         int magic = village.calculateTotalMagic();
-        turnLabel.setText("Tour " + currentTurn + " / " + village.getMaxTurns());
+        turnLabel.setText("Tour " + Math.min(currentTurn, village.getMaxTurns()) + " / " + village.getMaxTurns());
         actionsLabel.setText("Actions : " + remainingActions + " / " + maxActionsPerTurn);
         magicBar.setValue(Math.min(magic, village.getVictoryThreshold()));
         magicBar.setString("Magie : " + magic + " / " + village.getVictoryThreshold());
@@ -243,7 +243,7 @@ public class VillageFrame extends JFrame {
         JButton cleanBtn = new JButton("Nettoyer");
         JButton moveBtn = new JButton("Transférer");
 
-        boolean canAct = remainingActions > 0 && !village.isGameOver();
+        boolean canAct = remainingActions > 0 && !village.isGameOver() && currentTurn <= village.getMaxTurns();
         inspectBtn.setEnabled(canAct);
         cleanBtn.setEnabled(canAct && building.peutEtreEntretenu());
         moveBtn.setEnabled(canAct && !building.getPersonnages().isEmpty());
@@ -269,6 +269,7 @@ public class VillageFrame extends JFrame {
                 .append("Magie ").append(p.getIndicateurMagie())
                 .append(" | Faim ").append(p.getIndicateurFaim()).append("%")
                 .append(" | Fat ").append(p.getIndicateurFatigue()).append("%");
+        if (!p.isEnVie()) sb.append(" [MORT]");
         if (p.getIndicateurFaim() >= 75) sb.append(" [FAIM!]");
         if (p.getIndicateurFatigue() >= 75) sb.append(" [EPUISE!]");
         if (p instanceof BonhommeDeNeige s && !building.estOuvert() && s.getFraicheur() <= 40) {
