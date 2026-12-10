@@ -196,7 +196,7 @@ public class Lycanthrope extends Creature implements EtreFantastique {
         }
     }
     private double getTransformationProbability() {
-        Math.clamp((double) computeLevel() / MAX_TRANSFORMATION_LEVEL, 0.0, 1.0);
+        return Math.clamp((double) computeLevel() / MAX_TRANSFORMATION_LEVEL, 0.0, 1.0);
     }
 
     public Optional<Human> transform() {
