@@ -127,4 +127,16 @@ class LycanthropeTest {
         assertEquals(lycanthrope.getAge(), human.getAge());
         assertTrue(human instanceof Humanoide);
     }
+
+    @Test
+    void transformationRemovesLycanthropeFromPack() {
+        Lycanthrope lycanthrope = createLycanthrope("A");
+        Pack pack = new Pack("North");
+        pack.add(lycanthrope);
+
+        lycanthrope.transformIntoHuman();
+
+        assertNull(lycanthrope.getPack());
+        assertFalse(pack.getMembers().contains(lycanthrope));
+    }
 }
