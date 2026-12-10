@@ -8,7 +8,7 @@
 - **batiments.regles** : `RegleAdmission` (interface), `RegleCreature` (class), `RegleDivertissant` (class), `RegleElfePostier` (class), `RegleEt` (class), `RegleFantastique` (class), `RegleHumanoide` (class), `RegleMemeEspece` (class), `RegleMemeSexe` (class), `RegleOu` (class), `RegleTous` (class)
 - **batiments.types** : `AireDeJeux` (class), `Atelier` (class), `Boutique` (class), `BureauPoste` (class), `Chalet` (class), `Confiserie` (class), `EcoleMagie` (class), `Enclos` (class), `MaisonPereNoel` (class), `Reserve` (class), `TourHorloge` (class)
 - **personnages** : `Bruyance` (enum), `BruyanceTest` (class), `Creature` (class), `CreatureDevorerTest` (class), `Humanoide` (class), `LutinFarceurTest` (class), `Nourriture` (enum), `Personnage` (class), `PersonnageTest` (class), `RencontreFunebre` (class), `RencontreFunebreTest` (class), `Sexe` (enum), `SousClassesPersonnageTest` (class)
-- **personnages.creatures** : `BonhommeDeNeige` (class), `EspritDuNord` (class), `Lycanthrope` (class), `Renne` (class)
+- **personnages.creatures** : `AgeCategory` (enum), `AgeCategoryTest` (class), `BonhommeDeNeige` (class), `EspritDuNord` (class), `HowlType` (enum), `HowlTypeTest` (class), `Lycanthrope` (class), `Rank` (enum), `RankTest` (class), `Renne` (class)
 - **personnages.humanoides** : `ElfePostier` (class), `EnfantVisiteur` (class), `Farce` (enum), `FeeDeNoel` (class), `Lutin` (class)
 - **personnages.interfaces** : `Divertissable` (interface), `EtreFantastique` (interface), `Travailleur` (interface)
 - **village** : `MenuPereNoel` (class), `PereNoel` (class), `PereNoelTest` (class), `SimulationIntegrationTest` (class), `Village` (class), `VillageTest` (class)
@@ -386,6 +386,21 @@ classDiagram
         ~bonhommeDeNeigeRecupereSaFraicheurEnExterieurAvecPlafondADix() void
         ~actionsDesSousClassesTuentSansExceptionQuandFaimOuFatigueAtteintCent() void
     }
+    class AgeCategory {
+        <<enumeration>>
+        YOUNG
+        ADULT
+        OLD
+        -String label
+        -int ageMinimum
+        ~AgeCategory(String label, int ageMinimum)
+        +fromAge(int age)$ AgeCategory
+        +toString() String
+    }
+    class AgeCategoryTest {
+        ~ageThresholdsAreInclusiveAtCategoryBoundaries() void
+        ~negativeAgeIsRejected() void
+    }
     class BonhommeDeNeige {
         -int fraicheur
         +BonhommeDeNeige(String nom, Sexe sexe, int age, int indicateurFaim, int indicateurFatigue, int indicateurMagie, boolean enRepos)
@@ -404,10 +419,64 @@ classDiagram
         #produireSon() String
         +agirEnEtreFantastique() void
     }
+    class HowlType {
+        <<enumeration>>
+        BELONGING
+        DOMINATION
+        SUBMISSION
+        AGGRESSION
+        -String label
+        ~HowlType(String label)
+        +toString() String
+    }
+    class HowlTypeTest {
+        ~howlTypesUseEnglishNamesAndFrenchDisplayLabels() void
+    }
     class Lycanthrope {
         +Lycanthrope(String nom, Sexe sexe, int age, int indicateurFaim, int indicateurFatigue, int indicateurMagie, boolean enRepos)
         #produireSon() String
         +agirEnEtreFantastique() void
+    }
+    class Rank {
+        <<enumeration>>
+        ALPHA
+        BETA
+        GAMMA
+        DELTA
+        EPSILON
+        ZETA
+        ETA
+        THETA
+        IOTA
+        KAPPA
+        LAMBDA
+        MU
+        NU
+        XI
+        OMICRON
+        PI
+        RHO
+        SIGMA
+        TAU
+        UPSILON
+        PHI
+        CHI
+        PSI
+        OMEGA
+        -String symbol
+        ~Rank(String symbol)
+        +getSymbol() String
+        +isHigherThan(Rank other) boolean
+        +isLowerThan(Rank other) boolean
+        +getLowerRank() Rank
+        +getHigherRank() Rank
+        +toString() String
+    }
+    class RankTest {
+        ~ranksAreOrderedFromAlphaToOmega() void
+        ~adjacentRanksFollowTheDominanceOrder() void
+        ~ranksCompareByTheirMeaningInTheDominanceHierarchy() void
+        ~everyRankHasItsGreekSymbolAndDisplaysIt() void
     }
     class Renne {
         +Renne(String nom, Sexe sexe, int age, int indicateurFaim, int indicateurFatigue, int indicateurMagie, boolean enRepos)
