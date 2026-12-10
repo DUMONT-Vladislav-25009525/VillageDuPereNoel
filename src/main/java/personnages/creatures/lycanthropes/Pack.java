@@ -45,9 +45,9 @@ public class Pack {
             if (!member.isEnVie()) {
                 continue;
             }
-            if (member.getSexe() == Sexe.HOMME) {
+            if (member.getSexe() == Sexe.HOMME && member.getAgeCategory() == AgeCategory.ADULT) {
                 hasMale = true;
-            } else if (member.getSexe() == Sexe.FEMME) {
+            } else if (member.getSexe() == Sexe.FEMME && member.getAgeCategory() == AgeCategory.ADULT) {
                 hasFemale = true;
             }
             if (hasMale && hasFemale) {
@@ -107,7 +107,7 @@ public class Pack {
 
         lycanthrope.setPack(null);
 
-        if (!hasBothSexesAlive()) {
+        if (!hasBothSexesAlive() && previousCouple != null) {
             dissolve();
             return true;
         }

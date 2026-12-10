@@ -216,8 +216,9 @@ public class Lycanthrope extends Creature implements EtreFantastique {
         verifierEnVie();
         if (rank == Rank.ALPHA){
             if (getSexe() == Sexe.HOMME){
-                pack.getAlphaCouple().
+                pack.getAlphaCouple().reformAfterMaleLeft();
             }
+            else pack.getAlphaCouple().reformAfterFemaleLeft();
         }
         leavePack();
         mourir();
