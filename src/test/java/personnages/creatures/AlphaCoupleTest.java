@@ -32,6 +32,7 @@ class AlphaCoupleTest {
 
         assertSame(strongestMale, couple.getMale());
         assertSame(strongestFemale, couple.getFemale());
+        assertEquals(Rank.ALPHA, couple.getFemale().getRank());
     }
 
     @Test
@@ -45,7 +46,9 @@ class AlphaCoupleTest {
         assertThrows(IllegalArgumentException.class, () -> AlphaCouple.form(pack));
 
         pack.assignRank(male, Rank.ALPHA);
-        assertSame(female, AlphaCouple.form(pack).getFemale());
+        AlphaCouple couple = new AlphaCouple(male, female);
+        assertSame(female, couple.getFemale());
+        assertEquals(Rank.ALPHA, female.getRank());
     }
 
     @Test
@@ -69,8 +72,30 @@ class AlphaCoupleTest {
 
         assertSame(newMale, newCouple.getMale());
         assertSame(highestLevelFemale, newCouple.getFemale());
+        assertEquals(Rank.ALPHA, highestLevelFemale.getRank());
         assertEquals(Rank.BETA, oldMale.getRank());
         assertEquals(Rank.BETA, oldFemale.getRank());
+    }
+
+    @Test
+    void failedReconstitutionDoesNotDemoteTheCurrentAlphaCouple() {
+        Pack pack = new Pack("North");
+        Lycanthrope oldMale = createLycanthrope("Old male", Sexe.HOMME, 30, 80);
+        Lycanthrope newMale = createLycanthrope("New male", Sexe.HOMME, 30, 60);
+        Lycanthrope onlyFemale = createLycanthrope("Only female", Sexe.FEMME, 30, 70);
+        pack.add(oldMale);
+        pack.add(newMale);
+        pack.add(onlyFemale);
+        pack.assignRank(oldMale, Rank.ALPHA);
+        AlphaCouple oldCouple = AlphaCouple.form(oldMale);
+        onlyFemale.mourir();
+        pack.assignRank(newMale, Rank.ALPHA);
+
+        assertThrows(IllegalStateException.class, () -> AlphaCouple.form(newMale));
+
+        assertSame(oldCouple, pack.getAlphaCouple());
+        assertEquals(Rank.ALPHA, oldMale.getRank());
+        assertEquals(Rank.ALPHA, onlyFemale.getRank());
     }
 
     @Test
@@ -107,4 +132,5 @@ class AlphaCoupleTest {
 
         assertTrue(litter.stream().allMatch(young -> young.getRank() == Rank.GAMMA));
     }
+
 }

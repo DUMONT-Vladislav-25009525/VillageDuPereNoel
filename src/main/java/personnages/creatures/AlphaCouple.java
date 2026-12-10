@@ -7,6 +7,12 @@ import java.util.concurrent.ThreadLocalRandom;
 import personnages.Sexe;
 
 public class AlphaCouple extends Couple {
+    private static final List<String> OFFSPRING_NAMES = List.of(
+            "Aurore", "Boreal", "Eira", "Fenrir", "Flocon", "Freki", "Givre",
+            "Hati", "Luna", "Nox", "Orion", "Runa", "Skoll", "Ulf", "Ylva");
+    private static final List<String> OFFSPRING_NAMES_SUFFIXES = List.of(
+           " Nevot", " Martin", " Mickaël", " Snow", " Cold", " Moon", " Raclette", "Cheese", "Fondue");
+
     private final Lycanthrope male;
     private final Lycanthrope female;
 
@@ -38,6 +44,7 @@ public class AlphaCouple extends Couple {
         if (validateStrengthOrder && pack.getAlphaCouple() != null) {
             throw new IllegalStateException("Use form(male) to replace the current alpha couple");
         }
+        pack.assignRank(female, Rank.ALPHA);
         this.male = male;
         this.female = female;
         pack.setAlphaCouple(this);
@@ -70,12 +77,13 @@ public class AlphaCouple extends Couple {
             }
             female = strongestAdultByStrength(pack, Sexe.FEMME);
         } else {
-            strongestAdultByLevel(pack, Sexe.FEMME);
+            if (strongestAdultByLevel(pack, Sexe.FEMME) == null) {
+                throw new IllegalStateException("A living adult female is required to form a new alpha couple");
+            }
             pack.assignRank(previous.male, Rank.BETA);
             pack.assignRank(previous.female, Rank.BETA);
             female = strongestAdultByLevel(pack, Sexe.FEMME);
         }
-
         return new AlphaCouple(male, female, false);
     }
 
@@ -133,16 +141,16 @@ public class AlphaCouple extends Couple {
         if (pack == null || pack != female.getPack() || pack.getAlphaCouple() != this) {
             throw new IllegalStateException("Only the pack's current alpha couple can reproduce");
         }
-
         Rank offspringRank = pack.getMembers().stream()
-                .anyMatch(member -> member.isEnVie() && member.getRank() == Rank.GAMMA)
+            .anyMatch(member -> member.isEnVie() && member.getRank() == Rank.GAMMA)
                 ? Rank.GAMMA
                 : Rank.BETA;
         int litterSize = ThreadLocalRandom.current().nextInt(1, 8);
         List<Lycanthrope> offspring = new ArrayList<>(litterSize);
         for (int index = 1; index <= litterSize; index++) {
             Sexe sex = ThreadLocalRandom.current().nextBoolean() ? Sexe.HOMME : Sexe.FEMME;
-            Lycanthrope young = new Lycanthrope("Offspring " + index, sex, 0, 0, 0, 0, false);
+            String name = OFFSPRING_NAMES.get(ThreadLocalRandom.current().nextInt(OFFSPRING_NAMES.size())) + " " + OFFSPRING_NAMES_SUFFIXES.get(ThreadLocalRandom.current().nextInt(OFFSPRING_NAMES_SUFFIXES.size()));
+            Lycanthrope young = new Lycanthrope(name, sex, 0, 0, 0, 0, false);
             pack.add(young);
             pack.assignRank(young, offspringRank);
             offspring.add(young);
