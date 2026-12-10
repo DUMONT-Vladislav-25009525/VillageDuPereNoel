@@ -2,6 +2,8 @@ package village;
 
 import batiments.Batiment;
 import batiments.Proprete;
+import batiments.types.Chalet;
+import batiments.types.Enclos;
 import batiments.types.Reserve;
 import batiments.types.TourHorloge;
 import personnages.Creature;
@@ -9,12 +11,16 @@ import personnages.Humanoide;
 import personnages.Nourriture;
 import personnages.Personnage;
 import personnages.RencontreFunebre;
+import personnages.Sexe;
+import personnages.creatures.lycanthropes.AgeCategory;
 import personnages.creatures.lycanthropes.AlphaCouple;
+import personnages.creatures.lycanthropes.HowlType;
 import personnages.creatures.lycanthropes.Lycanthrope;
 import personnages.creatures.lycanthropes.Pack;
 import personnages.creatures.lycanthropes.Rank;
 import personnages.humanoides.EnfantVisiteur;
 import personnages.humanoides.Farce;
+import personnages.humanoides.Human;
 import personnages.humanoides.Lutin;
 
 import java.util.ArrayList;
@@ -41,6 +47,11 @@ public class Village {
     private static final int YEAR_LENGTH = 12;
     private static final int MATING_START = 3;
     private static final int MATING_DURATION = 3;
+    private static final double DOMINATION_CHANCE = 0.25;
+    private static final double SOLITARY_OMEGA_CHANCE = 0.20;
+    private static final double AGING_CHANCE = 0.20;
+    private static final double RANDOM_HOWL_CHANCE = 0.30;
+    private static final double TRANSFORM_CHANCE = 0.10;
 
     public Village(String name, double maxArea, int maxCapacity, int victoryThreshold, int defeatThreshold) {
         this(name, maxArea, maxCapacity, victoryThreshold, defeatThreshold, DEFAULT_MAX_TURNS);
@@ -412,19 +423,26 @@ public class Village {
         System.out.println("==========================================");
         System.out.println("   BIENVENUE DANS LE " + name.toUpperCase());
         System.out.println("==========================================");
+        boolean hadLycanthropes = hasLivingLycanthropes();
         int turn = 1;
 
         while (!isGameOver() && turn <= maxTurns) {
+            if (hadLycanthropes && !hasLivingLycanthropes()) {
+                System.out.println("Plus aucun lycanthrope présent dans le village. Fin de la simulation.");
+                break;
+            }
             System.out.println("\n================ Tour " + turn + "/" + maxTurns + " ================");
             TourHorloge.getInstance().donnerHeure();
-            if (isMatingSeasonStart(turn)) {
-                reproducePacks();
-            }
+            updateLycanthropeColony(turn);
             runRandomEvents();
             System.out.println("Magie : " + formatMagicBar());
             displayAlerts();
 
             if (isGameOver()) {
+                break;
+            }
+            if (hadLycanthropes && !hasLivingLycanthropes()) {
+                System.out.println("Plus aucun lycanthrope présent dans le village. Fin de la simulation.");
                 break;
             }
 
@@ -444,5 +462,153 @@ public class Village {
             System.out.println("Magie finale : " + formatMagicBar());
         }
         System.out.println("==========================================");
+    }
+
+    /**
+     * Checks if at least one living lycanthrope is currently in the village.
+     */
+    public boolean hasLivingLycanthropes() {
+        for (Batiment b : buildings) {
+            for (Personnage p : b.getPersonnages()) {
+                if (p instanceof Lycanthrope l && l.isEnVie()) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Founds a new pack in an enclosure without a pack when at least one living adult solitary male
+     * and one living adult solitary female are present together.
+     */
+    public Pack foundPackIfReady(Enclos enclos) {
+        if (enclos == null || enclos.getPack() != null) {
+            return null;
+        }
+        List<Lycanthrope> solitaires = new ArrayList<>();
+        boolean hasAdultMale = false;
+        boolean hasAdultFemale = false;
+        for (Personnage p : enclos.getPersonnages()) {
+            if (p instanceof Lycanthrope l && l.isEnVie() && l.getPack() == null) {
+                solitaires.add(l);
+                if (l.getAgeCategory() == AgeCategory.ADULT) {
+                    if (l.getSexe() == Sexe.HOMME) {
+                        hasAdultMale = true;
+                    } else if (l.getSexe() == Sexe.FEMME) {
+                        hasAdultFemale = true;
+                    }
+                }
+            }
+        }
+        if (!hasAdultMale || !hasAdultFemale) {
+            return null;
+        }
+        Pack newPack = new Pack("Meute " + getBuildingName(enclos));
+        newPack.createHierarchy(solitaires);
+        if (enclos.attacherMeute(newPack)) {
+            System.out.println("[Meute] Nouvelle meute fondée dans " + getBuildingName(enclos)
+                    + " (" + solitaires.size() + " membres).");
+            return newPack;
+        }
+        return null;
+    }
+
+    /**
+     * Runs one full colony turn across all enclosures and packs:
+     * pack foundation, seasonal reproduction, hierarchy evolution, aging, howls, and transformations.
+     */
+    public void updateLycanthropeColony(int turn) {
+        for (Batiment b : buildings) {
+            if (b instanceof Enclos enclos) {
+                foundPackIfReady(enclos);
+            }
+        }
+        if (isMatingSeasonStart(turn)) {
+            reproducePacks();
+        }
+        List<Pack> packs = collectActivePacks();
+        HowlType[] howlTypes = HowlType.values();
+        for (Pack pack : packs) {
+            if (pack.isDissolved()) {
+                continue;
+            }
+            if (turn > MATING_START) {
+                List<Lycanthrope> snapshot = new ArrayList<>(pack.getMembers());
+                if (snapshot.size() >= 2 && random.nextDouble() < DOMINATION_CHANCE) {
+                    Lycanthrope aggressor = snapshot.get(random.nextInt(snapshot.size()));
+                    Lycanthrope target = snapshot.get(random.nextInt(snapshot.size()));
+                    if (aggressor != target && aggressor.isEnVie() && target.isEnVie()) {
+                        pack.attemptDomination(aggressor, target);
+                    }
+                }
+                pack.decreaseRanks();
+                pack.declareOmegas();
+            }
+            for (Lycanthrope member : new ArrayList<>(pack.getMembers())) {
+                if (pack.isDissolved()) {
+                    break;
+                }
+                if (!member.isEnVie()) {
+                    continue;
+                }
+                if (turn > MATING_START && member.getRank() == Rank.OMEGA
+                        && random.nextDouble() < SOLITARY_OMEGA_CHANCE) {
+                    member.leavePack();
+                    continue;
+                }
+                if (turn > MATING_START && random.nextDouble() < AGING_CHANCE) {
+                    member.setAge(member.getAge() + 1);
+                }
+                if (random.nextDouble() < RANDOM_HOWL_CHANCE) {
+                    member.howl(howlTypes[random.nextInt(howlTypes.length)]);
+                }
+                if (turn > MATING_START && random.nextDouble() < TRANSFORM_CHANCE) {
+                    member.transform().ifPresent(this::welcomeTransformedHuman);
+                }
+            }
+        }
+        notifyObservers();
+    }
+
+    /**
+     * Displays characteristics of every active pack and its lycanthropes in the village.
+     */
+    public void displayAllPacks() {
+        List<Pack> packs = collectActivePacks();
+        if (packs.isEmpty()) {
+            System.out.println("Aucune meute dans le village.");
+            return;
+        }
+        for (Pack pack : packs) {
+            pack.afficher();
+        }
+    }
+
+    private List<Pack> collectActivePacks() {
+        List<Pack> packs = new ArrayList<>();
+        for (Batiment building : buildings) {
+            if (building instanceof Enclos enclos && enclos.getPack() != null
+                    && !enclos.getPack().isDissolved() && !packs.contains(enclos.getPack())) {
+                packs.add(enclos.getPack());
+                continue;
+            }
+            for (Personnage occupant : building.getPersonnages()) {
+                if (occupant instanceof Lycanthrope l && l.getPack() != null
+                        && !l.getPack().isDissolved() && !packs.contains(l.getPack())) {
+                    packs.add(l.getPack());
+                }
+            }
+        }
+        return packs;
+    }
+
+    private void welcomeTransformedHuman(Human human) {
+        System.out.println("[Transformation] " + human.getNom() + " s'est transformé en humain !");
+        for (Batiment b : buildings) {
+            if (b instanceof Chalet && b.estOuvert() && b.accueillir(human)) {
+                return;
+            }
+        }
     }
 }
