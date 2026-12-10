@@ -25,22 +25,22 @@ public class BalancedAutoStrategy implements AutoPlayStrategy {
 
     @Override
     public SantaCommand chooseNextAction(Village village, Santa santa) {
-        Building candyShop = findBuilding(village, CandyShop.class);
-        Building playground = findBuilding(village, Playground.class);
-        Building workshop = findBuilding(village, Workshop.class);
-        Building postOffice = findBuilding(village, PostOffice.class);
-        Building boutique = findBuilding(village, Shop.class);
-        Building magicSchool = findBuilding(village, MagicSchool.class);
+        Building candyShop = findBuilding(village, CandyShop.class, null);
+        Building playground = findBuilding(village, Playground.class, null);
+        Building workshop = findBuilding(village, Workshop.class, null);
+        Building postOffice = findBuilding(village, PostOffice.class, null);
+        Building boutique = findBuilding(village, Shop.class, null);
+        Building magicSchool = findBuilding(village, MagicSchool.class, null);
 
         // 1. Save characters in immediate danger
         for (Building origin : village.getBuildings()) {
             for (Npc p : origin.getCharacters()) {
                 if (!p.isAlive()) continue;
-                if (p instanceof Snowman s && !(origin instanceof Playground) && s.getFreshness() <= 40
-                        && playground != null && origin != playground) {
+                if (p instanceof Snowman s && !(origin instanceof Playground) && s.getFreshness() <= 4
+                        && playground != null && origin != playground && playground.canWelcome(p)) {
                     return new TransferCommand(santa, village, p, origin, playground);
                 }
-                if (p.getHunger() >= 70 && candyShop != null && origin != candyShop) {
+                if (p.getHunger() >= 70 && candyShop != null && origin != candyShop && candyShop.canWelcome(p)) {
                     return new TransferCommand(santa, village, p, origin, candyShop);
                 }
                 if (p.getFatigue() >= 70) {
@@ -98,9 +98,10 @@ public class BalancedAutoStrategy implements AutoPlayStrategy {
         return null;
     }
 
-    private Building findBuilding(Village village, Class<? extends Building> type) {
+    private Building findBuilding(Village village, Class<? extends Building> type, Npc candidate) {
         for (Building b : village.getBuildings()) {
-            if (type.isInstance(b) && b.isOpen() && b.getCharacters().size() < b.getCapacity()) {
+            if (type.isInstance(b) && b.isOpen() && b.getCharacters().size() < b.getCapacity()
+                    && (candidate == null || b.canWelcome(candidate))) {
                 return b;
             }
         }
@@ -110,8 +111,7 @@ public class BalancedAutoStrategy implements AutoPlayStrategy {
     private Building findRestBuilding(Village village, Npc p, Building origin) {
         Class<? extends Building> targetType = (p instanceof Humanoid) ? Chalet.class : Enclosure.class;
         for (Building b : village.getBuildings()) {
-            if (targetType.isInstance(b) && b != origin && b.isOpen()
-                    && b.getCharacters().size() < b.getCapacity()) {
+            if (targetType.isInstance(b) && b != origin && b.canWelcome(p)) {
                 return b;
             }
         }

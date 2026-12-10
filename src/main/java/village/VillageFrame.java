@@ -25,7 +25,7 @@ public class VillageFrame extends JFrame implements VillageObserver {
     private final Santa santa;
     private final int maxActionsPerTurn;
     private final Deque<SantaCommand> undoStack = new ArrayDeque<>();
-    private AutoPlayStrategy autoStrategy = new BalancedAutoStrategy();
+    private AutoPlayStrategy autoStrategy = new SmartAutoStrategy();
 
     private int currentTurn = 1;
     private int remainingActions;
@@ -124,11 +124,13 @@ public class VillageFrame extends JFrame implements VillageObserver {
         speedButton.setFocusPainted(false);
         speedButton.addActionListener(e -> toggleSpeed());
 
-        JComboBox<String> strategyBox = new JComboBox<>(new String[]{"Auto: Prudent", "Auto: Rapide"});
+        JComboBox<String> strategyBox = new JComboBox<>(new String[]{"Auto: Optimale (IA)", "Auto: Prudent", "Auto: Rapide"});
         strategyBox.addActionListener(e -> {
-            autoStrategy = strategyBox.getSelectedIndex() == 1
-                    ? new SpeedrunAutoStrategy()
-                    : new BalancedAutoStrategy();
+            autoStrategy = switch (strategyBox.getSelectedIndex()) {
+                case 0 -> new SmartAutoStrategy();
+                case 1 -> new BalancedAutoStrategy();
+                default -> new SpeedrunAutoStrategy();
+            };
         });
 
         JButton helpButton = new JButton("? Règles");

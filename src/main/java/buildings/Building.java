@@ -60,8 +60,13 @@ public abstract class Building {
 		}
 	}
 	
+    public boolean canWelcome(Npc p) {
+        return open && p != null && p.isAlive() && characters.size() < capacity
+                && !characters.contains(p) && isAdmitted(p);
+    }
+
     public final boolean welcome(Npc p) {
-        if (!open || p == null || !p.isAlive() || characters.size() >= capacity || characters.contains(p)|| !isAdmitted(p)) {
+        if (!canWelcome(p)) {
             return false;
         }
         characters.add(p);
