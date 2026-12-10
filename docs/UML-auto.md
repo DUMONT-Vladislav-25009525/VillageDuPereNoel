@@ -21,7 +21,8 @@ classDiagram
     class Main {
         +main(String[] args)$ void
         +launchGui()$ void
-        -createDefaultVillage()$ Village
+        +createDefaultVillage()$ Village
+        -placeRandomly(Npc npc, List~Building~ candidates, Random rng)$ void
     }
     class Activity {
         <<enumeration>>
