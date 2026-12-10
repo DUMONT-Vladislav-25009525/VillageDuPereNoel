@@ -125,7 +125,7 @@ class SousClassesPersonnageTest {
         assertThrows(IllegalStateException.class, esprit::agirEnEtreFantastique);
 
         Lycanthrope lycan = new Lycanthrope("Y", Sexe.HOMME, 40, 0, 0, 0, false);
-        assertEquals("Je fais le loup très méchant.", lycan.emettreSon());
+        assertEquals("Awooo! Je fais le loup très méchant.", lycan.emettreSon());
         lycan.agirEnEtreFantastique();
         assertEquals(20, lycan.getIndicateurMagie());
         assertEquals(30, lycan.getIndicateurFaim());
